@@ -1749,7 +1749,7 @@ function draw() {
     currentlyPressedKeys.forEach(note => {
         const geom = noteGeometryCache.get(note);
         if (!geom || geom.isBlack) return;
-        const handColorKey = isLeftHandPressed(note) ? leftHandColor : rightHandColor;
+        const handColorKey = isLeftHandPressed(note, currentPlayTime) ? leftHandColor : rightHandColor;
         const theme = COLOR_MAP[handColorKey];
         const keyW = Math.max(1, geom.w - 1);
 
@@ -1775,7 +1775,7 @@ function draw() {
     currentlyPressedKeys.forEach(note => {
         const geom = noteGeometryCache.get(note);
         if (!geom || !geom.isBlack) return;
-        const handColorKey = isLeftHandPressed(note) ? leftHandColor : rightHandColor;
+        const handColorKey = isLeftHandPressed(note, currentPlayTime) ? leftHandColor : rightHandColor;
         const theme = COLOR_MAP[handColorKey];
 
         ctx.fillStyle = theme.dark;
@@ -1798,7 +1798,7 @@ function isLeftHandNote(note, onEv) {
     }
     return note < SPLIT_NOTE;
 }
-function isLeftHandPressed(note) {
+function isLeftHandPressed(note, currentPlayTime) {
     if (currentMode === 'rhythm' && isPlaying) {
         let best = null, bestDist = Infinity;
         for (const ev of recordedEvents) {
