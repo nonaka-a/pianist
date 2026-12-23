@@ -1537,7 +1537,6 @@ function draw() {
                     } else {
                         playInternalPianoTone(ev.note, (ev.velocity || 80) / 127);
                     }
-                } else {
                     if (useMidiOut) {
                         midiOutput.send([0x80, ev.note, 0]);
                     } else {

@@ -4,76 +4,87 @@
     "file": "twinkle.mid",
     "composer": "フランス民謡",
     "difficulty": "かんたん",
-    "description": "メロディ＋左手の和音 / BPM100"
+    "description": "メロディ＋左手の和音 / BPM100",
+    "articulation": "normal"
   },
   {
     "title": "メリーさんのひつじ",
     "file": "mary.mid",
     "composer": "アメリカ民謡",
     "difficulty": "かんたん",
-    "description": "BPM112"
+    "description": "BPM112",
+    "articulation": "staccato"
   },
   {
     "title": "かえるのうた",
     "file": "kaeru.mid",
     "composer": "ドイツ民謡",
     "difficulty": "かんたん",
-    "description": "BPM120"
+    "description": "BPM120",
+    "articulation": "staccato"
   },
   {
     "title": "歓喜の歌",
     "file": "ode.mid",
     "composer": "ベートーヴェン",
     "difficulty": "かんたん",
-    "description": "交響曲第9番より / 約37秒"
+    "description": "交響曲第9番より / 約37秒",
+    "articulation": "normal"
   },
   {
     "title": "ハッピーバースデー",
     "file": "birthday.mid",
     "composer": "ヒル姉妹",
     "difficulty": "ふつう",
-    "description": "BPM100"
+    "description": "BPM100",
+    "articulation": "normal"
   },
   {
     "title": "ジングルベル",
     "file": "jingle.mid",
     "composer": "ピアポント",
     "difficulty": "ふつう",
-    "description": "サビ×2 / 約64秒"
+    "description": "サビ×2 / 約64秒",
+    "articulation": "staccato"
   },
   {
     "title": "きよしこの夜",
     "file": "silent.mid",
     "composer": "グルーバー",
     "difficulty": "ふつう",
-    "description": "BPM90"
+    "description": "BPM90",
+    "articulation": "legato"
   },
   {
     "title": "もろびとこぞりて",
     "file": "joy.mid",
     "composer": "ヘンデル",
     "difficulty": "ふつう",
-    "description": "約35秒"
+    "description": "約35秒",
+    "articulation": "normal"
   },
   {
     "title": "アメイジング・グレイス",
     "file": "amazing.mid",
     "composer": "讃美歌",
     "difficulty": "ふつう",
-    "description": "約29秒"
+    "description": "約29秒",
+    "articulation": "legato"
   },
   {
     "title": "カノン",
     "file": "canon.mid",
     "composer": "パッヘルベル",
     "difficulty": "むずかしい",
-    "description": "簡易版・変奏つき / 約1分51秒"
+    "description": "簡易版・変奏つき / 約1分51秒",
+    "articulation": "legato"
   },
   {
     "title": "エリーゼのために",
     "file": "elise.mid",
     "composer": "ベートーヴェン",
     "difficulty": "むずかしい",
-    "description": "簡易版 / 約1分27秒"
+    "description": "簡易版 / 約1分27秒",
+    "articulation": "legato"
   }
 ]
