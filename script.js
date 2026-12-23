@@ -730,6 +730,7 @@ function togglePlayback() {
 
         isPlaying = true;
         playbackIndex = 0;
+        computeNoteDurations(recordedEvents);
         if (currentMode === 'rhythm') {
             resetGameState();
             resultOverlay.style.display = 'none';
@@ -1278,12 +1279,14 @@ function getNoiseBuffer(audioCtx) {
     return noiseBuffer;
 }
 
-function playInternalPianoTone(note, velocity = 0.6) {
+function playInternalPianoTone(note, velocity = 0.6, durationMs = 0) {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
 
+    let overlapCount = 0;
     if (activeOscillators.has(note)) {
-        stopInternalPianoTone(note);
+        overlapCount = activeOscillators.get(note).count || 1;
+        stopInternalPianoTone(note, true);
     }
 
     const now = audioCtx.currentTime;
@@ -1296,14 +1299,43 @@ function playInternalPianoTone(note, velocity = 0.6) {
 
         const masterGain = audioCtx.createGain();
         masterGain.gain.setValueAtTime(velocity, now);
+        if (durationMs > 250) {
+            // サンプルの減衰を補って、音符の終わりまで音量を保つ
+            const sustainSec = Math.min(durationMs / 1000, 6);
+            masterGain.gain.exponentialRampToValueAtTime(velocity * 3.2, now + sustainSec);
+        }
 
         bufferSource.connect(masterGain);
         masterGain.connect(audioCtx.destination);
 
+        if (durationMs > 250 && bufferSource.buffer.duration > 1.5) {
+            // サンプルの後半をループして、音切りまで鳴り続けるようにする
+            bufferSource.loop = true;
+            bufferSource.loopStart = 0.9;
+            bufferSource.loopEnd = Math.min(2.1, bufferSource.buffer.duration - 0.1);
+        }
         bufferSource.start(now);
         nodes.push(bufferSource, masterGain);
 
-        activeOscillators.set(note, { masterGain, nodes, isSample: true });
+        // サンプルは減衰が速く長い音符でも途中で消えてしまうため、
+        // 基音の持続成分を薄く重ねて、音符の長さ分だけ伸びるようにする
+        if (durationMs > 250) {
+            const sustainOsc = audioCtx.createOscillator();
+            sustainOsc.type = 'triangle';
+            sustainOsc.frequency.setValueAtTime(Math.pow(2, (note - 69) / 12) * 440, now);
+            const sustainGain = audioCtx.createGain();
+            const sustainSec = Math.min(durationMs / 1000, 6);
+            sustainGain.gain.setValueAtTime(0, now);
+            sustainGain.gain.linearRampToValueAtTime(velocity * 0.38, now + 0.25);
+            sustainGain.gain.exponentialRampToValueAtTime(velocity * 0.20, now + sustainSec);
+            sustainOsc.connect(sustainGain);
+            sustainGain.connect(masterGain);
+            sustainOsc.start(now);
+            sustainOsc.stop(now + sustainSec + 0.5);
+            nodes.push(sustainOsc, sustainGain);
+        }
+
+        activeOscillators.set(note, { masterGain, nodes, isSample: true, count: overlapCount + 1 });
     } else {
         // 高品質シンセサイザーのフォールバック
         const baseFreq = Math.pow(2, (note - 69) / 12) * 440;
@@ -1312,8 +1344,15 @@ function playInternalPianoTone(note, velocity = 0.6) {
         const masterGain = audioCtx.createGain();
         masterGain.gain.setValueAtTime(0, now);
         masterGain.gain.linearRampToValueAtTime(velocity * 0.45, now + 0.005); // 高速アタック
-        masterGain.gain.exponentialRampToValueAtTime(velocity * 0.15, now + 0.5); // 減衰
-        masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.5);
+        if (durationMs > 350) {
+            const sustainSec = Math.min(durationMs / 1000, 6);
+            masterGain.gain.exponentialRampToValueAtTime(velocity * 0.30, now + 0.5);
+            masterGain.gain.exponentialRampToValueAtTime(velocity * 0.16, now + sustainSec);
+            masterGain.gain.exponentialRampToValueAtTime(0.0001, now + sustainSec + 2.5);
+        } else {
+            masterGain.gain.exponentialRampToValueAtTime(velocity * 0.15, now + 0.5); // 減衰
+            masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.5);
+        }
         masterGain.connect(audioCtx.destination);
         nodes.push(masterGain);
 
@@ -1397,20 +1436,24 @@ function playInternalPianoTone(note, velocity = 0.6) {
             console.error("Noise synthesis failed", e);
         }
 
-        activeOscillators.set(note, { masterGain, nodes, isSample: false });
+        activeOscillators.set(note, { masterGain, nodes, isSample: false, count: overlapCount + 1 });
     }
 }
 
-function stopInternalPianoTone(note) {
+function stopInternalPianoTone(note, force = false) {
     const tone = activeOscillators.get(note);
+    if (tone && !force && tone.count > 1) {
+        tone.count--;
+        return;
+    }
     if (tone) {
         const now = audioCtx.currentTime;
         try {
             tone.masterGain.gain.cancelScheduledValues(now);
             tone.masterGain.gain.setValueAtTime(tone.masterGain.gain.value, now);
             
-            const timeConstant = tone.isSample ? 0.06 : 0.045;
-            const stopDelay = tone.isSample ? 300 : 200;
+            const timeConstant = tone.isSample ? 0.18 : 0.045;
+            const stopDelay = tone.isSample ? 800 : 200;
             
             tone.masterGain.gain.setTargetAtTime(0, now, timeConstant);
 
@@ -1512,6 +1555,22 @@ function drawHitEffects(now) {
     ctx.globalAlpha = 1;
 }
 
+function computeNoteDurations(events) {
+    const open = new Map();
+    for (const ev of events) {
+        if (ev.type === 'on') {
+            if (!open.has(ev.note)) open.set(ev.note, []);
+            open.get(ev.note).push(ev);
+        } else {
+            const stack = open.get(ev.note);
+            if (stack && stack.length) {
+                const onEv = stack.shift();
+                onEv.durationMs = ev.time - onEv.time;
+            }
+        }
+    }
+}
+
 // --- 7. メイン描画・再生ループ ---
 function draw() {
     requestAnimationFrame(draw);
@@ -1535,7 +1594,7 @@ function draw() {
                     if (useMidiOut) {
                         midiOutput.send([0x90, ev.note, ev.velocity || 80]);
                     } else {
-                        playInternalPianoTone(ev.note, (ev.velocity || 80) / 127);
+                        playInternalPianoTone(ev.note, (ev.velocity || 80) / 127, (ev.durationMs || 0) / playbackSpeed);
                     }
                     if (useMidiOut) {
                         midiOutput.send([0x80, ev.note, 0]);
