@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <title>MIDI Piano Roll Recorder</title>
-    <link rel="stylesheet" href="style.css?v=20261223-2328">
+    <link rel="stylesheet" href="style.css?v=20261223-2341">
 </head>
 
 <body class="mode-free">
@@ -73,6 +73,23 @@
                     </select>
                 </div>
                 <div class="settings-row">
+                    <label for="select-instrument">音色</label>
+                    <select id="select-instrument">
+                        <option value="acoustic_grand_piano" selected>グランドピアノ</option>
+                        <option value="bright_acoustic_piano">明るいピアノ</option>
+                        <option value="electric_grand_piano">エレクトリックグランド</option>
+                        <option value="electric_piano_1">エレキピアノ</option>
+                        <option value="harpsichord">チェンバロ</option>
+                        <option value="celesta">チェレスタ</option>
+                        <option value="music_box">オルゴール</option>
+                        <option value="vibraphone">ビブラフォン</option>
+                        <option value="marimba">マリンバ</option>
+                        <option value="xylophone">木琴</option>
+                        <option value="church_organ">オルガン</option>
+                        <option value="tubular_bells">チューブラーベル</option>
+                    </select>
+                </div>
+                <div class="settings-row">
                     <label for="check-accompaniment">伴奏も弾く（リズムゲーム）</label>
                     <input type="checkbox" id="check-accompaniment" checked>
                 </div>
@@ -128,7 +145,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=20261223-2328"></script>
+    <script src="script.js?v=20261223-2341"></script>
 </body>
 
 </html>

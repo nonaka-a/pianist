@@ -397,6 +397,8 @@ let judgeCounts = { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 };
 let savedScores = JSON.parse(localStorage.getItem('midi_piano_scores')) || [];
 
 let audioBuffers = {}; // noteNumber -> AudioBuffer
+let currentInstrument = localStorage.getItem('pianist_instrument') || 'acoustic_grand_piano';
+const instrumentCache = {}; // 音色名 -> {noteNumber: AudioBuffer}
 let isAudioLoaded = false;
 const NOTE_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 
@@ -441,6 +443,13 @@ btnFullscreen.addEventListener('click', toggleFullscreen);
 
 let playAccompaniment = true; // falseなら伴奏は自動演奏（判定対象外）
 const settingsOverlay = document.getElementById('settings-overlay');
+const selectInstrument = document.getElementById('select-instrument');
+selectInstrument.value = currentInstrument;
+selectInstrument.addEventListener('change', (e) => {
+    localStorage.setItem('pianist_instrument', e.target.value);
+    preloadPianoSounds(e.target.value);
+    e.target.blur();
+});
 document.getElementById('check-accompaniment').addEventListener('change', (e) => {
     playAccompaniment = e.target.checked;
 });
@@ -600,13 +609,21 @@ function decodeAudioDataPromise(arrayBuffer) {
     });
 }
 
-async function preloadPianoSounds() {
+async function preloadPianoSounds(instrument = currentInstrument) {
     if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     }
 
-    statusDiv.textContent = "高品位ピアノ音源をロード中 (0%)...";
+    if (instrumentCache[instrument]) {
+        audioBuffers = instrumentCache[instrument];
+        currentInstrument = instrument;
+        isAudioLoaded = true;
+        updateStatusText(hasMidiInputs);
+        return;
+    }
+    statusDiv.textContent = "音源をロード中 (0%)...";
 
+    const buffers = {};
     const notesToLoad = [];
     for (let n = PIANO_MIN_NOTE; n <= PIANO_MAX_NOTE; n++) {
         notesToLoad.push(n);
@@ -621,19 +638,22 @@ async function preloadPianoSounds() {
         await Promise.all(chunk.map(async (note) => {
             try {
                 const keyName = noteToKeyName(note);
-                const url = `https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/acoustic_grand_piano-mp3/${keyName}.mp3`;
+                const url = `https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/${instrument}-mp3/${keyName}.mp3`;
                 const response = await fetch(url);
                 const arrayBuffer = await response.arrayBuffer();
                 const audioBuffer = await decodeAudioDataPromise(arrayBuffer);
-                audioBuffers[note] = audioBuffer;
+                buffers[note] = audioBuffer;
             } catch (e) {
                 console.error(`Failed to load note ${note}:`, e);
             }
             loadedCount++;
-            statusDiv.textContent = `高品位ピアノ音源をロード中 (${Math.round(loadedCount / totalCount * 100)}%)...`;
+            statusDiv.textContent = `音源をロード中 (${Math.round(loadedCount / totalCount * 100)}%)...`;
         }));
     }
 
+    instrumentCache[instrument] = buffers;
+    audioBuffers = buffers;
+    currentInstrument = instrument;
     isAudioLoaded = true;
     updateStatusText(hasMidiInputs);
 }
