@@ -19,43 +19,61 @@
     </div>
 
     <div id="controls">
-        <button id="btn-title" title="タイトル画面に戻る">タイトル</button>
         <button id="btn-record" class="free-only" title="[Spaceキー] でも操作可能">録音開始</button>
         <button id="btn-play" disabled title="[Enterキー] でも操作可能">再生</button>
+        <span id="song-name" class="rhythm-only"></span>
 
         <button id="btn-save" class="free-only" disabled>記録</button>
         <button id="btn-list" class="free-only">譜面</button>
 
+        <button id="btn-songs" class="rhythm-only">曲を選ぶ</button>
         <label id="file-label" class="rhythm-only" for="midi-file-input">MIDIファイルを開く</label>
         <input type="file" id="midi-file-input" accept=".mid,.midi,audio/midi">
-        <span id="song-name" class="rhythm-only"></span>
-
-        <div class="control-group">
-            <label for="select-left-color">左手ノーツ:</label>
-            <select id="select-left-color">
-                <option value="orange">オレンジ</option>
-                <option value="cyan" selected>水色</option>
-                <option value="green">緑</option>
-                <option value="red">赤</option>
-                <option value="purple">紫</option>
-                <option value="yellow">黄色</option>
-            </select>
-        </div>
-
-        <div class="control-group">
-            <label for="select-right-color">右手ノーツ:</label>
-            <select id="select-right-color">
-                <option value="orange" selected>オレンジ</option>
-                <option value="cyan">水色</option>
-                <option value="green">緑</option>
-                <option value="red">赤</option>
-                <option value="purple">紫</option>
-                <option value="yellow">黄色</option>
-            </select>
-        </div>
 
         <div id="status">MIDIデバイスを確認中...</div>
-        <button id="btn-fullscreen">全画面表示</button>
+        <button id="btn-settings">設定</button>
+        <button id="btn-title" title="タイトル画面に戻る">タイトル</button>
+    </div>
+
+    <div id="settings-overlay">
+        <div id="settings-box">
+            <div id="settings-header">
+                <h3>設定</h3>
+                <button id="btn-close-settings">&times;</button>
+            </div>
+            <div id="settings-body">
+                <div class="settings-row">
+                    <label for="select-left-color">左手ノーツの色</label>
+                    <select id="select-left-color">
+                        <option value="orange">オレンジ</option>
+                        <option value="cyan" selected>水色</option>
+                        <option value="green">緑</option>
+                        <option value="red">赤</option>
+                        <option value="purple">紫</option>
+                        <option value="yellow">黄色</option>
+                    </select>
+                </div>
+                <div class="settings-row">
+                    <label for="select-right-color">右手ノーツの色</label>
+                    <select id="select-right-color">
+                        <option value="orange" selected>オレンジ</option>
+                        <option value="cyan">水色</option>
+                        <option value="green">緑</option>
+                        <option value="red">赤</option>
+                        <option value="purple">紫</option>
+                        <option value="yellow">黄色</option>
+                    </select>
+                </div>
+                <div class="settings-row">
+                    <label for="check-accompaniment">伴奏も弾く（リズムゲーム）</label>
+                    <input type="checkbox" id="check-accompaniment" checked>
+                </div>
+                <div class="settings-row">
+                    <span>画面表示</span>
+                    <button id="btn-fullscreen">全画面表示</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div id="canvas-container">
@@ -65,6 +83,16 @@
             <div id="hud-combo"></div>
         </div>
         <div id="judgment"></div>
+    </div>
+
+    <div id="song-select-overlay">
+        <div id="song-select-box">
+            <div id="song-select-header">
+                <h3>曲を選んでください</h3>
+                <button id="btn-close-song-select">&times;</button>
+            </div>
+            <div id="song-list"></div>
+        </div>
     </div>
 
     <div id="result-overlay">

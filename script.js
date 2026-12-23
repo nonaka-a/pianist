@@ -3,18 +3,20 @@ const canvas = document.getElementById('piano-roll');
 const ctx = canvas.getContext('2d');
 const container = document.getElementById('canvas-container');
 
-const START_NOTE = 21; // A0
-const END_NOTE = 108;  // C8
-const TOTAL_NOTES = END_NOTE - START_NOTE + 1;
+// 表示鍵盤: 基本は61鍵（C2〜C7）。譜面が範囲を超えたらその曲だけ広げる
+const PIANO_MIN_NOTE = 21; // A0（入力・録音の有効範囲）
+const PIANO_MAX_NOTE = 108; // C8
+const BASE_START_NOTE = 36; // C2
+const BASE_END_NOTE = 96;   // C7
 const SPLIT_NOTE = 60;
 
 const COLOR_MAP = {
-    orange: { base: '#ffb74d', dark: '#ff9800' },
-    cyan: { base: '#4fc3f7', dark: '#0288d1' },
-    green: { base: '#81c784', dark: '#388e3c' },
-    red: { base: '#e57373', dark: '#d32f2f' },
-    purple: { base: '#ba68c8', dark: '#7b1fa2' },
-    yellow: { base: '#fff176', dark: '#fbc02d' }
+    orange: { base: '#e8b06b', dark: '#b87a35', light: '#fae2be' },
+    cyan: { base: '#7ec4cf', dark: '#3d8392', light: '#d7f1f5' },
+    green: { base: '#96c49a', dark: '#54855a', light: '#dceedd' },
+    red: { base: '#d98a84', dark: '#9e4c46', light: '#f4d6d3' },
+    purple: { base: '#b993cc', dark: '#79528f', light: '#e8d9f0' },
+    yellow: { base: '#e6d387', dark: '#b3993d', light: '#f7efd0' }
 };
 
 let KEYBOARD_HEIGHT = 140;
@@ -25,17 +27,341 @@ function isBlackKeyByNote(note) {
     return [1, 3, 6, 8, 10].includes(note % 12);
 }
 
-const noteLayout = [];
+let noteLayout = [];
+let noteLayoutByNote = new Map();
+let noteGeometryCache = new Map();
 let whiteKeyCount = 0;
+let displayStartNote = BASE_START_NOTE;
+let displayEndNote = BASE_END_NOTE;
 
-for (let n = START_NOTE; n <= END_NOTE; n++) {
-    const isBlack = isBlackKeyByNote(n);
-    noteLayout.push({
-        note: n,
-        isBlack: isBlack,
-        whiteIndex: isBlack ? -1 : whiteKeyCount
+// 静的描画キャッシュ（毎フレームの負荷を抑えるためオフスクリーン化）
+const rollBgCanvas = document.createElement('canvas');
+const rollBgCtx = rollBgCanvas.getContext('2d');
+const whiteKeysBgCanvas = document.createElement('canvas');
+const whiteKeysBgCtx = whiteKeysBgCanvas.getContext('2d');
+const blackKeysBgCanvas = document.createElement('canvas');
+const blackKeysBgCtx = blackKeysBgCanvas.getContext('2d');
+
+// 背景の微小な浮遊光粒（超軽量・12個固定）
+const dustParticles = [];
+// リズムゲーム判定時の軽量エフェクト（上限24個）
+const hitEffects = [];
+const MAX_HIT_EFFECTS = 24;
+
+function initDustParticles() {
+    dustParticles.length = 0;
+    const w = canvas.width || 800;
+    const h = ROLL_HEIGHT || 400;
+    for (let i = 0; i < 12; i++) {
+        dustParticles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            size: 1.2 + Math.random() * 1.4,
+            speed: 0.008 + Math.random() * 0.012,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.08 + Math.random() * 0.14
+        });
+    }
+}
+
+function fillRoundRect(targetCtx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    if (typeof targetCtx.roundRect === 'function') {
+        targetCtx.beginPath();
+        targetCtx.roundRect(x, y, w, h, radius);
+        targetCtx.fill();
+        return;
+    }
+    targetCtx.beginPath();
+    targetCtx.moveTo(x + radius, y);
+    targetCtx.lineTo(x + w - radius, y);
+    targetCtx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    targetCtx.lineTo(x + w, y + h - radius);
+    targetCtx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    targetCtx.lineTo(x + radius, y + h);
+    targetCtx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    targetCtx.lineTo(x, y + radius);
+    targetCtx.quadraticCurveTo(x, y, x + radius, y);
+    targetCtx.closePath();
+    targetCtx.fill();
+}
+
+function rebuildStaticCaches() {
+    const w = canvas.width;
+    const h = canvas.height;
+    if (w <= 0 || h <= 0 || whiteKeyCount === 0) return;
+
+    const rh = Math.max(1, ROLL_HEIGHT);
+    const kh = Math.max(1, KEYBOARD_HEIGHT);
+    const whiteKeyWidth = w / whiteKeyCount;
+
+    // 鍵盤座標の事前計算
+    noteGeometryCache.clear();
+    for (let i = 0; i < noteLayout.length; i++) {
+        const item = noteLayout[i];
+        if (!item.isBlack) {
+            noteGeometryCache.set(item.note, {
+                x: item.whiteIndex * whiteKeyWidth,
+                w: whiteKeyWidth,
+                isBlack: false
+            });
+        } else {
+            const prevWhiteItem = noteLayoutByNote.get(item.note - 1);
+            const prevX = prevWhiteItem ? prevWhiteItem.whiteIndex * whiteKeyWidth : 0;
+            const blackWidth = whiteKeyWidth * 0.62;
+            noteGeometryCache.set(item.note, {
+                x: (prevX + whiteKeyWidth) - (blackWidth / 2),
+                w: blackWidth,
+                isBlack: true
+            });
+        }
+    }
+
+    // 1. ロール背景（薄明ブルー〜モーブ〜アンバーの優しいグラデーション）
+    rollBgCanvas.width = w;
+    rollBgCanvas.height = rh;
+
+    const bgGrad = rollBgCtx.createLinearGradient(0, 0, 0, rh);
+    bgGrad.addColorStop(0, '#1a1c28');
+    bgGrad.addColorStop(0.38, '#29242d');
+    bgGrad.addColorStop(0.72, '#3a2d27');
+    bgGrad.addColorStop(1, '#473629');
+    rollBgCtx.fillStyle = bgGrad;
+    rollBgCtx.fillRect(0, 0, w, rh);
+
+    // 判定ライン中央付近から広がる柔らかな暖光
+    const glowRadius = Math.max(w, rh) * 0.62;
+    const glowGrad = rollBgCtx.createRadialGradient(w * 0.5, rh * 0.96, 12, w * 0.5, rh * 0.96, glowRadius);
+    glowGrad.addColorStop(0, 'rgba(246, 214, 160, 0.22)');
+    glowGrad.addColorStop(0.45, 'rgba(216, 168, 126, 0.09)');
+    glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    rollBgCtx.fillStyle = glowGrad;
+    rollBgCtx.fillRect(0, 0, w, rh);
+
+    // 左上から斜めに差す薄い光帯（事前描画なので毎フレーム負荷ゼロ）
+    const beams = [
+        { xTop: w * 0.06, wTop: w * 0.14, xBot: w * 0.24, wBot: w * 0.26, alpha: 0.038 },
+        { xTop: w * 0.34, wTop: w * 0.09, xBot: w * 0.52, wBot: w * 0.20, alpha: 0.030 },
+        { xTop: w * 0.68, wTop: w * 0.11, xBot: w * 0.80, wBot: w * 0.18, alpha: 0.024 }
+    ];
+    for (let i = 0; i < beams.length; i++) {
+        const b = beams[i];
+        rollBgCtx.fillStyle = `rgba(255, 236, 200, ${b.alpha})`;
+        rollBgCtx.beginPath();
+        rollBgCtx.moveTo(b.xTop, 0);
+        rollBgCtx.lineTo(b.xTop + b.wTop, 0);
+        rollBgCtx.lineTo(b.xBot + b.wBot, rh);
+        rollBgCtx.lineTo(b.xBot, rh);
+        rollBgCtx.closePath();
+        rollBgCtx.fill();
+    }
+
+    // 上端にごく薄い奥行きグラデーション
+    const topVignette = rollBgCtx.createLinearGradient(0, 0, 0, rh * 0.28);
+    topVignette.addColorStop(0, 'rgba(12, 12, 20, 0.28)');
+    topVignette.addColorStop(1, 'rgba(12, 12, 20, 0)');
+    rollBgCtx.fillStyle = topVignette;
+    rollBgCtx.fillRect(0, 0, w, rh * 0.28);
+
+    // 黒鍵レーン（優しい色味を潰さない程度に薄め）
+    rollBgCtx.fillStyle = 'rgba(14, 11, 16, 0.19)';
+    for (let i = 0; i < noteLayout.length; i++) {
+        const item = noteLayout[i];
+        if (!item.isBlack) continue;
+        const geom = noteGeometryCache.get(item.note);
+        rollBgCtx.fillRect(geom.x, 0, geom.w, rh);
+    }
+
+    // 白鍵ガイド線（下に行くほど繊細に浮かぶ縦グラデーション）
+    const normalLineGrad = rollBgCtx.createLinearGradient(0, 0, 0, rh);
+    normalLineGrad.addColorStop(0, 'rgba(255, 240, 220, 0)');
+    normalLineGrad.addColorStop(0.35, 'rgba(255, 240, 220, 0.035)');
+    normalLineGrad.addColorStop(1, 'rgba(255, 240, 220, 0.085)');
+
+    const cLineGrad = rollBgCtx.createLinearGradient(0, 0, 0, rh);
+    cLineGrad.addColorStop(0, 'rgba(240, 212, 158, 0.02)');
+    cLineGrad.addColorStop(0.3, 'rgba(240, 212, 158, 0.12)');
+    cLineGrad.addColorStop(1, 'rgba(240, 212, 158, 0.24)');
+
+    rollBgCtx.lineWidth = 1;
+    for (let i = 0; i < noteLayout.length; i++) {
+        const item = noteLayout[i];
+        if (item.isBlack) continue;
+        const geom = noteGeometryCache.get(item.note);
+        const x = Math.round(geom.x) + 0.5;
+        rollBgCtx.strokeStyle = (item.note % 12 === 0) ? cLineGrad : normalLineGrad;
+        rollBgCtx.beginPath();
+        rollBgCtx.moveTo(x, 0);
+        rollBgCtx.lineTo(x, rh);
+        rollBgCtx.stroke();
+    }
+
+    // 判定ライン直上の薄い光帯
+    const lineGlowH = Math.min(46, rh * 0.13);
+    const lineGlow = rollBgCtx.createLinearGradient(0, rh - lineGlowH, 0, rh);
+    lineGlow.addColorStop(0, 'rgba(246, 220, 170, 0)');
+    lineGlow.addColorStop(1, 'rgba(246, 220, 170, 0.22)');
+    rollBgCtx.fillStyle = lineGlow;
+    rollBgCtx.fillRect(0, rh - lineGlowH, w, lineGlowH);
+
+    // 判定ライン本体（シャンパンゴールド＋白い芯）
+    rollBgCtx.fillStyle = 'rgba(236, 206, 150, 0.85)';
+    rollBgCtx.fillRect(0, rh - 2, w, 2);
+    rollBgCtx.fillStyle = 'rgba(255, 248, 228, 0.55)';
+    rollBgCtx.fillRect(0, rh - 1, w, 1);
+
+    // 2. 白鍵オフスクリーン（アイボリー調＋落ち影＋真鍮エッジ）
+    whiteKeysBgCanvas.width = w;
+    whiteKeysBgCanvas.height = kh;
+    whiteKeysBgCtx.fillStyle = '#141110';
+    whiteKeysBgCtx.fillRect(0, 0, w, kh);
+
+    const whiteGrad = whiteKeysBgCtx.createLinearGradient(0, 0, 0, kh);
+    whiteGrad.addColorStop(0, '#cfc5b4');
+    whiteGrad.addColorStop(0.08, '#eee7da');
+    whiteGrad.addColorStop(0.82, '#f7f3eb');
+    whiteGrad.addColorStop(0.95, '#e2d8c7');
+    whiteGrad.addColorStop(1, '#b8ab98');
+
+    for (let i = 0; i < noteLayout.length; i++) {
+        const item = noteLayout[i];
+        if (item.isBlack) continue;
+        const geom = noteGeometryCache.get(item.note);
+        const keyW = Math.max(1, geom.w - 1);
+
+        whiteKeysBgCtx.fillStyle = whiteGrad;
+        whiteKeysBgCtx.fillRect(geom.x, 0, keyW, kh);
+
+        // 右端の薄い区切り影
+        whiteKeysBgCtx.fillStyle = 'rgba(35, 26, 18, 0.22)';
+        whiteKeysBgCtx.fillRect(geom.x + keyW - 1, 0, 1, kh);
+    }
+
+    // 判定ライン直下の落ち影
+    const topShadow = whiteKeysBgCtx.createLinearGradient(0, 0, 0, Math.min(14, kh * 0.14));
+    topShadow.addColorStop(0, 'rgba(0, 0, 0, 0.42)');
+    topShadow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    whiteKeysBgCtx.fillStyle = topShadow;
+    whiteKeysBgCtx.fillRect(0, 0, w, Math.min(14, kh * 0.14));
+
+    // 上部の真鍮ライン
+    whiteKeysBgCtx.fillStyle = 'rgba(232, 204, 152, 0.42)';
+    whiteKeysBgCtx.fillRect(0, 0, w, 1);
+
+    // 3. 黒鍵オフスクリーン（擬似ドロップシャドウ込み・透明背景）
+    blackKeysBgCanvas.width = w;
+    blackKeysBgCanvas.height = kh;
+    blackKeysBgCtx.clearRect(0, 0, w, kh);
+
+    const blackKeyHeight = kh * 0.62;
+    const blackGrad = blackKeysBgCtx.createLinearGradient(0, 0, 0, blackKeyHeight);
+    blackGrad.addColorStop(0, '#141110');
+    blackGrad.addColorStop(0.12, '#332c27');
+    blackGrad.addColorStop(0.78, '#1e1916');
+    blackGrad.addColorStop(0.92, '#2d2621');
+    blackGrad.addColorStop(1, '#0d0b0a');
+
+    // shadowBlur の代わりに2段の半透明矩形で軽量な影を作る
+    for (let i = 0; i < noteLayout.length; i++) {
+        const item = noteLayout[i];
+        if (!item.isBlack) continue;
+        const geom = noteGeometryCache.get(item.note);
+        blackKeysBgCtx.fillStyle = 'rgba(15, 10, 8, 0.16)';
+        blackKeysBgCtx.fillRect(geom.x - 1, 2, geom.w + 5, blackKeyHeight + 5);
+        blackKeysBgCtx.fillStyle = 'rgba(10, 7, 5, 0.28)';
+        blackKeysBgCtx.fillRect(geom.x + 1, 1, geom.w + 2, blackKeyHeight + 2);
+    }
+
+    for (let i = 0; i < noteLayout.length; i++) {
+        const item = noteLayout[i];
+        if (!item.isBlack) continue;
+        const geom = noteGeometryCache.get(item.note);
+
+        blackKeysBgCtx.fillStyle = blackGrad;
+        blackKeysBgCtx.fillRect(geom.x, 0, geom.w, blackKeyHeight);
+
+        // 上部の控えめなエッジ光沢
+        blackKeysBgCtx.fillStyle = 'rgba(255, 242, 222, 0.08)';
+        blackKeysBgCtx.fillRect(geom.x + 1, 1, Math.max(0, geom.w - 2), 2);
+
+        // 手前面のベベル光沢
+        blackKeysBgCtx.fillStyle = 'rgba(255, 240, 220, 0.12)';
+        blackKeysBgCtx.fillRect(geom.x + 2, blackKeyHeight - 5, Math.max(0, geom.w - 4), 2);
+
+        // 細枠
+        blackKeysBgCtx.strokeStyle = '#3f352e';
+        blackKeysBgCtx.lineWidth = 1;
+        blackKeysBgCtx.strokeRect(geom.x + 0.5, 0.5, Math.max(0, geom.w - 1), Math.max(0, blackKeyHeight - 1));
+    }
+
+    initDustParticles();
+}
+
+function spawnHitEffect(note, judge) {
+    const geom = noteGeometryCache.get(note);
+    if (!geom) return;
+    if (hitEffects.length >= MAX_HIT_EFFECTS) {
+        hitEffects.shift();
+    }
+    const isPerfect = judge.name === 'PERFECT';
+    const particleCount = isPerfect ? 4 : (judge.name === 'GREAT' ? 2 : 0);
+    const particles = [];
+    for (let i = 0; i < particleCount; i++) {
+        particles.push({
+            ox: (Math.random() - 0.5) * geom.w * 1.4,
+            vy: 45 + Math.random() * 55,
+            size: 2 + Math.random() * 1.5
+        });
+    }
+    hitEffects.push({
+        x: geom.x,
+        w: geom.w,
+        color: judge.color,
+        startTime: performance.now(),
+        duration: isPerfect ? 360 : 280,
+        isPerfect: isPerfect,
+        particles: particles
     });
-    if (!isBlack) whiteKeyCount++;
+}
+
+function buildNoteLayout(startNote, endNote) {
+    // 両端は白鍵にそろえる（黒鍵で始まると位置計算がずれるため）
+    while (isBlackKeyByNote(startNote)) startNote--;
+    while (isBlackKeyByNote(endNote)) endNote++;
+    displayStartNote = startNote;
+    displayEndNote = endNote;
+    noteLayout = [];
+    noteLayoutByNote.clear();
+    whiteKeyCount = 0;
+    for (let n = startNote; n <= endNote; n++) {
+        const isBlack = isBlackKeyByNote(n);
+        const item = {
+            note: n,
+            isBlack: isBlack,
+            whiteIndex: isBlack ? -1 : whiteKeyCount
+        };
+        noteLayout.push(item);
+        noteLayoutByNote.set(n, item);
+        if (!isBlack) whiteKeyCount++;
+    }
+    rebuildStaticCaches();
+}
+buildNoteLayout(BASE_START_NOTE, BASE_END_NOTE);
+
+// 譜面の音域に合わせて表示範囲を決める（基本61鍵、超えた分だけ拡張）
+function adjustDisplayRangeForEvents(events) {
+    let min = BASE_START_NOTE;
+    let max = BASE_END_NOTE;
+    events.forEach(ev => {
+        if (ev.type !== 'on') return;
+        if (ev.note < min) min = ev.note;
+        if (ev.note > max) max = ev.note;
+    });
+    buildNoteLayout(min, max);
+}
+
+function resetDisplayRange() {
+    buildNoteLayout(BASE_START_NOTE, BASE_END_NOTE);
 }
 
 let isRecording = false;
@@ -63,9 +389,9 @@ const keyboardHeld = new Map();
 
 // --- リズムゲーム判定 ---
 const JUDGE_WINDOWS = [
-    { name: 'PERFECT', ms: 50, score: 1000, color: '#ffd54f' },
-    { name: 'GREAT', ms: 100, score: 700, color: '#4fc3f7' },
-    { name: 'GOOD', ms: 160, score: 400, color: '#81c784' }
+    { name: 'PERFECT', ms: 50, score: 1000, color: '#f3d28f' },
+    { name: 'GREAT', ms: 100, score: 700, color: '#8ecae6' },
+    { name: 'GOOD', ms: 160, score: 400, color: '#a3c9a8' }
 ];
 const MISS_WINDOW = 160;
 let gameFinishedNaturally = false;
@@ -118,6 +444,21 @@ btnList.addEventListener('click', openScoreModal);
 btnCloseModal.addEventListener('click', closeScoreModal);
 btnFullscreen.addEventListener('click', toggleFullscreen);
 
+let playAccompaniment = true; // falseなら伴奏は自動演奏（判定対象外）
+const settingsOverlay = document.getElementById('settings-overlay');
+document.getElementById('check-accompaniment').addEventListener('change', (e) => {
+    playAccompaniment = e.target.checked;
+});
+document.getElementById('btn-settings').addEventListener('click', () => {
+    settingsOverlay.style.display = 'flex';
+});
+document.getElementById('btn-close-settings').addEventListener('click', () => {
+    settingsOverlay.style.display = 'none';
+});
+settingsOverlay.addEventListener('click', (e) => {
+    if (e.target === settingsOverlay) settingsOverlay.style.display = 'none';
+});
+
 modalOverlay.addEventListener('click', (e) => {
     if (e.target === modalOverlay) closeScoreModal();
 });
@@ -135,7 +476,7 @@ const KEY_TO_SEMITONE = {
 
 // MIDI入力とキーボード入力の共通経路
 function inputNoteOn(note, velocity) {
-    if (note < START_NOTE || note > END_NOTE) return;
+    if (note < PIANO_MIN_NOTE || note > PIANO_MAX_NOTE) return;
     if (isRecording) {
         recordedEvents.push({ note, type: 'on', time: performance.now() - startTime, velocity });
     }
@@ -149,7 +490,7 @@ function inputNoteOn(note, velocity) {
 }
 
 function inputNoteOff(note) {
-    if (note < START_NOTE || note > END_NOTE) return;
+    if (note < PIANO_MIN_NOTE || note > PIANO_MAX_NOTE) return;
     if (isRecording) {
         recordedEvents.push({ note, type: 'off', time: performance.now() - startTime });
     }
@@ -175,6 +516,9 @@ window.addEventListener('keydown', (e) => {
     // タイトル画面・譜面一覧表示中は演奏入力を受け付けない
     if (!titleOverlay.classList.contains('hidden')) return;
     if (modalOverlay.style.display === 'flex') return;
+    if (document.getElementById('song-select-overlay').style.display === 'flex') return;
+    if (document.getElementById('settings-overlay').style.display === 'flex') return;
+    if (resultOverlay.style.display === 'flex') return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 
     if (e.code === 'Space') {
@@ -225,11 +569,22 @@ window.addEventListener('keyup', (e) => {
 window.addEventListener('blur', releaseAllKeyboardNotes);
 
 function resizeCanvas() {
-    canvas.width = container.clientWidth;
-    canvas.height = container.clientHeight;
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (w === 0 || h === 0) return;
+    canvas.width = w;
+    canvas.height = h;
+    // 鍵盤の高さは画面高さに比例させる（小さい画面でも全部収まるように）
+    KEYBOARD_HEIGHT = Math.round(Math.max(90, Math.min(170, h * 0.22)));
     ROLL_HEIGHT = canvas.height - KEYBOARD_HEIGHT;
+    rebuildStaticCaches();
 }
 window.addEventListener('resize', resizeCanvas);
+if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', resizeCanvas);
+}
+// 上部バーの折り返し等で表示領域が変わったら追従する
+new ResizeObserver(resizeCanvas).observe(container);
 resizeCanvas();
 
 function decodeAudioDataPromise(arrayBuffer) {
@@ -248,7 +603,7 @@ async function preloadPianoSounds() {
     statusDiv.textContent = "高品位ピアノ音源をロード中 (0%)...";
 
     const notesToLoad = [];
-    for (let n = START_NOTE; n <= END_NOTE; n++) {
+    for (let n = PIANO_MIN_NOTE; n <= PIANO_MAX_NOTE; n++) {
         notesToLoad.push(n);
     }
 
@@ -384,12 +739,13 @@ function togglePlayback() {
         btnSave.disabled = true;
     } else {
         isPlaying = false;
-        btnPlay.textContent = "再生";
+        btnPlay.textContent = currentMode === 'rhythm' ? "プレイ" : "再生";
         btnPlay.classList.remove('playing');
         btnRecord.disabled = false;
         btnSave.disabled = recordedEvents.length === 0;
         allNotesOffEx();
         currentlyPressedKeys.clear();
+        hitEffects.length = 0;
         stopAllInternalTones();
         if (currentMode === 'rhythm' && gameFinishedNaturally) {
             showResult();
@@ -464,6 +820,7 @@ function loadScore(score) {
     if (isPlaying) togglePlayback();
 
     recordedEvents = score.events;
+    adjustDisplayRangeForEvents(recordedEvents);
 
     btnPlay.disabled = false;
     btnSave.disabled = false;
@@ -484,7 +841,7 @@ function deleteScore(id, name) {
 
 function allNotesOffEx() {
     if (midiOutput) {
-        for (let n = START_NOTE; n <= END_NOTE; n++) {
+        for (let n = PIANO_MIN_NOTE; n <= PIANO_MAX_NOTE; n++) {
             midiOutput.send([0x80, n, 0]);
         }
     }
@@ -516,19 +873,22 @@ function setMode(mode) {
     if (isRecording) toggleRecording();
     releaseAllKeyboardNotes();
     currentMode = mode;
+    if (!isPlaying) btnPlay.textContent = mode === 'rhythm' ? "プレイ" : "再生";
     document.body.classList.remove('mode-free', 'mode-rhythm');
     document.body.classList.add(mode === 'rhythm' ? 'mode-rhythm' : 'mode-free');
     titleOverlay.classList.add('hidden');
     if (mode === 'rhythm') {
-        statusDiv.textContent = recordedEvents.length > 0
-            ? 'MIDIファイルを読み込み済みです。再生ボタンでスタート'
-            : 'MIDIファイルを開いてください';
+        statusDiv.textContent = '曲を選んでください';
         btnPlay.disabled = recordedEvents.length === 0;
+        openSongSelect();
     } else {
+        resetDisplayRange();
         updateStatusText(hasMidiInputs);
         btnPlay.disabled = recordedEvents.length === 0;
         btnSave.disabled = recordedEvents.length === 0;
     }
+    // 上部バーの高さが変わるので、鍵盤が収まるよう再計算
+    requestAnimationFrame(resizeCanvas);
 }
 
 btnModeRhythm.addEventListener('click', () => setMode('rhythm'));
@@ -620,9 +980,9 @@ function parseMidiFile(arrayBuffer) {
                 const d1 = bytes[pos++];
                 const d2 = (command === 0xc0 || command === 0xd0) ? 0 : bytes[pos++];
                 if (command === 0x90 && d2 > 0) {
-                    rawEvents.push({ tick, note: d1, type: 'on', velocity: d2 });
+                    rawEvents.push({ tick, note: d1, type: 'on', velocity: d2, track: t });
                 } else if (command === 0x80 || (command === 0x90 && d2 === 0)) {
-                    rawEvents.push({ tick, note: d1, type: 'off' });
+                    rawEvents.push({ tick, note: d1, type: 'off', track: t });
                 }
             }
         }
@@ -659,9 +1019,9 @@ function parseMidiFile(arrayBuffer) {
     }
 
     const events = rawEvents
-        .filter(ev => ev.note >= START_NOTE && ev.note <= END_NOTE)
+        .filter(ev => ev.note >= PIANO_MIN_NOTE && ev.note <= PIANO_MAX_NOTE)
         .map(ev => {
-            const out = { note: ev.note, type: ev.type, time: tickToMs(ev.tick) };
+            const out = { note: ev.note, type: ev.type, time: tickToMs(ev.tick), track: ev.track };
             if (ev.type === 'on') out.velocity = ev.velocity;
             return out;
         })
@@ -670,29 +1030,137 @@ function parseMidiFile(arrayBuffer) {
     return events;
 }
 
+// 伴奏ノーツに印を付ける。
+// 複数トラックなら平均音高が一番高いトラックをメロディ、それ以外を伴奏とする。
+// 1トラックだけなら中央のド未満を伴奏とみなす。
+function markAccompaniment(events) {
+    const trackStats = new Map();
+    events.forEach(ev => {
+        if (ev.type !== 'on') return;
+        const st = trackStats.get(ev.track) || { sum: 0, count: 0 };
+        st.sum += ev.note; st.count++;
+        trackStats.set(ev.track, st);
+    });
+    let melodyTrack = null;
+    let bestAvg = -Infinity;
+    trackStats.forEach((st, track) => {
+        const avg = st.sum / st.count;
+        if (avg > bestAvg) { bestAvg = avg; melodyTrack = track; }
+    });
+    const multiTrack = trackStats.size >= 2;
+    events.forEach(ev => {
+        if (ev.type !== 'on') return;
+        ev.isAccompaniment = multiTrack ? ev.track !== melodyTrack : ev.note < SPLIT_NOTE;
+    });
+}
+
+// MIDIデータを譜面として読み込む（ファイル選択・曲ストック共通）
+function loadMidiData(arrayBuffer, displayName) {
+    const events = parseMidiFile(arrayBuffer);
+    if (events.length === 0) {
+        statusDiv.textContent = '音符が見つかりませんでした。別のMIDIファイルを試してください';
+        return false;
+    }
+    if (isPlaying) togglePlayback();
+    recordedEvents = events;
+    markAccompaniment(events);
+    adjustDisplayRangeForEvents(events);
+    const noteCount = events.filter(ev => ev.type === 'on').length;
+    const durationSec = events[events.length - 1].time / 1000;
+    songNameSpan.textContent = displayName;
+    songNameSpan.title = displayName;
+    btnPlay.disabled = false;
+    statusDiv.textContent = `「${displayName}」を読み込みました（${noteCount}音 / 約${Math.round(durationSec)}秒）。プレイボタンでスタート`;
+    return true;
+}
+
 midiFileInput.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     e.target.value = '';
     if (!file) return;
     try {
-        const arrayBuffer = await file.arrayBuffer();
-        const events = parseMidiFile(arrayBuffer);
-        if (events.length === 0) {
-            statusDiv.textContent = '音符が見つかりませんでした。別のMIDIファイルを試してください';
-            return;
-        }
-        if (isPlaying) togglePlayback();
-        recordedEvents = events;
-        const noteCount = events.filter(ev => ev.type === 'on').length;
-        const durationSec = events[events.length - 1].time / 1000;
-        songNameSpan.textContent = file.name;
-        songNameSpan.title = file.name;
-        btnPlay.disabled = false;
-        statusDiv.textContent = `「${file.name}」を読み込みました（${noteCount}音 / 約${Math.round(durationSec)}秒）。再生ボタンでスタート`;
+        loadMidiData(await file.arrayBuffer(), file.name);
     } catch (err) {
         console.error(err);
         statusDiv.textContent = 'MIDIファイルの読み込みに失敗しました';
     }
+});
+
+// --- 5e. 曲ストック（songs/songs.json） ---
+const songSelectOverlay = document.getElementById('song-select-overlay');
+const songListDiv = document.getElementById('song-list');
+let songCatalog = null; // songs.json の中身（キャッシュ）
+
+async function openSongSelect() {
+    songSelectOverlay.style.display = 'flex';
+    if (songCatalog) {
+        renderSongList();
+        return;
+    }
+    songListDiv.innerHTML = '<div class="empty-message">曲リストを読み込み中...</div>';
+    try {
+        const response = await fetch('songs/songs.json');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        songCatalog = await response.json();
+        renderSongList();
+    } catch (err) {
+        console.error(err);
+        songListDiv.innerHTML = '<div class="empty-message">曲リストを読み込めませんでした。<br>GitHub Pagesやローカルサーバー経由で開いてください。<br>（file:// で直接開くと読み込めません）</div>';
+    }
+}
+
+function renderSongList() {
+    songListDiv.innerHTML = '';
+    if (!songCatalog || songCatalog.length === 0) {
+        songListDiv.innerHTML = '<div class="empty-message">曲が登録されていません</div>';
+        return;
+    }
+    songCatalog.forEach(song => {
+        const item = document.createElement('div');
+        item.className = 'song-item';
+        const left = document.createElement('div');
+        const title = document.createElement('div');
+        title.className = 'song-title';
+        title.textContent = song.title || song.file;
+        left.appendChild(title);
+        const metaText = [song.composer, song.description].filter(Boolean).join(' / ');
+        if (metaText) {
+            const meta = document.createElement('div');
+            meta.className = 'song-meta';
+            meta.textContent = metaText;
+            left.appendChild(meta);
+        }
+        item.appendChild(left);
+        if (song.difficulty) {
+            const diff = document.createElement('span');
+            diff.className = 'song-difficulty';
+            diff.textContent = song.difficulty;
+            item.appendChild(diff);
+        }
+        item.addEventListener('click', () => selectSong(song));
+        songListDiv.appendChild(item);
+    });
+}
+
+async function selectSong(song) {
+    songSelectOverlay.style.display = 'none';
+    statusDiv.textContent = `「${song.title || song.file}」を読み込み中...`;
+    try {
+        const response = await fetch('songs/' + encodeURIComponent(song.file));
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        loadMidiData(await response.arrayBuffer(), song.title || song.file);
+    } catch (err) {
+        console.error(err);
+        statusDiv.textContent = '曲ファイルの読み込みに失敗しました';
+    }
+}
+
+document.getElementById('btn-songs').addEventListener('click', openSongSelect);
+document.getElementById('btn-close-song-select').addEventListener('click', () => {
+    songSelectOverlay.style.display = 'none';
+});
+songSelectOverlay.addEventListener('click', (e) => {
+    if (e.target === songSelectOverlay) songSelectOverlay.style.display = 'none';
 });
 
 // --- 5d. リズムゲーム判定ロジック ---
@@ -725,6 +1193,7 @@ function judgeInput(note) {
     let bestDiff = Infinity;
     for (const ev of recordedEvents) {
         if (ev.type !== 'on' || ev.judged || ev.note !== note) continue;
+        if (ev.isAccompaniment && !playAccompaniment) continue;
         const diff = Math.abs(ev.time - now);
         if (diff < bestDiff) { bestDiff = diff; best = ev; }
         if (ev.time - now > MISS_WINDOW) break; // 時刻順なので以降は対象外
@@ -737,6 +1206,7 @@ function judgeInput(note) {
     gameScore += judge.score;
     gameCombo++;
     gameMaxCombo = Math.max(gameMaxCombo, gameCombo);
+    spawnHitEffect(note, judge);
     showJudgment(judge.name, judge.color);
     updateHud();
 }
@@ -746,13 +1216,16 @@ function checkMisses(currentPlayTime) {
     let changed = false;
     for (const ev of recordedEvents) {
         if (ev.time > currentPlayTime - MISS_WINDOW) break;
-        if (ev.type === 'on' && !ev.judged) {
+        if (ev.type === 'on' && !ev.judged && ev.isAccompaniment && !playAccompaniment) {
+            ev.judged = true;
+            ev.result = 'SKIP';
+        } else if (ev.type === 'on' && !ev.judged) {
             ev.judged = true;
             ev.result = 'MISS';
             judgeCounts.MISS++;
             gameCombo = 0;
             changed = true;
-            showJudgment('MISS', '#9e9e9e');
+            showJudgment('MISS', '#9a8e84');
         }
     }
     if (changed) updateHud();
@@ -957,20 +1430,85 @@ function stopAllInternalTones() {
 }
 
 function getKeyGeometry(layoutItem, whiteKeyWidth) {
+    const cached = noteGeometryCache.get(layoutItem.note);
+    if (cached) return cached;
     if (!layoutItem.isBlack) {
-        return { x: layoutItem.whiteIndex * whiteKeyWidth, w: whiteKeyWidth };
+        return { x: layoutItem.whiteIndex * whiteKeyWidth, w: whiteKeyWidth, isBlack: false };
     } else {
-        const prevWhiteItem = noteLayout.find(item => item.note === layoutItem.note - 1);
+        const prevWhiteItem = noteLayoutByNote.get(layoutItem.note - 1);
         const prevX = prevWhiteItem ? prevWhiteItem.whiteIndex * whiteKeyWidth : 0;
-        const blackWidth = whiteKeyWidth * 0.65;
-        return { x: (prevX + whiteKeyWidth) - (blackWidth / 2), w: blackWidth };
+        const blackWidth = whiteKeyWidth * 0.62;
+        return { x: (prevX + whiteKeyWidth) - (blackWidth / 2), w: blackWidth, isBlack: true };
     }
+}
+
+function drawDustParticles(now) {
+    const rh = ROLL_HEIGHT;
+    const w = canvas.width;
+    if (rh <= 0 || w <= 0) return;
+
+    ctx.fillStyle = '#f5e6c8';
+    for (let i = 0; i < dustParticles.length; i++) {
+        const p = dustParticles[i];
+        p.y -= p.speed * 16;
+        if (p.y < -4) {
+            p.y = rh + 2;
+            p.x = Math.random() * w;
+        }
+        const twinkle = 0.65 + 0.35 * Math.sin(now * 0.0012 + p.phase);
+        ctx.globalAlpha = p.alpha * twinkle;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+}
+
+function drawHitEffects(now) {
+    if (hitEffects.length === 0) return;
+    const rh = ROLL_HEIGHT;
+    const pillarMaxH = Math.min(180, rh * 0.42);
+
+    for (let i = hitEffects.length - 1; i >= 0; i--) {
+        const fx = hitEffects[i];
+        const progress = (now - fx.startTime) / fx.duration;
+        if (progress >= 1) {
+            hitEffects.splice(i, 1);
+            continue;
+        }
+        const inv = 1 - progress;
+        const ease = 1 - inv * inv;
+
+        // 縦方向にすっと消える光柱
+        const pillarH = pillarMaxH * (0.45 + 0.55 * ease);
+        ctx.fillStyle = fx.color;
+        ctx.globalAlpha = inv * inv * (fx.isPerfect ? 0.34 : 0.22);
+        ctx.fillRect(fx.x, rh - pillarH, fx.w, pillarH);
+
+        // 判定ライン上の細い光の広がり
+        const flareW = fx.w + fx.w * 2.2 * ease;
+        const flareX = fx.x + fx.w * 0.5 - flareW * 0.5;
+        ctx.fillStyle = '#fff5dc';
+        ctx.globalAlpha = inv * (fx.isPerfect ? 0.85 : 0.55);
+        ctx.fillRect(flareX, rh - 3, flareW, 3);
+
+        // 微小な光の粒（PERFECT / GREAT）
+        if (fx.particles.length > 0) {
+            ctx.fillStyle = fx.color;
+            ctx.globalAlpha = inv * 0.9;
+            const cx = fx.x + fx.w * 0.5;
+            for (let j = 0; j < fx.particles.length; j++) {
+                const pt = fx.particles[j];
+                const px = cx + pt.ox * ease;
+                const py = rh - 6 - pt.vy * ease;
+                ctx.fillRect(px, py, pt.size, pt.size);
+            }
+        }
+    }
+    ctx.globalAlpha = 1;
 }
 
 // --- 7. メイン描画・再生ループ ---
 function draw() {
     requestAnimationFrame(draw);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     const now = performance.now();
     let currentPlayTime = 0;
@@ -1022,33 +1560,29 @@ function draw() {
         }
     }
 
+    if (rollBgCanvas.width === 0 || whiteKeysBgCanvas.width === 0) return;
+
+    // 1. ロール背景（キャッシュを一括転写）
+    ctx.drawImage(rollBgCanvas, 0, 0);
+
+    // 2. 浮遊する微細な光粒
+    drawDustParticles(now);
+
+    // 3. ノーツ描画（判定ラインより下にはみ出させない）
     const whiteKeyWidth = canvas.width / whiteKeyCount;
-
-    ctx.strokeStyle = '#161616';
-    ctx.lineWidth = 1;
-    for (let i = 0; i <= whiteKeyCount; i++) {
-        let x = i * whiteKeyWidth;
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, ROLL_HEIGHT);
-        ctx.stroke();
-    }
-
-    noteLayout.forEach(item => {
-        if (item.isBlack) {
-            const geom = getKeyGeometry(item, whiteKeyWidth);
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
-            ctx.fillRect(geom.x, 0, geom.w, ROLL_HEIGHT);
-        }
-    });
-
-    let noteOnTracks = new Map();
-    const eventsToDraw = recordedEvents;
+    const noteOnTracks = new Map();
     const timeBase = isPlaying ? currentPlayTime : (isRecording ? (now - startTime) : 0);
 
-    for (let ev of eventsToDraw) {
-        if (ev.type === 'on') { noteOnTracks.set(ev.note, ev); }
-        else if (ev.type === 'off') {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, canvas.width, ROLL_HEIGHT);
+    ctx.clip();
+
+    for (let i = 0; i < recordedEvents.length; i++) {
+        const ev = recordedEvents[i];
+        if (ev.type === 'on') {
+            noteOnTracks.set(ev.note, ev);
+        } else if (ev.type === 'off') {
             const onEv = noteOnTracks.get(ev.note);
             if (onEv !== undefined) {
                 drawNoteSegment(ev.note, onEv.time, ev.time, timeBase, whiteKeyWidth, onEv);
@@ -1060,87 +1594,62 @@ function draw() {
         drawNoteSegment(note, onEv.time, timeBase, timeBase, whiteKeyWidth, onEv);
     });
 
-    noteLayout.forEach(item => {
-        if (item.isBlack) return;
+    // 4. 判定時の軽量エフェクト
+    drawHitEffects(now);
+    ctx.restore();
 
-        const geom = getKeyGeometry(item, whiteKeyWidth);
-        const isPressed = currentlyPressedKeys.has(item.note);
+    // 5. 白鍵背景（キャッシュ転写）
+    ctx.drawImage(whiteKeysBgCanvas, 0, ROLL_HEIGHT);
 
-        let gradient = ctx.createLinearGradient(geom.x, ROLL_HEIGHT, geom.x, canvas.height);
-        if (isPressed) {
-            const handColorKey = (item.note < SPLIT_NOTE) ? leftHandColor : rightHandColor;
-            const targetColor = COLOR_MAP[handColorKey].dark;
-            const targetColorLight = COLOR_MAP[handColorKey].base;
+    // 6. 押下中の白鍵のみ重ねて描画
+    currentlyPressedKeys.forEach(note => {
+        const geom = noteGeometryCache.get(note);
+        if (!geom || geom.isBlack) return;
+        const handColorKey = (note < SPLIT_NOTE) ? leftHandColor : rightHandColor;
+        const theme = COLOR_MAP[handColorKey];
+        const keyW = Math.max(1, geom.w - 1);
 
-            gradient.addColorStop(0, targetColor);
-            gradient.addColorStop(0.1, targetColorLight);
-            gradient.addColorStop(0.9, targetColorLight);
-            gradient.addColorStop(1, targetColor);
-        } else {
-            gradient.addColorStop(0, '#ededed');
-            gradient.addColorStop(0.8, '#ffffff');
-            gradient.addColorStop(0.95, '#e0e0e0');
-            gradient.addColorStop(1, '#aaaaaa');
-        }
+        ctx.fillStyle = theme.base;
+        ctx.fillRect(geom.x, ROLL_HEIGHT, keyW, KEYBOARD_HEIGHT);
 
-        ctx.fillStyle = gradient;
-        ctx.fillRect(geom.x, ROLL_HEIGHT, geom.w - 1, KEYBOARD_HEIGHT);
-
-        ctx.fillStyle = 'rgba(0,0,0,0.1)';
-        ctx.fillRect(geom.x + geom.w - 2, ROLL_HEIGHT, 1, KEYBOARD_HEIGHT);
+        // 上端の発光ラインと手前側の陰影
+        ctx.fillStyle = theme.light;
+        ctx.fillRect(geom.x, ROLL_HEIGHT, keyW, 5);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+        ctx.fillRect(geom.x, ROLL_HEIGHT + KEYBOARD_HEIGHT - 12, keyW, 12);
+        ctx.fillStyle = theme.dark;
+        ctx.fillRect(geom.x, ROLL_HEIGHT + KEYBOARD_HEIGHT - 3, keyW, 3);
+        ctx.fillStyle = 'rgba(30, 22, 16, 0.28)';
+        ctx.fillRect(geom.x + keyW - 1, ROLL_HEIGHT, 1, KEYBOARD_HEIGHT);
     });
 
+    // 7. 黒鍵背景（擬似影込みキャッシュ転写：押下白鍵より上に描く）
+    ctx.drawImage(blackKeysBgCanvas, 0, ROLL_HEIGHT);
+
+    // 8. 押下中の黒鍵のみ重ねて描画
     const blackKeyHeight = KEYBOARD_HEIGHT * 0.62;
+    currentlyPressedKeys.forEach(note => {
+        const geom = noteGeometryCache.get(note);
+        if (!geom || !geom.isBlack) return;
+        const handColorKey = (note < SPLIT_NOTE) ? leftHandColor : rightHandColor;
+        const theme = COLOR_MAP[handColorKey];
 
-    noteLayout.forEach(item => {
-        if (!item.isBlack) return;
-
-        const geom = getKeyGeometry(item, whiteKeyWidth);
-        const isPressed = currentlyPressedKeys.has(item.note);
-
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
-        ctx.shadowBlur = 6;
-        ctx.shadowOffsetX = 3;
-        ctx.shadowOffsetY = 4;
-
-        let gradient = ctx.createLinearGradient(geom.x, ROLL_HEIGHT, geom.x, ROLL_HEIGHT + blackKeyHeight);
-        let currentStrokeStyle = '#444';
-
-        if (isPressed) {
-            const handColorKey = (item.note < SPLIT_NOTE) ? leftHandColor : rightHandColor;
-            const targetColor = COLOR_MAP[handColorKey].dark;
-            const targetColorLight = COLOR_MAP[handColorKey].base;
-
-            gradient.addColorStop(0, targetColor);
-            gradient.addColorStop(0.2, targetColorLight);
-            gradient.addColorStop(0.8, targetColorLight);
-            gradient.addColorStop(1, targetColor);
-            currentStrokeStyle = targetColorLight;
-        } else {
-            gradient.addColorStop(0, '#151515');
-            gradient.addColorStop(0.1, '#333333');
-            gradient.addColorStop(0.15, '#222222');
-            gradient.addColorStop(0.8, '#181818');
-            gradient.addColorStop(1, '#050505');
-        }
-
-        ctx.fillStyle = gradient;
+        ctx.fillStyle = theme.dark;
         ctx.fillRect(geom.x, ROLL_HEIGHT, geom.w, blackKeyHeight);
-
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 0;
-
-        ctx.strokeStyle = currentStrokeStyle;
+        ctx.fillStyle = theme.base;
+        ctx.fillRect(geom.x + 2, ROLL_HEIGHT + 2, Math.max(0, geom.w - 4), Math.max(0, blackKeyHeight - 9));
+        ctx.fillStyle = theme.light;
+        ctx.fillRect(geom.x + 2, ROLL_HEIGHT, Math.max(0, geom.w - 4), 4);
+        ctx.strokeStyle = theme.light;
         ctx.lineWidth = 1;
-        ctx.strokeRect(geom.x, ROLL_HEIGHT, geom.w, blackKeyHeight);
+        ctx.strokeRect(geom.x + 0.5, ROLL_HEIGHT + 0.5, Math.max(0, geom.w - 1), Math.max(0, blackKeyHeight - 1));
     });
 }
 
 function drawNoteSegment(note, onTime, offTime, currentTime, whiteKeyWidth, onEv) {
-    if (offTime < currentTime || onTime > currentTime + TIME_WINDOW) return;
+    if (offTime < currentTime - 50 || onTime > currentTime + TIME_WINDOW) return;
 
-    const layoutItem = noteLayout.find(item => item.note === note);
+    const layoutItem = noteLayoutByNote.get(note);
     if (!layoutItem) return;
 
     const geom = getKeyGeometry(layoutItem, whiteKeyWidth);
@@ -1149,28 +1658,96 @@ function drawNoteSegment(note, onTime, offTime, currentTime, whiteKeyWidth, onEv
     const yBottom = ROLL_HEIGHT - ((onTime - currentTime) / TIME_WINDOW * ROLL_HEIGHT);
     const height = yBottom - yTop;
 
-    const renderHeight = Math.max(height, 8);
+    // 短いノーツでも下端が判定タイミングに合うよう上に厚みを持たせる
+    const renderHeight = Math.max(height, 10);
+    const drawY = Math.min(yTop, yBottom - renderHeight);
+    const drawX = geom.x + 1.5;
+    const drawW = Math.max(3, geom.w - 3);
 
     const isLeftHand = note < SPLIT_NOTE;
     const selectedColorName = isLeftHand ? leftHandColor : rightHandColor;
     const colorTheme = COLOR_MAP[selectedColorName];
 
-    if (currentMode === 'rhythm' && onEv && onEv.result === 'MISS') {
-        ctx.fillStyle = 'rgba(120, 120, 120, 0.45)';
-    } else if (currentMode === 'rhythm' && onEv && onEv.judged) {
-        // 判定済みノーツは白く光らせる
-        ctx.fillStyle = '#ffffff';
-    } else if (layoutItem.isBlack) {
-        ctx.fillStyle = colorTheme.dark;
-    } else {
-        ctx.fillStyle = colorTheme.base;
+    // 判定ライン接近度（0〜1）：近いほど外光と先端が明るく光る
+    const distToLine = ROLL_HEIGHT - yBottom;
+    const glowZone = ROLL_HEIGHT * 0.28;
+    const proximity = distToLine <= 0
+        ? 1
+        : (distToLine < glowZone ? 1 - distToLine / glowZone : 0);
+
+    // 伴奏自動演奏（スキップ）
+    if (currentMode === 'rhythm' && onEv && onEv.isAccompaniment && !playAccompaniment) {
+        ctx.fillStyle = 'rgba(205, 192, 174, 0.16)';
+        fillRoundRect(ctx, drawX, drawY, drawW, renderHeight, 4);
+        ctx.fillStyle = 'rgba(240, 228, 208, 0.26)';
+        ctx.fillRect(drawX + 1, drawY + renderHeight - 2, Math.max(0, drawW - 2), 2);
+        return;
     }
 
-    const borderRadius = 6;
+    // MISSノーツ
+    if (currentMode === 'rhythm' && onEv && onEv.result === 'MISS') {
+        ctx.fillStyle = 'rgba(108, 98, 92, 0.36)';
+        fillRoundRect(ctx, drawX, drawY, drawW, renderHeight, 4);
+        return;
+    }
 
-    ctx.beginPath();
-    ctx.roundRect(geom.x + 1, yTop, geom.w - 2, renderHeight, borderRadius);
-    ctx.fill();
+    // 判定済みノーツ（薄いアイボリーの光で余韻を残す）
+    if (currentMode === 'rhythm' && onEv && onEv.judged) {
+        ctx.globalAlpha = 0.16;
+        ctx.fillStyle = colorTheme.light;
+        fillRoundRect(ctx, drawX - 1.5, drawY - 1, drawW + 3, renderHeight + 2, 5);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = 'rgba(250, 240, 218, 0.34)';
+        fillRoundRect(ctx, drawX, drawY, drawW, renderHeight, 4);
+        return;
+    }
+
+    // --- 通常ノーツ（擬似グロー＋ベベル立体感＋ガラス光沢＋先端白芯） ---
+    // 1. 外側の柔らかい擬似グロー（shadowBlur不使用で軽量）
+    ctx.globalAlpha = 0.14 + proximity * 0.22;
+    ctx.fillStyle = colorTheme.light;
+    fillRoundRect(ctx, drawX - 2, drawY - 1.5, drawW + 4, renderHeight + 3, 6);
+    ctx.globalAlpha = 1;
+
+    // 2. 外枠（立体感のベース・陰影）
+    ctx.fillStyle = layoutItem.isBlack ? '#1f1815' : colorTheme.dark;
+    fillRoundRect(ctx, drawX, drawY, drawW, renderHeight, 4);
+
+    // 3. 内側本体面（白鍵は明るく、黒鍵は深みのある宝石色に差別化）
+    const innerX = drawX + 1;
+    const innerY = drawY + 1;
+    const innerW = Math.max(1, drawW - 2);
+    const innerH = Math.max(1, renderHeight - 2);
+
+    ctx.fillStyle = layoutItem.isBlack ? colorTheme.dark : colorTheme.base;
+    ctx.fillRect(innerX, innerY, innerW, innerH);
+
+    // 4. 立体ベベル（右側の薄い陰影と左側の光沢面）
+    const sideW = Math.max(1, innerW * 0.24);
+    ctx.fillStyle = 'rgba(20, 14, 12, 0.18)';
+    ctx.fillRect(innerX + innerW - sideW, innerY, sideW, innerH);
+
+    ctx.fillStyle = layoutItem.isBlack ? 'rgba(255, 246, 228, 0.16)' : 'rgba(255, 250, 238, 0.28)';
+    ctx.fillRect(innerX + Math.max(0, innerW * 0.12), innerY, Math.max(1, innerW * 0.26), innerH);
+
+    // 長いノーツは中央に繊細な光スジを通して上質感を追加
+    if (innerH > 26 && innerW >= 6) {
+        ctx.fillStyle = 'rgba(255, 248, 232, 0.18)';
+        ctx.fillRect(innerX + innerW * 0.5 - 0.5, innerY + 4, 1, Math.max(0, innerH - 10));
+    }
+
+    // 上端の細いエッジハイライト
+    ctx.fillStyle = 'rgba(255, 248, 232, 0.28)';
+    ctx.fillRect(innerX, innerY, innerW, 1);
+
+    // 5. 先端（判定ライン側）の明るいキャップと白芯
+    const capH = Math.min(5, innerH);
+    ctx.fillStyle = colorTheme.light;
+    ctx.fillRect(innerX, innerY + innerH - capH, innerW, capH);
+
+    ctx.globalAlpha = 0.55 + proximity * 0.45;
+    ctx.fillStyle = '#fffaf0';
+    ctx.fillRect(innerX, innerY + innerH - 2, innerW, 2);
+    ctx.globalAlpha = 1;
 }
-
 requestAnimationFrame(draw);

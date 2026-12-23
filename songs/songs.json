@@ -1,0 +1,13 @@
+[
+  { "title": "きらきら星", "file": "twinkle.mid", "composer": "フランス民謡", "difficulty": "かんたん", "description": "メロディ＋左手の和音 / BPM100" },
+  { "title": "メリーさんのひつじ", "file": "mary.mid", "composer": "アメリカ民謡", "difficulty": "かんたん", "description": "BPM112" },
+  { "title": "かえるのうた", "file": "kaeru.mid", "composer": "ドイツ民謡", "difficulty": "かんたん", "description": "BPM120" },
+  { "title": "歓喜の歌", "file": "ode.mid", "composer": "ベートーヴェン", "difficulty": "かんたん", "description": "交響曲第9番より / BPM110" },
+  { "title": "ハッピーバースデー", "file": "birthday.mid", "composer": "ヒル姉妹", "difficulty": "ふつう", "description": "BPM100" },
+  { "title": "ジングルベル", "file": "jingle.mid", "composer": "ピアポント", "difficulty": "ふつう", "description": "BPM120" },
+  { "title": "きよしこの夜", "file": "silent.mid", "composer": "グルーバー", "difficulty": "ふつう", "description": "BPM90" },
+  { "title": "もろびとこぞりて", "file": "joy.mid", "composer": "ヘンデル", "difficulty": "ふつう", "description": "BPM110" },
+  { "title": "アメイジング・グレイス", "file": "amazing.mid", "composer": "讃美歌", "difficulty": "ふつう", "description": "簡易版 / BPM90" },
+  { "title": "カノン", "file": "canon.mid", "composer": "パッヘルベル", "difficulty": "ふつう", "description": "簡易版 / BPM80" },
+  { "title": "エリーゼのために", "file": "elise.mid", "composer": "ベートーヴェン", "difficulty": "むずかしい", "description": "冒頭・簡易版 / BPM120" }
+]

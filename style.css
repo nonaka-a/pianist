@@ -4,28 +4,29 @@
 
 body {
     margin: 0;
-    background-color: #121212;
-    color: #e0e0e0;
-    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background-color: #120f0e;
+    color: #efe8dc;
+    font-family: 'Helvetica Neue', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Arial, sans-serif;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
     height: 100vh;
+    height: 100dvh; /* タブレットのブラウザUI分を除いた実際の表示高さ */
     width: 100vw;
     overflow: hidden;
 }
 
 #controls {
     width: 100%;
-    padding: 12px 20px;
-    background: linear-gradient(180deg, #222 0%, #1a1a1a 100%);
-    border-bottom: 1px solid #2d2d2d;
+    padding: 10px 18px;
+    background: linear-gradient(180deg, #1f1a17 0%, #151210 100%);
+    border-bottom: 1px solid rgba(232, 204, 152, 0.24);
     display: flex;
-    gap: 12px;
+    gap: 10px;
     align-items: center;
     z-index: 10;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
     flex-wrap: wrap;
 }
 
@@ -34,46 +35,47 @@ body {
     align-items: center;
     gap: 6px;
     font-size: 13px;
-    color: #ccc;
+    color: #cfc4b4;
 }
 
 select {
-    padding: 8px 12px;
+    padding: 7px 11px;
     font-size: 13px;
-    background-color: #333;
-    color: #fff;
-    border: 1px solid #444;
-    border-radius: 6px;
+    background-color: #26201c;
+    color: #f3ece0;
+    border: 1px solid rgba(232, 204, 152, 0.28);
+    border-radius: 4px;
     cursor: pointer;
     outline: none;
 }
 
 select:focus {
-    border-color: #2196f3;
+    border-color: #e8cc98;
 }
 
 button {
-    padding: 10px 20px;
+    padding: 9px 18px;
     font-size: 13px;
-    font-weight: 600;
-    border: 1px solid #3a3a3a;
-    border-radius: 6px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border: 1px solid rgba(232, 204, 152, 0.26);
+    border-radius: 4px;
     cursor: pointer;
-    background: linear-gradient(180deg, #444 0%, #333 100%);
-    color: #e0e0e0;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    transition: all 0.2s ease;
+    background: linear-gradient(180deg, #2e2621 0%, #221c18 100%);
+    color: #efe6d8;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
 
 button:hover {
-    background: linear-gradient(180deg, #555 0%, #444 100%);
-    color: #fff;
-    border-color: #555;
+    background: linear-gradient(180deg, #3c312a 0%, #2c241f 100%);
+    color: #fffaf0;
+    border-color: rgba(232, 204, 152, 0.55);
 }
 
 button:active {
     transform: translateY(1px);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 button:disabled {
@@ -84,49 +86,53 @@ button:disabled {
 }
 
 #btn-record.recording {
-    background: linear-gradient(180deg, #e53935 0%, #b71c1c 100%);
-    border-color: #b71c1c;
-    color: #fff;
+    background: linear-gradient(180deg, #b84a42 0%, #802d27 100%);
+    border-color: #df857d;
+    color: #fff5f2;
     animation: pulse 1.5s infinite;
 }
 
 #btn-play.playing {
-    background: linear-gradient(180deg, #43a047 0%, #1b5e20 100%);
-    border-color: #1b5e20;
-    color: #fff;
+    background: linear-gradient(180deg, #5d7d59 0%, #3d573a 100%);
+    border-color: #a9caa5;
+    color: #f4faf3;
 }
 
 #btn-save {
-    background: linear-gradient(180deg, #ff9800 0%, #e65100 100%);
-    border-color: #e65100;
-    color: #fff;
+    background: linear-gradient(180deg, #a67638 0%, #785223 100%);
+    border-color: rgba(243, 210, 143, 0.55);
+    color: #fff8ea;
 }
 
 #btn-list {
-    background: linear-gradient(180deg, #9c27b0 0%, #4a148c 100%);
-    border-color: #4a148c;
-    color: #fff;
+    background: linear-gradient(180deg, #5d4a66 0%, #3f3147 100%);
+    border-color: rgba(208, 179, 224, 0.45);
+    color: #f8f2fa;
 }
 
 #btn-fullscreen {
+    background: linear-gradient(180deg, #3f6270 0%, #29434d 100%);
+    border-color: rgba(154, 205, 222, 0.45);
+    color: #f0f9fc;
+}
+
+#btn-settings {
     margin-left: auto;
-    background: linear-gradient(180deg, #2196f3 0%, #0d47a1 100%);
-    border-color: #0d47a1;
-    color: #fff;
 }
 
 #status {
-    font-size: 13px;
-    color: #aaa;
-    font-weight: 500;
-    letter-spacing: 0.5px;
+    font-size: 12px;
+    color: #b7aa99;
+    font-weight: 400;
+    letter-spacing: 0.04em;
 }
 
 #canvas-container {
     flex: 1;
+    min-height: 0; /* 上部バーが折り返しても鍵盤がはみ出さないように */
     width: 100%;
     position: relative;
-    background-color: #080808;
+    background-color: #120f0e;
 }
 
 canvas {
@@ -142,29 +148,29 @@ canvas {
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: rgba(0, 0, 0, 0.6);
+    background-color: rgba(10, 8, 7, 0.72);
     z-index: 100;
     justify-content: center;
     align-items: center;
 }
 
 #modal-content {
-    background-color: #1e1e1e;
-    border: 1px solid #333;
+    background-color: #1b1613;
+    border: 1px solid rgba(232, 204, 152, 0.32);
     border-radius: 8px;
     width: 450px;
     max-width: 90%;
     max-height: 70vh;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
     display: flex;
     flex-direction: column;
     overflow: hidden;
 }
 
 #modal-header {
-    padding: 16px;
-    background: linear-gradient(180deg, #2a2a2a 0%, #222 100%);
-    border-bottom: 1px solid #333;
+    padding: 15px 18px;
+    background: linear-gradient(180deg, #26201b 0%, #1d1814 100%);
+    border-bottom: 1px solid rgba(232, 204, 152, 0.2);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -172,23 +178,25 @@ canvas {
 
 #modal-title {
     margin: 0;
+    font-family: Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', serif;
     font-size: 16px;
-    font-weight: 600;
-    color: #fff;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: #f3e6cf;
 }
 
 #btn-close-modal {
     background: transparent;
     border: none;
-    color: #aaa;
-    font-size: 20px;
+    color: #b7aa99;
+    font-size: 22px;
     cursor: pointer;
     padding: 0 5px;
     box-shadow: none;
 }
 
 #btn-close-modal:hover {
-    color: #fff;
+    color: #fff5e0;
 }
 
 #modal-body {
@@ -201,24 +209,24 @@ canvas {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 14px;
-    background-color: #262626;
+    padding: 11px 14px;
+    background-color: #241e1a;
     margin-bottom: 8px;
-    border-radius: 6px;
-    border: 1px solid #333;
+    border-radius: 5px;
+    border: 1px solid rgba(232, 204, 152, 0.14);
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.15s, border-color 0.15s;
 }
 
 .score-item:hover {
-    background-color: #333;
-    border-color: #444;
+    background-color: #302722;
+    border-color: rgba(232, 204, 152, 0.42);
 }
 
 .score-name {
     font-size: 14px;
-    font-weight: 500;
-    color: #e0e0e0;
+    font-weight: 400;
+    color: #efe6d8;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -226,25 +234,25 @@ canvas {
 }
 
 .btn-delete-score {
-    background: linear-gradient(180deg, #cfd8dc 0%, #b0bec5 100%);
-    border: 1px solid #90a4ae;
-    color: #263238;
+    background: #3a302b;
+    border: 1px solid rgba(232, 204, 152, 0.25);
+    color: #ddd2c3;
     padding: 4px 10px;
     font-size: 11px;
     border-radius: 4px;
-    font-weight: bold;
+    font-weight: 600;
     box-shadow: none;
 }
 
 .btn-delete-score:hover {
-    background: linear-gradient(180deg, #ff8a80 0%, #ff5252 100%);
-    border-color: #d50000;
+    background: #9e433c;
+    border-color: #e6928b;
     color: #fff;
 }
 
 .empty-message {
     text-align: center;
-    color: #777;
+    color: #9e907e;
     font-size: 13px;
     padding: 20px 0;
 }
@@ -253,12 +261,12 @@ canvas {
 #title-overlay {
     position: fixed;
     inset: 0;
-    background: radial-gradient(ellipse at center, #1e1e2e 0%, #0d0d14 100%);
+    background: radial-gradient(ellipse at 50% 42%, #2c231d 0%, #161210 62%, #0c0a09 100%);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 40px;
+    gap: 36px;
     z-index: 100;
 }
 
@@ -267,19 +275,24 @@ canvas {
 }
 
 #title-logo {
-    font-size: 56px;
-    font-weight: 200;
-    letter-spacing: 0.3em;
-    color: #fff;
+    font-family: Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+    font-size: 62px;
+    font-weight: 400;
+    letter-spacing: 0.34em;
+    color: #f6ebd4;
     margin: 0;
-    text-indent: 0.3em;
+    text-indent: 0.34em;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(232, 204, 152, 0.38);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
 }
 
 #title-sub {
-    font-size: 14px;
-    color: #999;
-    letter-spacing: 0.2em;
-    margin-top: -24px;
+    font-family: Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+    font-size: 13px;
+    color: #c7b59a;
+    letter-spacing: 0.3em;
+    margin-top: -22px;
 }
 
 .mode-buttons {
@@ -290,39 +303,42 @@ canvas {
 }
 
 .btn-mode {
-    width: 240px;
-    padding: 32px 20px;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    border-radius: 16px;
-    border: 1px solid #444;
+    width: 246px;
+    padding: 30px 20px;
+    font-family: Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    border-radius: 6px;
+    border: 1px solid rgba(232, 204, 152, 0.38);
     cursor: pointer;
-    color: #fff;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    color: #f8f0df;
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
 .btn-mode:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
+    border-color: #f0d7a2;
 }
 
 .btn-mode small {
     display: block;
+    font-family: 'Helvetica Neue', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Arial, sans-serif;
     font-size: 12px;
     font-weight: 400;
-    letter-spacing: 0.05em;
-    color: rgba(255, 255, 255, 0.75);
+    letter-spacing: 0.06em;
+    color: rgba(246, 235, 212, 0.72);
     margin-top: 10px;
 }
 
 #btn-mode-rhythm {
-    background: linear-gradient(160deg, #7b1fa2 0%, #4a148c 100%);
-    box-shadow: 0 8px 24px rgba(123, 31, 162, 0.4);
+    background: linear-gradient(160deg, #3c2a24 0%, #241915 100%);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
 }
 
 #btn-mode-free {
-    background: linear-gradient(160deg, #0288d1 0%, #01579b 100%);
-    box-shadow: 0 8px 24px rgba(2, 136, 209, 0.4);
+    background: linear-gradient(160deg, #223036 0%, #151e22 100%);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
 }
 
 /* モード別の表示切り替え */
@@ -335,19 +351,21 @@ body.mode-free .rhythm-only {
 }
 
 #file-label {
-    padding: 10px 20px;
+    padding: 9px 18px;
     font-size: 13px;
-    font-weight: 600;
-    border: 1px solid #6a1b9a;
-    border-radius: 6px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border: 1px solid rgba(232, 204, 152, 0.35);
+    border-radius: 4px;
     cursor: pointer;
-    background: linear-gradient(180deg, #8e24aa 0%, #6a1b9a 100%);
-    color: #fff;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    background: linear-gradient(180deg, #3e3128 0%, #2a211b 100%);
+    color: #f3e6cf;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
 }
 
 #file-label:hover {
-    background: linear-gradient(180deg, #9c27b0 0%, #7b1fa2 100%);
+    background: linear-gradient(180deg, #4e3d32 0%, #372b23 100%);
+    border-color: rgba(232, 204, 152, 0.62);
 }
 
 #midi-file-input {
@@ -355,9 +373,12 @@ body.mode-free .rhythm-only {
 }
 
 #song-name {
-    font-size: 13px;
-    color: #ce93d8;
-    max-width: 280px;
+    font-family: Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: #f5e8d0;
+    letter-spacing: 0.06em;
+    max-width: 380px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -367,7 +388,7 @@ body.mode-free .rhythm-only {
 #hud {
     position: absolute;
     top: 14px;
-    right: 18px;
+    right: 20px;
     text-align: right;
     z-index: 5;
     pointer-events: none;
@@ -379,18 +400,22 @@ body.mode-rhythm #hud {
 }
 
 #hud-score {
+    font-family: Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', serif;
     font-size: 30px;
-    font-weight: 700;
-    color: #fff;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: #f7ebd3;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
     font-variant-numeric: tabular-nums;
 }
 
 #hud-combo {
-    font-size: 17px;
-    font-weight: 600;
-    color: #ffd54f;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+    font-family: Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    color: #e8c782;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
     min-height: 22px;
 }
 
@@ -399,13 +424,14 @@ body.mode-rhythm #hud {
     left: 50%;
     top: 34%;
     transform: translate(-50%, -50%);
-    font-size: 44px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
+    font-family: Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+    font-size: 40px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
     z-index: 5;
     pointer-events: none;
     opacity: 0;
-    text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
 }
 
 #judgment.show {
@@ -413,15 +439,15 @@ body.mode-rhythm #hud {
 }
 
 @keyframes judgment-pop {
-    0% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1.14); }
     30% { opacity: 1; transform: translate(-50%, -50%) scale(1.0); }
-    100% { opacity: 0; transform: translate(-50%, -58%) scale(1.0); }
+    100% { opacity: 0; transform: translate(-50%, -57%) scale(1.0); }
 }
 
 #result-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.72);
+    background: rgba(10, 8, 7, 0.78);
     display: none;
     align-items: center;
     justify-content: center;
@@ -429,54 +455,241 @@ body.mode-rhythm #hud {
 }
 
 #result-box {
-    background: linear-gradient(180deg, #26262e 0%, #1a1a20 100%);
-    border: 1px solid #444;
-    border-radius: 16px;
+    background: linear-gradient(180deg, #251f1b 0%, #171311 100%);
+    border: 1px solid rgba(232, 204, 152, 0.36);
+    border-radius: 8px;
     padding: 36px 48px;
     text-align: center;
     min-width: 320px;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.65);
 }
 
 #result-rank {
-    font-size: 76px;
-    font-weight: 800;
+    font-family: Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+    font-size: 74px;
+    font-weight: 400;
     line-height: 1;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
 }
 
 #result-score {
-    font-size: 30px;
-    font-weight: 700;
-    color: #fff;
-    margin-bottom: 18px;
+    font-family: Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: #f6ebd4;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(232, 204, 152, 0.22);
     font-variant-numeric: tabular-nums;
 }
 
 .result-row {
     display: flex;
     justify-content: space-between;
-    font-size: 15px;
-    padding: 4px 8px;
-    color: #ccc;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    padding: 5px 8px;
+    color: #d4c8b6;
 }
 
 #btn-result-close {
     margin-top: 24px;
-    padding: 12px 36px;
-    font-size: 15px;
+    padding: 11px 36px;
+    font-size: 14px;
+    letter-spacing: 0.1em;
 }
 
 @keyframes pulse {
     0% {
-        box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.7);
+        box-shadow: 0 0 0 0 rgba(196, 86, 78, 0.55);
     }
 
     70% {
-        box-shadow: 0 0 0 10px rgba(229, 57, 53, 0);
+        box-shadow: 0 0 0 7px rgba(196, 86, 78, 0);
     }
 
     100% {
-        box-shadow: 0 0 0 0 rgba(229, 57, 53, 0);
+        box-shadow: 0 0 0 0 rgba(196, 86, 78, 0);
     }
+}
+
+/* --- 曲選択 --- */
+#btn-songs {
+    background: linear-gradient(180deg, #4b3830 0%, #32241f 100%);
+    border-color: rgba(232, 204, 152, 0.42);
+    color: #f6ebd4;
+}
+
+#song-select-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 8, 7, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+}
+
+#song-select-box {
+    background: linear-gradient(180deg, #251f1b 0%, #171311 100%);
+    border: 1px solid rgba(232, 204, 152, 0.34);
+    border-radius: 8px;
+    width: min(520px, 92vw);
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+}
+
+#song-select-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(232, 204, 152, 0.2);
+}
+
+#song-select-header h3 {
+    margin: 0;
+    font-family: Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: #f5e8d0;
+}
+
+#btn-close-song-select {
+    background: none;
+    border: none;
+    box-shadow: none;
+    font-size: 24px;
+    padding: 0 6px;
+    color: #b7aa99;
+}
+
+#btn-close-song-select:hover {
+    color: #fff5e0;
+}
+
+#song-list {
+    padding: 14px;
+    overflow-y: auto;
+}
+
+.song-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background-color: #241e1a;
+    margin-bottom: 8px;
+    border-radius: 5px;
+    border: 1px solid rgba(232, 204, 152, 0.16);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.song-item:hover {
+    background-color: #332822;
+    border-color: rgba(232, 204, 152, 0.55);
+}
+
+.song-title {
+    font-family: Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: #f5ead6;
+}
+
+.song-meta {
+    font-size: 12px;
+    color: #b2a28e;
+    margin-top: 4px;
+}
+
+.song-difficulty {
+    font-family: Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: #e8cc98;
+    border: 1px solid rgba(232, 204, 152, 0.48);
+    border-radius: 999px;
+    padding: 3px 11px;
+    white-space: nowrap;
+}
+
+/* --- 設定 --- */
+#settings-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 8, 7, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+}
+
+#settings-box {
+    background: linear-gradient(180deg, #251f1b 0%, #171311 100%);
+    border: 1px solid rgba(232, 204, 152, 0.34);
+    border-radius: 8px;
+    width: min(420px, 92vw);
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+}
+
+#settings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(232, 204, 152, 0.2);
+}
+
+#settings-header h3 {
+    margin: 0;
+    font-family: Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: #f5e8d0;
+}
+
+#btn-close-settings {
+    background: none;
+    border: none;
+    box-shadow: none;
+    font-size: 24px;
+    padding: 0 6px;
+    color: #b7aa99;
+}
+
+#btn-close-settings:hover {
+    color: #fff5e0;
+}
+
+#settings-body {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.settings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: #e4d8c5;
+}
+
+.settings-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: #c9a15a;
+    cursor: pointer;
 }
