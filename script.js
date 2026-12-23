@@ -444,11 +444,28 @@ btnFullscreen.addEventListener('click', toggleFullscreen);
 let playAccompaniment = true; // falseなら伴奏は自動演奏（判定対象外）
 const settingsOverlay = document.getElementById('settings-overlay');
 const selectInstrument = document.getElementById('select-instrument');
+if (![...selectInstrument.options].some(opt => opt.value === currentInstrument)) {
+    currentInstrument = 'acoustic_grand_piano';
+    localStorage.setItem('pianist_instrument', currentInstrument);
+}
 selectInstrument.value = currentInstrument;
-selectInstrument.addEventListener('change', (e) => {
+selectInstrument.addEventListener('change', async (e) => {
     localStorage.setItem('pianist_instrument', e.target.value);
-    preloadPianoSounds(e.target.value);
     e.target.blur();
+    const loadingLabel = document.getElementById('instrument-loading');
+    loadingLabel.style.display = 'inline';
+    selectInstrument.disabled = true;
+    await preloadPianoSounds(e.target.value);
+    loadingLabel.style.display = 'none';
+    selectInstrument.disabled = false;
+    // 音色の試聴（ド・レ・ド）
+    [60, 62, 60].forEach((note, i) => {
+        setTimeout(() => {
+            stopAllInternalTones();
+            playInternalPianoTone(note, 0.7, 280);
+            setTimeout(() => stopInternalPianoTone(note, true), 260);
+        }, i * 340);
+    });
 });
 document.getElementById('check-accompaniment').addEventListener('change', (e) => {
     playAccompaniment = e.target.checked;
@@ -1337,24 +1354,6 @@ function playInternalPianoTone(note, velocity = 0.6, durationMs = 0) {
         bufferSource.start(now);
         nodes.push(bufferSource, masterGain);
 
-        // サンプルは減衰が速く長い音符でも途中で消えてしまうため、
-        // 基音の持続成分を薄く重ねて、音符の長さ分だけ伸びるようにする
-        if (durationMs > 250) {
-            const sustainOsc = audioCtx.createOscillator();
-            sustainOsc.type = 'triangle';
-            sustainOsc.frequency.setValueAtTime(Math.pow(2, (note - 69) / 12) * 440, now);
-            const sustainGain = audioCtx.createGain();
-            const sustainSec = Math.min(durationMs / 1000, 6);
-            sustainGain.gain.setValueAtTime(0, now);
-            sustainGain.gain.linearRampToValueAtTime(velocity * 0.38, now + 0.25);
-            sustainGain.gain.exponentialRampToValueAtTime(velocity * 0.20, now + sustainSec);
-            sustainOsc.connect(sustainGain);
-            sustainGain.connect(masterGain);
-            sustainOsc.start(now);
-            sustainOsc.stop(now + sustainSec + 0.5);
-            nodes.push(sustainOsc, sustainGain);
-        }
-
         activeOscillators.set(note, { masterGain, nodes, isSample: true, count: overlapCount + 1 });
     } else {
         // 高品質シンセサイザーのフォールバック
@@ -1616,6 +1615,7 @@ function draw() {
                     } else {
                         playInternalPianoTone(ev.note, (ev.velocity || 80) / 127, (ev.durationMs || 0) / playbackSpeed);
                     }
+                } else {
                     if (useMidiOut) {
                         midiOutput.send([0x80, ev.note, 0]);
                     } else {
