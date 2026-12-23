@@ -11,12 +11,12 @@ const BASE_END_NOTE = 96;   // C7
 const SPLIT_NOTE = 60;
 
 const COLOR_MAP = {
-    orange: { base: '#e8b06b', dark: '#b87a35', light: '#fae2be' },
-    cyan: { base: '#7ec4cf', dark: '#3d8392', light: '#d7f1f5' },
-    green: { base: '#96c49a', dark: '#54855a', light: '#dceedd' },
-    red: { base: '#d98a84', dark: '#9e4c46', light: '#f4d6d3' },
-    purple: { base: '#b993cc', dark: '#79528f', light: '#e8d9f0' },
-    yellow: { base: '#e6d387', dark: '#b3993d', light: '#f7efd0' }
+    orange: { base: '#ffad54', dark: '#d9761c', light: '#ffe6c2' },
+    cyan: { base: '#57d1f2', dark: '#1e96bd', light: '#d6f6ff' },
+    green: { base: '#78dc8c', dark: '#37a354', light: '#dcfbe2' },
+    red: { base: '#ff7d88', dark: '#cf4655', light: '#ffd9dd' },
+    purple: { base: '#c48cf7', dark: '#884ec2', light: '#efe0ff' },
+    yellow: { base: '#ffe261', dark: '#cca51b', light: '#fff6c7' }
 };
 
 let KEYBOARD_HEIGHT = 140;
@@ -117,36 +117,36 @@ function rebuildStaticCaches() {
         }
     }
 
-    // 1. ロール背景（薄明ブルー〜モーブ〜アンバーの優しいグラデーション）
+    // 1. ロール背景（夜空ブルー〜ラベンダー〜ローズ〜ピーチアンバーの優しいグラデーション）
     rollBgCanvas.width = w;
     rollBgCanvas.height = rh;
 
     const bgGrad = rollBgCtx.createLinearGradient(0, 0, 0, rh);
-    bgGrad.addColorStop(0, '#1a1c28');
-    bgGrad.addColorStop(0.38, '#29242d');
-    bgGrad.addColorStop(0.72, '#3a2d27');
-    bgGrad.addColorStop(1, '#473629');
+    bgGrad.addColorStop(0, '#27325c');
+    bgGrad.addColorStop(0.42, '#433a6b');
+    bgGrad.addColorStop(0.76, '#6e4c63');
+    bgGrad.addColorStop(1, '#8c6352');
     rollBgCtx.fillStyle = bgGrad;
     rollBgCtx.fillRect(0, 0, w, rh);
 
-    // 判定ライン中央付近から広がる柔らかな暖光
-    const glowRadius = Math.max(w, rh) * 0.62;
+    // 判定ライン中央付近から広がる柔らかなピーチゴールドの光だまり
+    const glowRadius = Math.max(w, rh) * 0.65;
     const glowGrad = rollBgCtx.createRadialGradient(w * 0.5, rh * 0.96, 12, w * 0.5, rh * 0.96, glowRadius);
-    glowGrad.addColorStop(0, 'rgba(246, 214, 160, 0.22)');
-    glowGrad.addColorStop(0.45, 'rgba(216, 168, 126, 0.09)');
+    glowGrad.addColorStop(0, 'rgba(255, 224, 170, 0.28)');
+    glowGrad.addColorStop(0.48, 'rgba(255, 190, 160, 0.10)');
     glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
     rollBgCtx.fillStyle = glowGrad;
     rollBgCtx.fillRect(0, 0, w, rh);
 
-    // 左上から斜めに差す薄い光帯（事前描画なので毎フレーム負荷ゼロ）
+    // 左上から斜めに差す優しい光帯（事前描画なので毎フレーム負荷ゼロ）
     const beams = [
-        { xTop: w * 0.06, wTop: w * 0.14, xBot: w * 0.24, wBot: w * 0.26, alpha: 0.038 },
-        { xTop: w * 0.34, wTop: w * 0.09, xBot: w * 0.52, wBot: w * 0.20, alpha: 0.030 },
-        { xTop: w * 0.68, wTop: w * 0.11, xBot: w * 0.80, wBot: w * 0.18, alpha: 0.024 }
+        { xTop: w * 0.05, wTop: w * 0.15, xBot: w * 0.23, wBot: w * 0.27, alpha: 0.055 },
+        { xTop: w * 0.34, wTop: w * 0.10, xBot: w * 0.52, wBot: w * 0.21, alpha: 0.044 },
+        { xTop: w * 0.68, wTop: w * 0.12, xBot: w * 0.80, wBot: w * 0.19, alpha: 0.036 }
     ];
     for (let i = 0; i < beams.length; i++) {
         const b = beams[i];
-        rollBgCtx.fillStyle = `rgba(255, 236, 200, ${b.alpha})`;
+        rollBgCtx.fillStyle = `rgba(255, 244, 214, ${b.alpha})`;
         rollBgCtx.beginPath();
         rollBgCtx.moveTo(b.xTop, 0);
         rollBgCtx.lineTo(b.xTop + b.wTop, 0);
@@ -156,15 +156,8 @@ function rebuildStaticCaches() {
         rollBgCtx.fill();
     }
 
-    // 上端にごく薄い奥行きグラデーション
-    const topVignette = rollBgCtx.createLinearGradient(0, 0, 0, rh * 0.28);
-    topVignette.addColorStop(0, 'rgba(12, 12, 20, 0.28)');
-    topVignette.addColorStop(1, 'rgba(12, 12, 20, 0)');
-    rollBgCtx.fillStyle = topVignette;
-    rollBgCtx.fillRect(0, 0, w, rh * 0.28);
-
-    // 黒鍵レーン（優しい色味を潰さない程度に薄め）
-    rollBgCtx.fillStyle = 'rgba(14, 11, 16, 0.19)';
+    // 黒鍵レーン（重くならないよう薄めのラベンダー陰）
+    rollBgCtx.fillStyle = 'rgba(18, 16, 36, 0.16)';
     for (let i = 0; i < noteLayout.length; i++) {
         const item = noteLayout[i];
         if (!item.isBlack) continue;
@@ -174,14 +167,14 @@ function rebuildStaticCaches() {
 
     // 白鍵ガイド線（下に行くほど繊細に浮かぶ縦グラデーション）
     const normalLineGrad = rollBgCtx.createLinearGradient(0, 0, 0, rh);
-    normalLineGrad.addColorStop(0, 'rgba(255, 240, 220, 0)');
-    normalLineGrad.addColorStop(0.35, 'rgba(255, 240, 220, 0.035)');
-    normalLineGrad.addColorStop(1, 'rgba(255, 240, 220, 0.085)');
+    normalLineGrad.addColorStop(0, 'rgba(255, 248, 255, 0)');
+    normalLineGrad.addColorStop(0.35, 'rgba(255, 248, 255, 0.06)');
+    normalLineGrad.addColorStop(1, 'rgba(255, 248, 255, 0.13)');
 
     const cLineGrad = rollBgCtx.createLinearGradient(0, 0, 0, rh);
-    cLineGrad.addColorStop(0, 'rgba(240, 212, 158, 0.02)');
-    cLineGrad.addColorStop(0.3, 'rgba(240, 212, 158, 0.12)');
-    cLineGrad.addColorStop(1, 'rgba(240, 212, 158, 0.24)');
+    cLineGrad.addColorStop(0, 'rgba(255, 228, 150, 0.04)');
+    cLineGrad.addColorStop(0.3, 'rgba(255, 228, 150, 0.18)');
+    cLineGrad.addColorStop(1, 'rgba(255, 228, 150, 0.34)');
 
     rollBgCtx.lineWidth = 1;
     for (let i = 0; i < noteLayout.length; i++) {
@@ -197,31 +190,31 @@ function rebuildStaticCaches() {
     }
 
     // 判定ライン直上の薄い光帯
-    const lineGlowH = Math.min(46, rh * 0.13);
+    const lineGlowH = Math.min(48, rh * 0.14);
     const lineGlow = rollBgCtx.createLinearGradient(0, rh - lineGlowH, 0, rh);
-    lineGlow.addColorStop(0, 'rgba(246, 220, 170, 0)');
-    lineGlow.addColorStop(1, 'rgba(246, 220, 170, 0.22)');
+    lineGlow.addColorStop(0, 'rgba(255, 232, 168, 0)');
+    lineGlow.addColorStop(1, 'rgba(255, 232, 168, 0.28)');
     rollBgCtx.fillStyle = lineGlow;
     rollBgCtx.fillRect(0, rh - lineGlowH, w, lineGlowH);
 
-    // 判定ライン本体（シャンパンゴールド＋白い芯）
-    rollBgCtx.fillStyle = 'rgba(236, 206, 150, 0.85)';
-    rollBgCtx.fillRect(0, rh - 2, w, 2);
-    rollBgCtx.fillStyle = 'rgba(255, 248, 228, 0.55)';
-    rollBgCtx.fillRect(0, rh - 1, w, 1);
+    // 判定ライン本体（パステルゴールド＋白芯）
+    rollBgCtx.fillStyle = '#ffe394';
+    rollBgCtx.fillRect(0, rh - 3, w, 3);
+    rollBgCtx.fillStyle = 'rgba(255, 252, 240, 0.85)';
+    rollBgCtx.fillRect(0, rh - 2, w, 1.5);
 
-    // 2. 白鍵オフスクリーン（アイボリー調＋落ち影＋真鍮エッジ）
+    // 2. 白鍵オフスクリーン（明るいミルクアイボリー＋落ち影）
     whiteKeysBgCanvas.width = w;
     whiteKeysBgCanvas.height = kh;
-    whiteKeysBgCtx.fillStyle = '#141110';
+    whiteKeysBgCtx.fillStyle = '#221f30';
     whiteKeysBgCtx.fillRect(0, 0, w, kh);
 
     const whiteGrad = whiteKeysBgCtx.createLinearGradient(0, 0, 0, kh);
-    whiteGrad.addColorStop(0, '#cfc5b4');
-    whiteGrad.addColorStop(0.08, '#eee7da');
-    whiteGrad.addColorStop(0.82, '#f7f3eb');
-    whiteGrad.addColorStop(0.95, '#e2d8c7');
-    whiteGrad.addColorStop(1, '#b8ab98');
+    whiteGrad.addColorStop(0, '#dcd8e6');
+    whiteGrad.addColorStop(0.08, '#f6f4fa');
+    whiteGrad.addColorStop(0.84, '#ffffff');
+    whiteGrad.addColorStop(0.95, '#e8e2f0');
+    whiteGrad.addColorStop(1, '#c8bed4');
 
     for (let i = 0; i < noteLayout.length; i++) {
         const item = noteLayout[i];
@@ -233,42 +226,42 @@ function rebuildStaticCaches() {
         whiteKeysBgCtx.fillRect(geom.x, 0, keyW, kh);
 
         // 右端の薄い区切り影
-        whiteKeysBgCtx.fillStyle = 'rgba(35, 26, 18, 0.22)';
+        whiteKeysBgCtx.fillStyle = 'rgba(42, 34, 58, 0.18)';
         whiteKeysBgCtx.fillRect(geom.x + keyW - 1, 0, 1, kh);
     }
 
     // 判定ライン直下の落ち影
-    const topShadow = whiteKeysBgCtx.createLinearGradient(0, 0, 0, Math.min(14, kh * 0.14));
-    topShadow.addColorStop(0, 'rgba(0, 0, 0, 0.42)');
-    topShadow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    const topShadow = whiteKeysBgCtx.createLinearGradient(0, 0, 0, Math.min(12, kh * 0.12));
+    topShadow.addColorStop(0, 'rgba(25, 20, 40, 0.34)');
+    topShadow.addColorStop(1, 'rgba(25, 20, 40, 0)');
     whiteKeysBgCtx.fillStyle = topShadow;
-    whiteKeysBgCtx.fillRect(0, 0, w, Math.min(14, kh * 0.14));
+    whiteKeysBgCtx.fillRect(0, 0, w, Math.min(12, kh * 0.12));
 
-    // 上部の真鍮ライン
-    whiteKeysBgCtx.fillStyle = 'rgba(232, 204, 152, 0.42)';
+    // 上部の明るいライン
+    whiteKeysBgCtx.fillStyle = 'rgba(255, 227, 148, 0.55)';
     whiteKeysBgCtx.fillRect(0, 0, w, 1);
 
-    // 3. 黒鍵オフスクリーン（擬似ドロップシャドウ込み・透明背景）
+    // 3. 黒鍵オフスクリーン（ディープネイビーチャコール＋擬似影・透明背景）
     blackKeysBgCanvas.width = w;
     blackKeysBgCanvas.height = kh;
     blackKeysBgCtx.clearRect(0, 0, w, kh);
 
     const blackKeyHeight = kh * 0.62;
     const blackGrad = blackKeysBgCtx.createLinearGradient(0, 0, 0, blackKeyHeight);
-    blackGrad.addColorStop(0, '#141110');
-    blackGrad.addColorStop(0.12, '#332c27');
-    blackGrad.addColorStop(0.78, '#1e1916');
-    blackGrad.addColorStop(0.92, '#2d2621');
-    blackGrad.addColorStop(1, '#0d0b0a');
+    blackGrad.addColorStop(0, '#1e1b2d');
+    blackGrad.addColorStop(0.14, '#3e3857');
+    blackGrad.addColorStop(0.78, '#262238');
+    blackGrad.addColorStop(0.92, '#3a3452');
+    blackGrad.addColorStop(1, '#151221');
 
     // shadowBlur の代わりに2段の半透明矩形で軽量な影を作る
     for (let i = 0; i < noteLayout.length; i++) {
         const item = noteLayout[i];
         if (!item.isBlack) continue;
         const geom = noteGeometryCache.get(item.note);
-        blackKeysBgCtx.fillStyle = 'rgba(15, 10, 8, 0.16)';
+        blackKeysBgCtx.fillStyle = 'rgba(28, 22, 46, 0.14)';
         blackKeysBgCtx.fillRect(geom.x - 1, 2, geom.w + 5, blackKeyHeight + 5);
-        blackKeysBgCtx.fillStyle = 'rgba(10, 7, 5, 0.28)';
+        blackKeysBgCtx.fillStyle = 'rgba(22, 18, 38, 0.24)';
         blackKeysBgCtx.fillRect(geom.x + 1, 1, geom.w + 2, blackKeyHeight + 2);
     }
 
@@ -280,16 +273,16 @@ function rebuildStaticCaches() {
         blackKeysBgCtx.fillStyle = blackGrad;
         blackKeysBgCtx.fillRect(geom.x, 0, geom.w, blackKeyHeight);
 
-        // 上部の控えめなエッジ光沢
-        blackKeysBgCtx.fillStyle = 'rgba(255, 242, 222, 0.08)';
+        // 上部のエッジ光沢
+        blackKeysBgCtx.fillStyle = 'rgba(255, 248, 255, 0.14)';
         blackKeysBgCtx.fillRect(geom.x + 1, 1, Math.max(0, geom.w - 2), 2);
 
         // 手前面のベベル光沢
-        blackKeysBgCtx.fillStyle = 'rgba(255, 240, 220, 0.12)';
+        blackKeysBgCtx.fillStyle = 'rgba(235, 226, 255, 0.16)';
         blackKeysBgCtx.fillRect(geom.x + 2, blackKeyHeight - 5, Math.max(0, geom.w - 4), 2);
 
         // 細枠
-        blackKeysBgCtx.strokeStyle = '#3f352e';
+        blackKeysBgCtx.strokeStyle = '#4e476b';
         blackKeysBgCtx.lineWidth = 1;
         blackKeysBgCtx.strokeRect(geom.x + 0.5, 0.5, Math.max(0, geom.w - 1), Math.max(0, blackKeyHeight - 1));
     }
@@ -304,13 +297,13 @@ function spawnHitEffect(note, judge) {
         hitEffects.shift();
     }
     const isPerfect = judge.name === 'PERFECT';
-    const particleCount = isPerfect ? 4 : (judge.name === 'GREAT' ? 2 : 0);
+    const particleCount = isPerfect ? 6 : (judge.name === 'GREAT' ? 3 : 1);
     const particles = [];
     for (let i = 0; i < particleCount; i++) {
         particles.push({
-            ox: (Math.random() - 0.5) * geom.w * 1.4,
-            vy: 45 + Math.random() * 55,
-            size: 2 + Math.random() * 1.5
+            ox: (Math.random() - 0.5) * geom.w * 1.9,
+            vy: 55 + Math.random() * 65,
+            size: 2.5 + Math.random() * 2
         });
     }
     hitEffects.push({
@@ -318,7 +311,7 @@ function spawnHitEffect(note, judge) {
         w: geom.w,
         color: judge.color,
         startTime: performance.now(),
-        duration: isPerfect ? 360 : 280,
+        duration: isPerfect ? 380 : 300,
         isPerfect: isPerfect,
         particles: particles
     });
@@ -389,9 +382,9 @@ const keyboardHeld = new Map();
 
 // --- リズムゲーム判定 ---
 const JUDGE_WINDOWS = [
-    { name: 'PERFECT', ms: 50, score: 1000, color: '#f3d28f' },
-    { name: 'GREAT', ms: 100, score: 700, color: '#8ecae6' },
-    { name: 'GOOD', ms: 160, score: 400, color: '#a3c9a8' }
+    { name: 'PERFECT', ms: 50, score: 1000, color: '#ffe270' },
+    { name: 'GREAT', ms: 100, score: 700, color: '#6ad8ff' },
+    { name: 'GOOD', ms: 160, score: 400, color: '#86e89b' }
 ];
 const MISS_WINDOW = 160;
 let gameFinishedNaturally = false;
@@ -1225,7 +1218,7 @@ function checkMisses(currentPlayTime) {
             judgeCounts.MISS++;
             gameCombo = 0;
             changed = true;
-            showJudgment('MISS', '#9a8e84');
+            showJudgment('MISS', '#bfb4c4');
         }
     }
     if (changed) updateHud();
@@ -1447,17 +1440,17 @@ function drawDustParticles(now) {
     const w = canvas.width;
     if (rh <= 0 || w <= 0) return;
 
-    ctx.fillStyle = '#f5e6c8';
     for (let i = 0; i < dustParticles.length; i++) {
         const p = dustParticles[i];
         p.y -= p.speed * 16;
-        if (p.y < -4) {
+        if (p.y < -5) {
             p.y = rh + 2;
             p.x = Math.random() * w;
         }
-        const twinkle = 0.65 + 0.35 * Math.sin(now * 0.0012 + p.phase);
-        ctx.globalAlpha = p.alpha * twinkle;
-        ctx.fillRect(p.x, p.y, p.size, p.size);
+        const twinkle = 0.6 + 0.4 * Math.sin(now * 0.0018 + p.phase);
+        ctx.fillStyle = (i % 2 === 0) ? '#fff3c4' : '#d6f0ff';
+        ctx.globalAlpha = Math.min(0.45, (p.alpha + 0.1) * twinkle);
+        ctx.fillRect(p.x, p.y, p.size + 0.8, p.size + 0.8);
     }
     ctx.globalAlpha = 1;
 }
