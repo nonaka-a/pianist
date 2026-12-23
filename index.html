@@ -256,6 +256,224 @@
             padding: 20px 0;
         }
 
+        /* --- タイトル画面 --- */
+        #title-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at center, #1e1e2e 0%, #0d0d14 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            z-index: 100;
+        }
+
+        #title-overlay.hidden {
+            display: none;
+        }
+
+        #title-logo {
+            font-size: 56px;
+            font-weight: 200;
+            letter-spacing: 0.3em;
+            color: #fff;
+            margin: 0;
+            text-indent: 0.3em;
+        }
+
+        #title-sub {
+            font-size: 14px;
+            color: #999;
+            letter-spacing: 0.2em;
+            margin-top: -24px;
+        }
+
+        .mode-buttons {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-mode {
+            width: 240px;
+            padding: 32px 20px;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            border-radius: 16px;
+            border: 1px solid #444;
+            cursor: pointer;
+            color: #fff;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-mode:hover {
+            transform: translateY(-3px);
+        }
+
+        .btn-mode small {
+            display: block;
+            font-size: 12px;
+            font-weight: 400;
+            letter-spacing: 0.05em;
+            color: rgba(255, 255, 255, 0.75);
+            margin-top: 10px;
+        }
+
+        #btn-mode-rhythm {
+            background: linear-gradient(160deg, #7b1fa2 0%, #4a148c 100%);
+            box-shadow: 0 8px 24px rgba(123, 31, 162, 0.4);
+        }
+
+        #btn-mode-free {
+            background: linear-gradient(160deg, #0288d1 0%, #01579b 100%);
+            box-shadow: 0 8px 24px rgba(2, 136, 209, 0.4);
+        }
+
+        /* モード別の表示切り替え */
+        body.mode-rhythm .free-only {
+            display: none !important;
+        }
+
+        body.mode-free .rhythm-only {
+            display: none !important;
+        }
+
+        #file-label {
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid #6a1b9a;
+            border-radius: 6px;
+            cursor: pointer;
+            background: linear-gradient(180deg, #8e24aa 0%, #6a1b9a 100%);
+            color: #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        #file-label:hover {
+            background: linear-gradient(180deg, #9c27b0 0%, #7b1fa2 100%);
+        }
+
+        #midi-file-input {
+            display: none;
+        }
+
+        #song-name {
+            font-size: 13px;
+            color: #ce93d8;
+            max-width: 280px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* --- リズムゲーム HUD --- */
+        #hud {
+            position: absolute;
+            top: 14px;
+            right: 18px;
+            text-align: right;
+            z-index: 5;
+            pointer-events: none;
+            display: none;
+        }
+
+        body.mode-rhythm #hud {
+            display: block;
+        }
+
+        #hud-score {
+            font-size: 30px;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+            font-variant-numeric: tabular-nums;
+        }
+
+        #hud-combo {
+            font-size: 17px;
+            font-weight: 600;
+            color: #ffd54f;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+            min-height: 22px;
+        }
+
+        #judgment {
+            position: absolute;
+            left: 50%;
+            top: 34%;
+            transform: translate(-50%, -50%);
+            font-size: 44px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            z-index: 5;
+            pointer-events: none;
+            opacity: 0;
+            text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
+        }
+
+        #judgment.show {
+            animation: judgment-pop 0.45s ease-out;
+        }
+
+        @keyframes judgment-pop {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+            30% { opacity: 1; transform: translate(-50%, -50%) scale(1.0); }
+            100% { opacity: 0; transform: translate(-50%, -58%) scale(1.0); }
+        }
+
+        #result-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 90;
+        }
+
+        #result-box {
+            background: linear-gradient(180deg, #26262e 0%, #1a1a20 100%);
+            border: 1px solid #444;
+            border-radius: 16px;
+            padding: 36px 48px;
+            text-align: center;
+            min-width: 320px;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+        }
+
+        #result-rank {
+            font-size: 76px;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        #result-score {
+            font-size: 30px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 18px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 15px;
+            padding: 4px 8px;
+            color: #ccc;
+        }
+
+        #btn-result-close {
+            margin-top: 24px;
+            padding: 12px 36px;
+            font-size: 15px;
+        }
+
         @keyframes pulse {
             0% {
                 box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.7);
@@ -272,14 +490,28 @@
     </style>
 </head>
 
-<body>
+<body class="mode-free">
+
+    <div id="title-overlay">
+        <h1 id="title-logo">PIANIST</h1>
+        <div id="title-sub">ピアノ リズムゲーム</div>
+        <div class="mode-buttons">
+            <button id="btn-mode-rhythm" class="btn-mode">リズムゲーム<small>MIDIファイルを読み込んで演奏</small></button>
+            <button id="btn-mode-free" class="btn-mode">自由えんそう<small>自由に弾いて記録・再生</small></button>
+        </div>
+    </div>
 
     <div id="controls">
-        <button id="btn-record" title="[Spaceキー] でも操作可能">録音開始</button>
-        <button id="btn-play" disabled title="[Nキー] でも操作可能">再生</button>
+        <button id="btn-title" title="タイトル画面に戻る">タイトル</button>
+        <button id="btn-record" class="free-only" title="[Spaceキー] でも操作可能">録音開始</button>
+        <button id="btn-play" disabled title="[Enterキー] でも操作可能">再生</button>
 
-        <button id="btn-save" disabled>記録</button>
-        <button id="btn-list">譜面</button>
+        <button id="btn-save" class="free-only" disabled>記録</button>
+        <button id="btn-list" class="free-only">譜面</button>
+
+        <label id="file-label" class="rhythm-only" for="midi-file-input">MIDIファイルを開く</label>
+        <input type="file" id="midi-file-input" accept=".mid,.midi,audio/midi">
+        <span id="song-name" class="rhythm-only"></span>
 
         <div class="control-group">
             <label for="select-left-color">左手ノーツ:</label>
@@ -311,6 +543,24 @@
 
     <div id="canvas-container">
         <canvas id="piano-roll"></canvas>
+        <div id="hud">
+            <div id="hud-score">0</div>
+            <div id="hud-combo"></div>
+        </div>
+        <div id="judgment"></div>
+    </div>
+
+    <div id="result-overlay">
+        <div id="result-box">
+            <div id="result-rank">S</div>
+            <div id="result-score">0</div>
+            <div class="result-row"><span>PERFECT</span><span id="result-perfect">0</span></div>
+            <div class="result-row"><span>GREAT</span><span id="result-great">0</span></div>
+            <div class="result-row"><span>GOOD</span><span id="result-good">0</span></div>
+            <div class="result-row"><span>MISS</span><span id="result-miss">0</span></div>
+            <div class="result-row"><span>最大コンボ</span><span id="result-maxcombo">0</span></div>
+            <button id="btn-result-close">閉じる</button>
+        </div>
     </div>
 
     <div id="modal-overlay">
@@ -381,6 +631,26 @@
         let leftHandColor = 'cyan';
         let rightHandColor = 'orange';
 
+        // モード: 'free'（自由えんそう）/ 'rhythm'（リズムゲーム）。タイトル画面で選択
+        let currentMode = 'free';
+        // PCキーボード演奏のオクターブ移動（←→キー）
+        let octaveShift = 0;
+        // キーボードで押下中のキー: e.code -> note
+        const keyboardHeld = new Map();
+
+        // --- リズムゲーム判定 ---
+        const JUDGE_WINDOWS = [
+            { name: 'PERFECT', ms: 50, score: 1000, color: '#ffd54f' },
+            { name: 'GREAT', ms: 100, score: 700, color: '#4fc3f7' },
+            { name: 'GOOD', ms: 160, score: 400, color: '#81c784' }
+        ];
+        const MISS_WINDOW = 160;
+        let gameFinishedNaturally = false;
+        let gameScore = 0;
+        let gameCombo = 0;
+        let gameMaxCombo = 0;
+        let judgeCounts = { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 };
+
         let savedScores = JSON.parse(localStorage.getItem('midi_piano_scores')) || [];
 
         let audioBuffers = {}; // noteNumber -> AudioBuffer
@@ -407,6 +677,17 @@
         const btnCloseModal = document.getElementById('btn-close-modal');
         const modalBody = document.getElementById('modal-body');
 
+        const titleOverlay = document.getElementById('title-overlay');
+        const btnModeRhythm = document.getElementById('btn-mode-rhythm');
+        const btnModeFree = document.getElementById('btn-mode-free');
+        const btnTitle = document.getElementById('btn-title');
+        const midiFileInput = document.getElementById('midi-file-input');
+        const songNameSpan = document.getElementById('song-name');
+        const hudScore = document.getElementById('hud-score');
+        const hudCombo = document.getElementById('hud-combo');
+        const judgmentDiv = document.getElementById('judgment');
+        const resultOverlay = document.getElementById('result-overlay');
+
         btnRecord.addEventListener('click', toggleRecording);
         btnPlay.addEventListener('click', togglePlayback);
         btnSave.addEventListener('click', saveCurrentScore);
@@ -421,6 +702,45 @@
         selectLeftColor.addEventListener('change', (e) => { leftHandColor = e.target.value; });
         selectRightColor.addEventListener('change', (e) => { rightHandColor = e.target.value; });
 
+        // --- PCキーボード演奏 ---
+        // 下段 z x c v b n m , . / が白鍵、中段 s d / g h j / l ; が黒鍵（z = 中央のド）
+        const KEY_TO_SEMITONE = {
+            KeyZ: 0, KeyS: 1, KeyX: 2, KeyD: 3, KeyC: 4, KeyV: 5, KeyG: 6,
+            KeyB: 7, KeyH: 8, KeyN: 9, KeyJ: 10, KeyM: 11, Comma: 12,
+            KeyL: 13, Period: 14, Semicolon: 15, Slash: 16
+        };
+
+        // MIDI入力とキーボード入力の共通経路
+        function inputNoteOn(note, velocity) {
+            if (note < START_NOTE || note > END_NOTE) return;
+            if (isRecording) {
+                recordedEvents.push({ note, type: 'on', time: performance.now() - startTime, velocity });
+            }
+            currentlyPressedKeys.add(note);
+            if (currentMode === 'rhythm' && isPlaying) {
+                judgeInput(note);
+                playInternalPianoTone(note, velocity / 127);
+            } else if (!isPlaying) {
+                playInternalPianoTone(note, velocity / 127);
+            }
+        }
+
+        function inputNoteOff(note) {
+            if (note < START_NOTE || note > END_NOTE) return;
+            if (isRecording) {
+                recordedEvents.push({ note, type: 'off', time: performance.now() - startTime });
+            }
+            currentlyPressedKeys.delete(note);
+            if (!isPlaying || currentMode === 'rhythm') {
+                stopInternalPianoTone(note);
+            }
+        }
+
+        function releaseAllKeyboardNotes() {
+            keyboardHeld.forEach((note) => inputNoteOff(note));
+            keyboardHeld.clear();
+        }
+
         window.addEventListener('keydown', (e) => {
             if (document.activeElement && (
                 document.activeElement.tagName === 'INPUT' ||
@@ -429,21 +749,57 @@
             )) {
                 return;
             }
+            // タイトル画面・譜面一覧表示中は演奏入力を受け付けない
+            if (!titleOverlay.classList.contains('hidden')) return;
+            if (modalOverlay.style.display === 'flex') return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
 
             if (e.code === 'Space') {
                 e.preventDefault();
                 if (document.activeElement) document.activeElement.blur();
-                toggleRecording();
+                if (currentMode === 'free') {
+                    toggleRecording();
+                } else if (!btnPlay.disabled) {
+                    togglePlayback();
+                }
+                return;
             }
 
-            if (e.code === 'KeyN') {
+            if (e.code === 'Enter') {
                 e.preventDefault();
                 if (document.activeElement) document.activeElement.blur();
                 if (!btnPlay.disabled) {
                     togglePlayback();
                 }
+                return;
+            }
+
+            if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+                e.preventDefault();
+                releaseAllKeyboardNotes();
+                octaveShift += (e.code === 'ArrowRight' ? 1 : -1);
+                octaveShift = Math.max(-3, Math.min(3, octaveShift));
+                statusDiv.textContent = `キーボード演奏: z = ${noteToKeyName(60 + octaveShift * 12)}（←→でオクターブ移動）`;
+                return;
+            }
+
+            const semitone = KEY_TO_SEMITONE[e.code];
+            if (semitone !== undefined && !e.repeat && !keyboardHeld.has(e.code)) {
+                const note = 60 + octaveShift * 12 + semitone;
+                keyboardHeld.set(e.code, note);
+                inputNoteOn(note, 96);
             }
         });
+
+        window.addEventListener('keyup', (e) => {
+            const note = keyboardHeld.get(e.code);
+            if (note !== undefined) {
+                keyboardHeld.delete(e.code);
+                inputNoteOff(note);
+            }
+        });
+
+        window.addEventListener('blur', releaseAllKeyboardNotes);
 
         function resizeCanvas() {
             canvas.width = container.clientWidth;
@@ -548,27 +904,11 @@
             const note = event.data[1];
             const velocity = event.data[2];
 
-            if (note < START_NOTE || note > END_NOTE) return;
-            const now = performance.now();
-
             if (command === 0x90 && velocity > 0) {
-                if (isRecording) {
-                    recordedEvents.push({ note, type: 'on', time: now - startTime, velocity });
-                }
-                currentlyPressedKeys.add(note);
-
-                if (!isPlaying) {
-                    playInternalPianoTone(note, velocity / 127);
-                }
+                inputNoteOn(note, velocity);
             }
             else if (command === 0x80 || (command === 0x90 && velocity === 0)) {
-                if (isRecording) {
-                    recordedEvents.push({ note, type: 'off', time: now - startTime });
-                }
-                currentlyPressedKeys.delete(note);
-                if (!isPlaying) {
-                    stopInternalPianoTone(note);
-                }
+                inputNoteOff(note);
             }
         }
 
@@ -607,7 +947,14 @@
 
                 isPlaying = true;
                 playbackIndex = 0;
-                playStartTime = performance.now();
+                if (currentMode === 'rhythm') {
+                    resetGameState();
+                    resultOverlay.style.display = 'none';
+                    // 最初のノーツが落ちてくる猶予（2秒の助走）
+                    playStartTime = performance.now() + 2000;
+                } else {
+                    playStartTime = performance.now();
+                }
                 btnPlay.textContent = "停止";
                 btnPlay.classList.add('playing');
                 btnRecord.disabled = true;
@@ -621,6 +968,10 @@
                 allNotesOffEx();
                 currentlyPressedKeys.clear();
                 stopAllInternalTones();
+                if (currentMode === 'rhythm' && gameFinishedNaturally) {
+                    showResult();
+                }
+                gameFinishedNaturally = false;
             }
         }
 
@@ -734,6 +1085,280 @@
                 btnFullscreen.textContent = "全画面表示";
             }
             setTimeout(resizeCanvas, 100);
+        });
+
+        // --- 5b. モード切り替え（タイトル画面） ---
+        function setMode(mode) {
+            if (isPlaying) togglePlayback();
+            if (isRecording) toggleRecording();
+            releaseAllKeyboardNotes();
+            currentMode = mode;
+            document.body.classList.remove('mode-free', 'mode-rhythm');
+            document.body.classList.add(mode === 'rhythm' ? 'mode-rhythm' : 'mode-free');
+            titleOverlay.classList.add('hidden');
+            if (mode === 'rhythm') {
+                statusDiv.textContent = recordedEvents.length > 0
+                    ? 'MIDIファイルを読み込み済みです。再生ボタンでスタート'
+                    : 'MIDIファイルを開いてください';
+                btnPlay.disabled = recordedEvents.length === 0;
+            } else {
+                updateStatusText(hasMidiInputs);
+                btnPlay.disabled = recordedEvents.length === 0;
+                btnSave.disabled = recordedEvents.length === 0;
+            }
+        }
+
+        btnModeRhythm.addEventListener('click', () => setMode('rhythm'));
+        btnModeFree.addEventListener('click', () => setMode('free'));
+        btnTitle.addEventListener('click', () => {
+            if (isPlaying) togglePlayback();
+            if (isRecording) toggleRecording();
+            releaseAllKeyboardNotes();
+            titleOverlay.classList.remove('hidden');
+        });
+
+        // --- 5c. MIDIファイル読み込み（リズムゲーム用） ---
+        // 標準MIDIファイルを解析し、記録形式 {note, type, time(ms), velocity} に変換する
+        function parseMidiFile(arrayBuffer) {
+            const data = new DataView(arrayBuffer);
+            const bytes = new Uint8Array(arrayBuffer);
+            let pos = 0;
+
+            function readString(len) {
+                let s = '';
+                for (let i = 0; i < len; i++) s += String.fromCharCode(bytes[pos + i]);
+                pos += len;
+                return s;
+            }
+            function readUint32() { const v = data.getUint32(pos); pos += 4; return v; }
+            function readUint16() { const v = data.getUint16(pos); pos += 2; return v; }
+            function readVLQ() {
+                let value = 0;
+                while (true) {
+                    const b = bytes[pos++];
+                    value = (value << 7) | (b & 0x7f);
+                    if (!(b & 0x80)) break;
+                }
+                return value;
+            }
+
+            if (readString(4) !== 'MThd') throw new Error('MIDIファイルではありません');
+            const headerLen = readUint32();
+            const format = readUint16();
+            const trackCount = readUint16();
+            const division = readUint16();
+            pos += headerLen - 6;
+
+            // SMPTE形式（divisionの最上位ビットが1）の場合は1tickあたりの秒数で換算
+            let smpteMsPerTick = null;
+            if (division & 0x8000) {
+                const fps = 256 - (division >> 8);
+                const ticksPerFrame = division & 0xff;
+                smpteMsPerTick = 1000 / (fps * ticksPerFrame);
+            }
+
+            const tempoMap = []; // {tick, usPerQuarter}
+            const rawEvents = []; // {tick, note, type, velocity}
+
+            for (let t = 0; t < trackCount; t++) {
+                if (pos + 8 > bytes.length) break;
+                const chunkType = readString(4);
+                const chunkLen = readUint32();
+                const chunkEnd = pos + chunkLen;
+                if (chunkType !== 'MTrk') { pos = chunkEnd; continue; }
+
+                let tick = 0;
+                let runningStatus = 0;
+                while (pos < chunkEnd) {
+                    tick += readVLQ();
+                    let status = bytes[pos];
+                    if (status & 0x80) {
+                        pos++;
+                        if (status < 0xf0) runningStatus = status;
+                    } else {
+                        status = runningStatus;
+                    }
+
+                    if (status === 0xff) {
+                        // メタイベント
+                        const metaType = bytes[pos++];
+                        const len = readVLQ();
+                        if (metaType === 0x51 && len === 3) {
+                            const usPerQuarter = (bytes[pos] << 16) | (bytes[pos + 1] << 8) | bytes[pos + 2];
+                            tempoMap.push({ tick, usPerQuarter });
+                        }
+                        pos += len;
+                    } else if (status === 0xf0 || status === 0xf7) {
+                        // SysEx
+                        const len = readVLQ();
+                        pos += len;
+                    } else {
+                        const command = status & 0xf0;
+                        const d1 = bytes[pos++];
+                        const d2 = (command === 0xc0 || command === 0xd0) ? 0 : bytes[pos++];
+                        if (command === 0x90 && d2 > 0) {
+                            rawEvents.push({ tick, note: d1, type: 'on', velocity: d2 });
+                        } else if (command === 0x80 || (command === 0x90 && d2 === 0)) {
+                            rawEvents.push({ tick, note: d1, type: 'off' });
+                        }
+                    }
+                }
+                pos = chunkEnd;
+            }
+
+            // tick -> ms 変換（テンポマップを区間ごとに積算）
+            tempoMap.sort((a, b) => a.tick - b.tick);
+            if (tempoMap.length === 0 || tempoMap[0].tick > 0) {
+                tempoMap.unshift({ tick: 0, usPerQuarter: 500000 }); // 既定 BPM120
+            }
+            // 各テンポ区間の開始時刻(ms)を事前計算
+            const segments = [];
+            let segStartMs = 0;
+            for (let i = 0; i < tempoMap.length; i++) {
+                const seg = tempoMap[i];
+                if (i > 0) {
+                    const prev = tempoMap[i - 1];
+                    segStartMs += smpteMsPerTick !== null
+                        ? (seg.tick - prev.tick) * smpteMsPerTick
+                        : (seg.tick - prev.tick) * (prev.usPerQuarter / 1000) / division;
+                }
+                segments.push({ tick: seg.tick, usPerQuarter: seg.usPerQuarter, startMs: segStartMs });
+            }
+            function tickToMs(tick) {
+                let seg = segments[0];
+                for (const s of segments) {
+                    if (s.tick <= tick) seg = s; else break;
+                }
+                if (smpteMsPerTick !== null) {
+                    return seg.startMs + (tick - seg.tick) * smpteMsPerTick;
+                }
+                return seg.startMs + (tick - seg.tick) * (seg.usPerQuarter / 1000) / division;
+            }
+
+            const events = rawEvents
+                .filter(ev => ev.note >= START_NOTE && ev.note <= END_NOTE)
+                .map(ev => {
+                    const out = { note: ev.note, type: ev.type, time: tickToMs(ev.tick) };
+                    if (ev.type === 'on') out.velocity = ev.velocity;
+                    return out;
+                })
+                .sort((a, b) => (a.time - b.time) || (a.type === 'off' ? -1 : 1));
+
+            return events;
+        }
+
+        midiFileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const events = parseMidiFile(arrayBuffer);
+                if (events.length === 0) {
+                    statusDiv.textContent = '音符が見つかりませんでした。別のMIDIファイルを試してください';
+                    return;
+                }
+                if (isPlaying) togglePlayback();
+                recordedEvents = events;
+                const noteCount = events.filter(ev => ev.type === 'on').length;
+                const durationSec = events[events.length - 1].time / 1000;
+                songNameSpan.textContent = file.name;
+                songNameSpan.title = file.name;
+                btnPlay.disabled = false;
+                statusDiv.textContent = `「${file.name}」を読み込みました（${noteCount}音 / 約${Math.round(durationSec)}秒）。再生ボタンでスタート`;
+            } catch (err) {
+                console.error(err);
+                statusDiv.textContent = 'MIDIファイルの読み込みに失敗しました';
+            }
+        });
+
+        // --- 5d. リズムゲーム判定ロジック ---
+        function resetGameState() {
+            gameScore = 0;
+            gameCombo = 0;
+            gameMaxCombo = 0;
+            judgeCounts = { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 };
+            recordedEvents.forEach(ev => { ev.judged = false; ev.result = null; });
+            updateHud();
+        }
+
+        function updateHud() {
+            hudScore.textContent = gameScore.toLocaleString();
+            hudCombo.textContent = gameCombo >= 2 ? `${gameCombo} COMBO` : '';
+        }
+
+        function showJudgment(name, color) {
+            judgmentDiv.textContent = name;
+            judgmentDiv.style.color = color;
+            judgmentDiv.classList.remove('show');
+            void judgmentDiv.offsetWidth; // アニメーション再始動
+            judgmentDiv.classList.add('show');
+        }
+
+        // プレイヤーの入力を譜面ノーツと照合する
+        function judgeInput(note) {
+            const now = performance.now() - playStartTime;
+            let best = null;
+            let bestDiff = Infinity;
+            for (const ev of recordedEvents) {
+                if (ev.type !== 'on' || ev.judged || ev.note !== note) continue;
+                const diff = Math.abs(ev.time - now);
+                if (diff < bestDiff) { bestDiff = diff; best = ev; }
+                if (ev.time - now > MISS_WINDOW) break; // 時刻順なので以降は対象外
+            }
+            if (!best || bestDiff > MISS_WINDOW) return; // 余分な入力は判定しない
+            const judge = JUDGE_WINDOWS.find(j => bestDiff <= j.ms);
+            best.judged = true;
+            best.result = judge.name;
+            judgeCounts[judge.name]++;
+            gameScore += judge.score;
+            gameCombo++;
+            gameMaxCombo = Math.max(gameMaxCombo, gameCombo);
+            showJudgment(judge.name, judge.color);
+            updateHud();
+        }
+
+        // 判定ラインを過ぎた未判定ノーツをMISSにする
+        function checkMisses(currentPlayTime) {
+            let changed = false;
+            for (const ev of recordedEvents) {
+                if (ev.time > currentPlayTime - MISS_WINDOW) break;
+                if (ev.type === 'on' && !ev.judged) {
+                    ev.judged = true;
+                    ev.result = 'MISS';
+                    judgeCounts.MISS++;
+                    gameCombo = 0;
+                    changed = true;
+                    showJudgment('MISS', '#9e9e9e');
+                }
+            }
+            if (changed) updateHud();
+        }
+
+        function showResult() {
+            const total = judgeCounts.PERFECT + judgeCounts.GREAT + judgeCounts.GOOD + judgeCounts.MISS;
+            if (total === 0) return;
+            const accuracy = (judgeCounts.PERFECT * 1.0 + judgeCounts.GREAT * 0.7 + judgeCounts.GOOD * 0.4) / total;
+            let rank, color;
+            if (accuracy >= 0.95) { rank = 'S'; color = '#ffd54f'; }
+            else if (accuracy >= 0.85) { rank = 'A'; color = '#4fc3f7'; }
+            else if (accuracy >= 0.70) { rank = 'B'; color = '#81c784'; }
+            else if (accuracy >= 0.50) { rank = 'C'; color = '#ffb74d'; }
+            else { rank = 'D'; color = '#9e9e9e'; }
+            const rankDiv = document.getElementById('result-rank');
+            rankDiv.textContent = rank;
+            rankDiv.style.color = color;
+            document.getElementById('result-score').textContent = gameScore.toLocaleString();
+            document.getElementById('result-perfect').textContent = judgeCounts.PERFECT;
+            document.getElementById('result-great').textContent = judgeCounts.GREAT;
+            document.getElementById('result-good').textContent = judgeCounts.GOOD;
+            document.getElementById('result-miss').textContent = judgeCounts.MISS;
+            document.getElementById('result-maxcombo').textContent = gameMaxCombo;
+            resultOverlay.style.display = 'flex';
+        }
+
+        document.getElementById('btn-result-close').addEventListener('click', () => {
+            resultOverlay.style.display = 'none';
         });
 
         // --- 6. 新・高品位アコースティックピアノ合成エンジン (ユニゾン・動的フィルター・アタックノイズ) ---
@@ -933,14 +1558,16 @@
                 while (playbackIndex < recordedEvents.length) {
                     const ev = recordedEvents[playbackIndex];
                     if (ev.time <= currentPlayTime) {
+                        // リズムゲームでは電子ピアノに答えを演奏させないため内蔵音源のみ
+                        const useMidiOut = midiOutput && currentMode !== 'rhythm';
                         if (ev.type === 'on') {
-                            if (midiOutput) {
+                            if (useMidiOut) {
                                 midiOutput.send([0x90, ev.note, ev.velocity || 80]);
                             } else {
                                 playInternalPianoTone(ev.note, (ev.velocity || 80) / 127);
                             }
                         } else {
-                            if (midiOutput) {
+                            if (useMidiOut) {
                                 midiOutput.send([0x80, ev.note, 0]);
                             } else {
                                 stopInternalPianoTone(ev.note);
@@ -952,19 +1579,24 @@
                     }
                 }
 
-                currentlyPressedKeys.clear();
+                if (currentMode === 'rhythm') {
+                    checkMisses(currentPlayTime);
+                    // 鍵盤表示はプレイヤーの入力をそのまま出す（currentlyPressedKeysを上書きしない）
+                } else {
+                    currentlyPressedKeys.clear();
+                    let activeStatus = new Map();
+                    for (let ev of recordedEvents) {
+                        if (ev.time > currentPlayTime) break;
+                        if (ev.type === 'on') { activeStatus.set(ev.note, true); }
+                        else { activeStatus.delete(ev.note); }
+                    }
+                    activeStatus.forEach((val, note) => currentlyPressedKeys.add(note));
+                }
 
                 if (recordedEvents.length > 0 && currentPlayTime > recordedEvents[recordedEvents.length - 1].time + 2000) {
+                    gameFinishedNaturally = true;
                     togglePlayback();
                 }
-
-                let activeStatus = new Map();
-                for (let ev of recordedEvents) {
-                    if (ev.time > currentPlayTime) break;
-                    if (ev.type === 'on') { activeStatus.set(ev.note, true); }
-                    else { activeStatus.delete(ev.note); }
-                }
-                activeStatus.forEach((val, note) => currentlyPressedKeys.add(note));
             }
 
             const whiteKeyWidth = canvas.width / whiteKeyCount;
@@ -992,17 +1624,17 @@
             const timeBase = isPlaying ? currentPlayTime : (isRecording ? (now - startTime) : 0);
 
             for (let ev of eventsToDraw) {
-                if (ev.type === 'on') { noteOnTracks.set(ev.note, ev.time); }
+                if (ev.type === 'on') { noteOnTracks.set(ev.note, ev); }
                 else if (ev.type === 'off') {
-                    const onTime = noteOnTracks.get(ev.note);
-                    if (onTime !== undefined) {
-                        drawNoteSegment(ev.note, onTime, ev.time, timeBase, whiteKeyWidth);
+                    const onEv = noteOnTracks.get(ev.note);
+                    if (onEv !== undefined) {
+                        drawNoteSegment(ev.note, onEv.time, ev.time, timeBase, whiteKeyWidth, onEv);
                         noteOnTracks.delete(ev.note);
                     }
                 }
             }
-            noteOnTracks.forEach((onTime, note) => {
-                drawNoteSegment(note, onTime, timeBase, timeBase, whiteKeyWidth);
+            noteOnTracks.forEach((onEv, note) => {
+                drawNoteSegment(note, onEv.time, timeBase, timeBase, whiteKeyWidth, onEv);
             });
 
             noteLayout.forEach(item => {
@@ -1082,7 +1714,7 @@
             });
         }
 
-        function drawNoteSegment(note, onTime, offTime, currentTime, whiteKeyWidth) {
+        function drawNoteSegment(note, onTime, offTime, currentTime, whiteKeyWidth, onEv) {
             if (offTime < currentTime || onTime > currentTime + TIME_WINDOW) return;
 
             const layoutItem = noteLayout.find(item => item.note === note);
@@ -1100,7 +1732,12 @@
             const selectedColorName = isLeftHand ? leftHandColor : rightHandColor;
             const colorTheme = COLOR_MAP[selectedColorName];
 
-            if (layoutItem.isBlack) {
+            if (currentMode === 'rhythm' && onEv && onEv.result === 'MISS') {
+                ctx.fillStyle = 'rgba(120, 120, 120, 0.45)';
+            } else if (currentMode === 'rhythm' && onEv && onEv.judged) {
+                // 判定済みノーツは白く光らせる
+                ctx.fillStyle = '#ffffff';
+            } else if (layoutItem.isBlack) {
                 ctx.fillStyle = colorTheme.dark;
             } else {
                 ctx.fillStyle = colorTheme.base;
