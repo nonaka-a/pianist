@@ -361,6 +361,7 @@ let isRecording = false;
 let isPlaying = false;
 let startTime = 0;
 let playStartTime = 0;
+let playbackSpeed = 1; // 再生速度（1 / 0.75 / 0.5 / 0.25）
 
 let recordedEvents = [];
 let currentlyPressedKeys = new Set();
@@ -425,6 +426,7 @@ const btnModeFree = document.getElementById('btn-mode-free');
 const btnTitle = document.getElementById('btn-title');
 const midiFileInput = document.getElementById('midi-file-input');
 const songNameSpan = document.getElementById('song-name');
+const elapsedDiv = document.getElementById('elapsed');
 const hudScore = document.getElementById('hud-score');
 const hudCombo = document.getElementById('hud-combo');
 const judgmentDiv = document.getElementById('judgment');
@@ -441,6 +443,16 @@ let playAccompaniment = true; // falseなら伴奏は自動演奏（判定対象
 const settingsOverlay = document.getElementById('settings-overlay');
 document.getElementById('check-accompaniment').addEventListener('change', (e) => {
     playAccompaniment = e.target.checked;
+});
+document.getElementById('select-speed').addEventListener('change', (e) => {
+    const newSpeed = parseFloat(e.target.value);
+    if (isPlaying) {
+        const nowMs = performance.now();
+        const chartNow = (nowMs - playStartTime) * playbackSpeed;
+        playStartTime = nowMs - chartNow / newSpeed;
+    }
+    playbackSpeed = newSpeed;
+    e.target.blur(); // PCキーボード演奏と干渉しないように
 });
 document.getElementById('btn-settings').addEventListener('click', () => {
     settingsOverlay.style.display = 'flex';
@@ -732,6 +744,7 @@ function togglePlayback() {
         btnSave.disabled = true;
     } else {
         isPlaying = false;
+        elapsedDiv.style.display = 'none';
         btnPlay.textContent = currentMode === 'rhythm' ? "プレイ" : "再生";
         btnPlay.classList.remove('playing');
         btnRecord.disabled = false;
@@ -1063,7 +1076,7 @@ function loadMidiData(arrayBuffer, displayName) {
     songNameSpan.textContent = displayName;
     songNameSpan.title = displayName;
     btnPlay.disabled = false;
-    statusDiv.textContent = `「${displayName}」を読み込みました（${noteCount}音 / 約${Math.round(durationSec)}秒）。プレイボタンでスタート`;
+    statusDiv.textContent = `${noteCount}音 / 約${Math.round(durationSec)}秒`;
     return true;
 }
 
@@ -1181,7 +1194,7 @@ function showJudgment(name, color) {
 
 // プレイヤーの入力を譜面ノーツと照合する
 function judgeInput(note) {
-    const now = performance.now() - playStartTime;
+    const now = (performance.now() - playStartTime) * playbackSpeed;
     let best = null;
     let bestDiff = Infinity;
     for (const ev of recordedEvents) {
@@ -1507,7 +1520,11 @@ function draw() {
     let currentPlayTime = 0;
 
     if (isPlaying) {
-        currentPlayTime = now - playStartTime;
+        currentPlayTime = (now - playStartTime) * playbackSpeed;
+        const elapsedSec = Math.max(0, Math.floor(currentPlayTime / 1000));
+        const elapsedText = `${elapsedSec}秒`;
+        if (elapsedDiv.textContent !== elapsedText) elapsedDiv.textContent = elapsedText;
+        elapsedDiv.style.display = 'block';
 
         while (playbackIndex < recordedEvents.length) {
             const ev = recordedEvents[playbackIndex];

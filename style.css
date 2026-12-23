@@ -123,10 +123,27 @@ button:disabled {
 }
 
 #status {
-    font-size: 12px;
-    color: #cfc6e6;
-    font-weight: 500;
+    font-size: 15px;
+    color: #fff3d1;
+    font-weight: 700;
     letter-spacing: 0.03em;
+}
+
+#elapsed {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    z-index: 5;
+    pointer-events: none;
+    display: none;
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff8e6;
+    background: rgba(24, 18, 44, 0.55);
+    border: 1px solid rgba(255, 227, 148, 0.45);
+    border-radius: 999px;
+    padding: 4px 16px;
+    font-variant-numeric: tabular-nums;
 }
 
 #canvas-container {
@@ -682,4 +699,14 @@ body.mode-rhythm #hud {
     height: 22px;
     accent-color: #ff9ec4;
     cursor: pointer;
+}
+
+.speed-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #f0e8ff;
+    white-space: nowrap;
 }
