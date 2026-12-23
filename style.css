@@ -710,3 +710,34 @@ body.mode-rhythm #hud {
     color: #f0e8ff;
     white-space: nowrap;
 }
+
+#pause-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 18, 38, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+}
+#pause-box {
+    background: linear-gradient(180deg, #3b3666 0%, #262347 100%);
+    border: 2px solid rgba(255, 227, 148, 0.5);
+    border-radius: 20px;
+    padding: 32px 44px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+#pause-title {
+    color: #fff;
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+.pause-btn {
+    font-size: 18px;
+    font-weight: 800;
+    padding: 12px 36px;
+}

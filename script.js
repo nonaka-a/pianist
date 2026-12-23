@@ -359,6 +359,8 @@ function resetDisplayRange() {
 
 let isRecording = false;
 let isPlaying = false;
+let isPaused = false;
+let pausedChartTime = 0;
 let startTime = 0;
 let playStartTime = 0;
 let playbackSpeed = 1; // 再生速度（1 / 0.75 / 0.5 / 0.25）
@@ -433,6 +435,9 @@ const hudScore = document.getElementById('hud-score');
 const hudCombo = document.getElementById('hud-combo');
 const judgmentDiv = document.getElementById('judgment');
 const resultOverlay = document.getElementById('result-overlay');
+const pauseOverlay = document.getElementById('pause-overlay');
+document.getElementById('btn-resume').addEventListener('click', resumePlayback);
+document.getElementById('btn-restart').addEventListener('click', restartPlayback);
 
 btnRecord.addEventListener('click', toggleRecording);
 btnPlay.addEventListener('click', togglePlayback);
@@ -758,8 +763,16 @@ function toggleRecording() {
     }
 }
 
+// 60秒以上は「○分○秒」表記にする
+function formatSeconds(sec) {
+    sec = Math.round(sec);
+    if (sec < 60) return `${sec}秒`;
+    return `${Math.floor(sec / 60)}分${sec % 60}秒`;
+}
+
 function togglePlayback() {
     if (recordedEvents.length === 0) return;
+    if (isPaused) { resumePlayback(); return; }
 
     if (!isPlaying) {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -780,8 +793,17 @@ function togglePlayback() {
         btnPlay.classList.add('playing');
         btnRecord.disabled = true;
         btnSave.disabled = true;
+    } else if (currentMode === 'rhythm' && !gameFinishedNaturally) {
+        // 一時停止：その場で止めて「さいかい」「最初にもどる」を出す
+        isPaused = true;
+        pausedChartTime = (performance.now() - playStartTime) * playbackSpeed;
+        pauseOverlay.style.display = 'flex';
+        stopAllInternalTones();
+        hitEffects.length = 0;
     } else {
         isPlaying = false;
+        isPaused = false;
+        pauseOverlay.style.display = 'none';
         elapsedDiv.style.display = 'none';
         btnPlay.textContent = currentMode === 'rhythm' ? "プレイ" : "再生";
         btnPlay.classList.remove('playing');
@@ -796,6 +818,40 @@ function togglePlayback() {
         }
         gameFinishedNaturally = false;
     }
+}
+
+// 曲の切り替え・タイトル戻りなど、完全に止めたいとき用
+function forceStopPlayback() {
+    if (!isPlaying) return;
+    isPaused = false;
+    pauseOverlay.style.display = 'none';
+    gameFinishedNaturally = false;
+    isPlaying = false;
+    elapsedDiv.style.display = 'none';
+    btnPlay.textContent = currentMode === 'rhythm' ? "プレイ" : "再生";
+    btnPlay.classList.remove('playing');
+    btnRecord.disabled = false;
+    btnSave.disabled = recordedEvents.length === 0;
+    allNotesOffEx();
+    currentlyPressedKeys.clear();
+    hitEffects.length = 0;
+    stopAllInternalTones();
+}
+
+function resumePlayback() {
+    if (!isPaused) return;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    isPaused = false;
+    pauseOverlay.style.display = 'none';
+    playStartTime = performance.now() - pausedChartTime / playbackSpeed;
+}
+
+function restartPlayback() {
+    isPaused = false;
+    pauseOverlay.style.display = 'none';
+    isPlaying = false;
+    togglePlayback();
 }
 
 function saveCurrentScore() {
@@ -861,7 +917,7 @@ function renderScoreList() {
 }
 
 function loadScore(score) {
-    if (isPlaying) togglePlayback();
+    if (isPlaying) forceStopPlayback();
 
     recordedEvents = score.events;
     adjustDisplayRangeForEvents(recordedEvents);
@@ -913,7 +969,7 @@ document.addEventListener('fullscreenchange', () => {
 
 // --- 5b. モード切り替え（タイトル画面） ---
 function setMode(mode) {
-    if (isPlaying) togglePlayback();
+    if (isPlaying) forceStopPlayback();
     if (isRecording) toggleRecording();
     releaseAllKeyboardNotes();
     currentMode = mode;
@@ -938,7 +994,7 @@ function setMode(mode) {
 btnModeRhythm.addEventListener('click', () => setMode('rhythm'));
 btnModeFree.addEventListener('click', () => setMode('free'));
 btnTitle.addEventListener('click', () => {
-    if (isPlaying) togglePlayback();
+    if (isPlaying) forceStopPlayback();
     if (isRecording) toggleRecording();
     releaseAllKeyboardNotes();
     titleOverlay.classList.remove('hidden');
@@ -1105,7 +1161,7 @@ function loadMidiData(arrayBuffer, displayName) {
         statusDiv.textContent = '音符が見つかりませんでした。別のMIDIファイルを試してください';
         return false;
     }
-    if (isPlaying) togglePlayback();
+    if (isPlaying) forceStopPlayback();
     recordedEvents = events;
     markAccompaniment(events);
     adjustDisplayRangeForEvents(events);
@@ -1114,7 +1170,7 @@ function loadMidiData(arrayBuffer, displayName) {
     songNameSpan.textContent = displayName;
     songNameSpan.title = displayName;
     btnPlay.disabled = false;
-    statusDiv.textContent = `${noteCount}音 / 約${Math.round(durationSec)}秒`;
+    statusDiv.textContent = `${noteCount}音 / 約${formatSeconds(durationSec)}`;
     return true;
 }
 
@@ -1598,13 +1654,13 @@ function draw() {
     let currentPlayTime = 0;
 
     if (isPlaying) {
-        currentPlayTime = (now - playStartTime) * playbackSpeed;
+        currentPlayTime = isPaused ? pausedChartTime : (now - playStartTime) * playbackSpeed;
         const elapsedSec = Math.max(0, Math.floor(currentPlayTime / 1000));
-        const elapsedText = `${elapsedSec}秒`;
+        const elapsedText = formatSeconds(elapsedSec);
         if (elapsedDiv.textContent !== elapsedText) elapsedDiv.textContent = elapsedText;
         elapsedDiv.style.display = 'block';
 
-        while (playbackIndex < recordedEvents.length) {
+        while (!isPaused && playbackIndex < recordedEvents.length) {
             const ev = recordedEvents[playbackIndex];
             if (ev.time <= currentPlayTime) {
                 // リズムゲームでは電子ピアノに答えを演奏させないため内蔵音源のみ
@@ -1629,7 +1685,7 @@ function draw() {
         }
 
         if (currentMode === 'rhythm') {
-            checkMisses(currentPlayTime);
+            if (!isPaused) checkMisses(currentPlayTime);
             // 鍵盤表示はプレイヤーの入力をそのまま出す（currentlyPressedKeysを上書きしない）
         } else {
             currentlyPressedKeys.clear();
@@ -1642,7 +1698,7 @@ function draw() {
             activeStatus.forEach((val, note) => currentlyPressedKeys.add(note));
         }
 
-        if (recordedEvents.length > 0 && currentPlayTime > recordedEvents[recordedEvents.length - 1].time + 2000) {
+        if (!isPaused && recordedEvents.length > 0 && currentPlayTime > recordedEvents[recordedEvents.length - 1].time + 2000) {
             gameFinishedNaturally = true;
             togglePlayback();
         }
@@ -1693,7 +1749,7 @@ function draw() {
     currentlyPressedKeys.forEach(note => {
         const geom = noteGeometryCache.get(note);
         if (!geom || geom.isBlack) return;
-        const handColorKey = (note < SPLIT_NOTE) ? leftHandColor : rightHandColor;
+        const handColorKey = isLeftHandPressed(note) ? leftHandColor : rightHandColor;
         const theme = COLOR_MAP[handColorKey];
         const keyW = Math.max(1, geom.w - 1);
 
@@ -1719,7 +1775,7 @@ function draw() {
     currentlyPressedKeys.forEach(note => {
         const geom = noteGeometryCache.get(note);
         if (!geom || !geom.isBlack) return;
-        const handColorKey = (note < SPLIT_NOTE) ? leftHandColor : rightHandColor;
+        const handColorKey = isLeftHandPressed(note) ? leftHandColor : rightHandColor;
         const theme = COLOR_MAP[handColorKey];
 
         ctx.fillStyle = theme.dark;
@@ -1732,6 +1788,29 @@ function draw() {
         ctx.lineWidth = 1;
         ctx.strokeRect(geom.x + 0.5, ROLL_HEIGHT + 0.5, Math.max(0, geom.w - 1), Math.max(0, blackKeyHeight - 1));
     });
+}
+
+// 実際の手で色分けする。譜面ノーツはトラック情報（伴奏=左手、メロディ=右手）、
+// 押下中の鍵盤は直近の譜面ノーツの手に合わせる。情報がなければ鍵盤位置で区切る。
+function isLeftHandNote(note, onEv) {
+    if (currentMode === 'rhythm' && onEv && typeof onEv.isAccompaniment === 'boolean') {
+        return onEv.isAccompaniment;
+    }
+    return note < SPLIT_NOTE;
+}
+function isLeftHandPressed(note) {
+    if (currentMode === 'rhythm' && isPlaying) {
+        let best = null, bestDist = Infinity;
+        for (const ev of recordedEvents) {
+            if (ev.type !== 'on' || ev.note !== note) continue;
+            const dist = Math.abs(ev.time - currentPlayTime);
+            if (dist < bestDist) { bestDist = dist; best = ev; }
+        }
+        if (best && bestDist < 2000 && typeof best.isAccompaniment === 'boolean') {
+            return best.isAccompaniment;
+        }
+    }
+    return note < SPLIT_NOTE;
 }
 
 function drawNoteSegment(note, onTime, offTime, currentTime, whiteKeyWidth, onEv) {
@@ -1752,7 +1831,7 @@ function drawNoteSegment(note, onTime, offTime, currentTime, whiteKeyWidth, onEv
     const drawX = geom.x + 1.5;
     const drawW = Math.max(3, geom.w - 3);
 
-    const isLeftHand = note < SPLIT_NOTE;
+    const isLeftHand = isLeftHandNote(note, onEv);
     const selectedColorName = isLeftHand ? leftHandColor : rightHandColor;
     const colorTheme = COLOR_MAP[selectedColorName];
 

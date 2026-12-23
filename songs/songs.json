@@ -76,7 +76,7 @@
     "file": "canon.mid",
     "composer": "パッヘルベル",
     "difficulty": "むずかしい",
-    "description": "簡易版・変奏つき / 約1分51秒",
+    "description": "原曲（ニ長調）/ 約4分",
     "articulation": "legato"
   },
   {
@@ -84,7 +84,7 @@
     "file": "elise.mid",
     "composer": "ベートーヴェン",
     "difficulty": "むずかしい",
-    "description": "簡易版 / 約1分27秒",
+    "description": "原曲 / 約3分33秒",
     "articulation": "legato"
   }
 ]

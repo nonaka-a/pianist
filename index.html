@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <title>MIDI Piano Roll Recorder</title>
-    <link rel="stylesheet" href="style.css?v=20261223-2359">
+    <link rel="stylesheet" href="style.css?v=20261224-0034">
 </head>
 
 <body class="mode-free">
@@ -19,9 +19,9 @@
     </div>
 
     <div id="controls">
+        <span id="song-name" class="rhythm-only"></span>
         <button id="btn-record" class="free-only" title="[Spaceキー] でも操作可能">録音開始</button>
         <button id="btn-play" disabled title="[Enterキー] でも操作可能">再生</button>
-        <span id="song-name" class="rhythm-only"></span>
 
         <button id="btn-save" class="free-only" disabled>記録</button>
         <button id="btn-list" class="free-only">譜面</button>
@@ -121,6 +121,14 @@
         </div>
     </div>
 
+    <div id="pause-overlay">
+        <div id="pause-box">
+            <div id="pause-title">一時停止</div>
+            <button id="btn-resume" class="pause-btn">さいかい</button>
+            <button id="btn-restart" class="pause-btn">最初にもどる</button>
+        </div>
+    </div>
+
     <div id="result-overlay">
         <div id="result-box">
             <div id="result-rank">S</div>
@@ -145,7 +153,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=20261223-2359"></script>
+    <script src="script.js?v=20261224-0034"></script>
 </body>
 
 </html>
