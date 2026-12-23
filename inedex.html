@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>MIDI Piano Roll Recorder</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #121212;
+            color: #e0e0e0;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        #controls {
+            width: 100%;
+            padding: 12px 20px;
+            background: linear-gradient(180deg, #222 0%, #1a1a1a 100%);
+            border-bottom: 1px solid #2d2d2d;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            z-index: 10;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #ccc;
+        }
+
+        select {
+            padding: 8px 12px;
+            font-size: 13px;
+            background-color: #333;
+            color: #fff;
+            border: 1px solid #444;
+            border-radius: 6px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        select:focus {
+            border-color: #2196f3;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid #3a3a3a;
+            border-radius: 6px;
+            cursor: pointer;
+            background: linear-gradient(180deg, #444 0%, #333 100%);
+            color: #e0e0e0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background: linear-gradient(180deg, #555 0%, #444 100%);
+            color: #fff;
+            border-color: #555;
+        }
+
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        #btn-record.recording {
+            background: linear-gradient(180deg, #e53935 0%, #b71c1c 100%);
+            border-color: #b71c1c;
+            color: #fff;
+            animation: pulse 1.5s infinite;
+        }
+
+        #btn-play.playing {
+            background: linear-gradient(180deg, #43a047 0%, #1b5e20 100%);
+            border-color: #1b5e20;
+            color: #fff;
+        }
+
+        #btn-save {
+            background: linear-gradient(180deg, #ff9800 0%, #e65100 100%);
+            border-color: #e65100;
+            color: #fff;
+        }
+
+        #btn-list {
+            background: linear-gradient(180deg, #9c27b0 0%, #4a148c 100%);
+            border-color: #4a148c;
+            color: #fff;
+        }
+
+        #btn-fullscreen {
+            margin-left: auto;
+            background: linear-gradient(180deg, #2196f3 0%, #0d47a1 100%);
+            border-color: #0d47a1;
+            color: #fff;
+        }
+
+        #status {
+            font-size: 13px;
+            color: #aaa;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        #canvas-container {
+            flex: 1;
+            width: 100%;
+            position: relative;
+            background-color: #080808;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #modal-content {
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 8px;
+            width: 450px;
+            max-width: 90%;
+            max-height: 70vh;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #modal-header {
+            padding: 16px;
+            background: linear-gradient(180deg, #2a2a2a 0%, #222 100%);
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #modal-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        #btn-close-modal {
+            background: transparent;
+            border: none;
+            color: #aaa;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0 5px;
+            box-shadow: none;
+        }
+
+        #btn-close-modal:hover {
+            color: #fff;
+        }
+
+        #modal-body {
+            padding: 12px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background-color: #262626;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border: 1px solid #333;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .score-item:hover {
+            background-color: #333;
+            border-color: #444;
+        }
+
+        .score-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #e0e0e0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        .btn-delete-score {
+            background: linear-gradient(180deg, #cfd8dc 0%, #b0bec5 100%);
+            border: 1px solid #90a4ae;
+            color: #263238;
+            padding: 4px 10px;
+            font-size: 11px;
+            border-radius: 4px;
+            font-weight: bold;
+            box-shadow: none;
+        }
+
+        .btn-delete-score:hover {
+            background: linear-gradient(180deg, #ff8a80 0%, #ff5252 100%);
+            border-color: #d50000;
+            color: #fff;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #777;
+            font-size: 13px;
+            padding: 20px 0;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(229, 57, 53, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(229, 57, 53, 0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="controls">
+        <button id="btn-record" title="[Spaceキー] でも操作可能">録音開始</button>
+        <button id="btn-play" disabled title="[Nキー] でも操作可能">再生</button>
+
+        <button id="btn-save" disabled>記録</button>
+        <button id="btn-list">譜面</button>
+
+        <div class="control-group">
+            <label for="select-left-color">左手ノーツ:</label>
+            <select id="select-left-color">
+                <option value="orange">オレンジ</option>
+                <option value="cyan" selected>水色</option>
+                <option value="green">緑</option>
+                <option value="red">赤</option>
+                <option value="purple">紫</option>
+                <option value="yellow">黄色</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="select-right-color">右手ノーツ:</label>
+            <select id="select-right-color">
+                <option value="orange" selected>オレンジ</option>
+                <option value="cyan">水色</option>
+                <option value="green">緑</option>
+                <option value="red">赤</option>
+                <option value="purple">紫</option>
+                <option value="yellow">黄色</option>
+            </select>
+        </div>
+
+        <div id="status">MIDIデバイスを確認中...</div>
+        <button id="btn-fullscreen">全画面表示</button>
+    </div>
+
+    <div id="canvas-container">
+        <canvas id="piano-roll"></canvas>
+    </div>
+
+    <div id="modal-overlay">
+        <div id="modal-content">
+            <div id="modal-header">
+                <h3 id="modal-title">保存された譜面一覧</h3>
+                <button id="btn-close-modal">&times;</button>
+            </div>
+            <div id="modal-body" id="score-list-container">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. 定数・状態管理 ---
+        const canvas = document.getElementById('piano-roll');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('canvas-container');
+
+        const START_NOTE = 21; // A0
+        const END_NOTE = 108;  // C8
+        const TOTAL_NOTES = END_NOTE - START_NOTE + 1;
+        const SPLIT_NOTE = 60;
+
+        const COLOR_MAP = {
+            orange: { base: '#ffb74d', dark: '#ff9800' },
+            cyan: { base: '#4fc3f7', dark: '#0288d1' },
+            green: { base: '#81c784', dark: '#388e3c' },
+            red: { base: '#e57373', dark: '#d32f2f' },
+            purple: { base: '#ba68c8', dark: '#7b1fa2' },
+            yellow: { base: '#fff176', dark: '#fbc02d' }
+        };
+
+        let KEYBOARD_HEIGHT = 140;
+        let ROLL_HEIGHT = canvas.height - KEYBOARD_HEIGHT;
+        let TIME_WINDOW = 3000;
+
+        function isBlackKeyByNote(note) {
+            return [1, 3, 6, 8, 10].includes(note % 12);
+        }
+
+        const noteLayout = [];
+        let whiteKeyCount = 0;
+
+        for (let n = START_NOTE; n <= END_NOTE; n++) {
+            const isBlack = isBlackKeyByNote(n);
+            noteLayout.push({
+                note: n,
+                isBlack: isBlack,
+                whiteIndex: isBlack ? -1 : whiteKeyCount
+            });
+            if (!isBlack) whiteKeyCount++;
+        }
+
+        let isRecording = false;
+        let isPlaying = false;
+        let startTime = 0;
+        let playStartTime = 0;
+
+        let recordedEvents = [];
+        let currentlyPressedKeys = new Set();
+        let audioCtx = null;
+        let activeOscillators = new Map(); // 各ノート番号に対応する音源管理
+
+        let midiOutput = null;
+        let playbackIndex = 0;
+
+        let leftHandColor = 'cyan';
+        let rightHandColor = 'orange';
+
+        let savedScores = JSON.parse(localStorage.getItem('midi_piano_scores')) || [];
+
+        let audioBuffers = {}; // noteNumber -> AudioBuffer
+        let isAudioLoaded = false;
+        const NOTE_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+        function noteToKeyName(noteNumber) {
+            const octave = Math.floor(noteNumber / 12) - 1;
+            const name = NOTE_NAMES[noteNumber % 12];
+            return `${name}${octave}`;
+        }
+
+        // --- 2. UI要素取得・イベント設定 ---
+        const btnRecord = document.getElementById('btn-record');
+        const btnPlay = document.getElementById('btn-play');
+        const btnSave = document.getElementById('btn-save');
+        const btnList = document.getElementById('btn-list');
+        const btnFullscreen = document.getElementById('btn-fullscreen');
+        const statusDiv = document.getElementById('status');
+        const selectLeftColor = document.getElementById('select-left-color');
+        const selectRightColor = document.getElementById('select-right-color');
+
+        const modalOverlay = document.getElementById('modal-overlay');
+        const btnCloseModal = document.getElementById('btn-close-modal');
+        const modalBody = document.getElementById('modal-body');
+
+        btnRecord.addEventListener('click', toggleRecording);
+        btnPlay.addEventListener('click', togglePlayback);
+        btnSave.addEventListener('click', saveCurrentScore);
+        btnList.addEventListener('click', openScoreModal);
+        btnCloseModal.addEventListener('click', closeScoreModal);
+        btnFullscreen.addEventListener('click', toggleFullscreen);
+
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) closeScoreModal();
+        });
+
+        selectLeftColor.addEventListener('change', (e) => { leftHandColor = e.target.value; });
+        selectRightColor.addEventListener('change', (e) => { rightHandColor = e.target.value; });
+
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement && (
+                document.activeElement.tagName === 'INPUT' ||
+                document.activeElement.tagName === 'TEXTAREA' ||
+                document.activeElement.tagName === 'SELECT'
+            )) {
+                return;
+            }
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (document.activeElement) document.activeElement.blur();
+                toggleRecording();
+            }
+
+            if (e.code === 'KeyN') {
+                e.preventDefault();
+                if (document.activeElement) document.activeElement.blur();
+                if (!btnPlay.disabled) {
+                    togglePlayback();
+                }
+            }
+        });
+
+        function resizeCanvas() {
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            ROLL_HEIGHT = canvas.height - KEYBOARD_HEIGHT;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function decodeAudioDataPromise(arrayBuffer) {
+            return new Promise((resolve, reject) => {
+                audioCtx.decodeAudioData(arrayBuffer, resolve, (err) => {
+                    reject(err);
+                });
+            });
+        }
+
+        async function preloadPianoSounds() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            statusDiv.textContent = "高品位ピアノ音源をロード中 (0%)...";
+
+            const notesToLoad = [];
+            for (let n = START_NOTE; n <= END_NOTE; n++) {
+                notesToLoad.push(n);
+            }
+
+            let loadedCount = 0;
+            const totalCount = notesToLoad.length;
+            const chunkSize = 12; // 12並列でフェッチ
+
+            for (let i = 0; i < totalCount; i += chunkSize) {
+                const chunk = notesToLoad.slice(i, i + chunkSize);
+                await Promise.all(chunk.map(async (note) => {
+                    try {
+                        const keyName = noteToKeyName(note);
+                        const url = `https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/acoustic_grand_piano-mp3/${keyName}.mp3`;
+                        const response = await fetch(url);
+                        const arrayBuffer = await response.arrayBuffer();
+                        const audioBuffer = await decodeAudioDataPromise(arrayBuffer);
+                        audioBuffers[note] = audioBuffer;
+                    } catch (e) {
+                        console.error(`Failed to load note ${note}:`, e);
+                    }
+                    loadedCount++;
+                    statusDiv.textContent = `高品位ピアノ音源をロード中 (${Math.round(loadedCount / totalCount * 100)}%)...`;
+                }));
+            }
+
+            isAudioLoaded = true;
+            updateStatusText(hasMidiInputs);
+        }
+
+        let hasMidiInputs = false;
+        function updateStatusText(hasInputs) {
+            hasMidiInputs = hasInputs;
+            if (!isAudioLoaded) return;
+            let statusText = hasInputs ? "MIDI準備完了" : "MIDIキーボード未接続 (PCキー/画面再生可能)";
+            if (midiOutput) {
+                statusText += ` (出力先: ${midiOutput.name})`;
+            } else {
+                statusText += " (PC本体からピアノ音を出力)";
+            }
+            statusDiv.textContent = statusText;
+        }
+
+        function onMIDISuccess(midiAccess) {
+            const inputs = midiAccess.inputs.values();
+            let hasInputs = false;
+            for (let input of inputs) {
+                input.onmidimessage = handleMIDIMessage;
+                hasInputs = true;
+            }
+
+            const outputs = midiAccess.outputs.values();
+            midiOutput = outputs.next().value || null;
+
+            updateStatusText(hasInputs);
+        }
+
+        function onMIDIFailure() {
+            updateStatusText(false);
+        }
+
+        // --- 3. MIDI セットアップ & 音源プリロード ---
+        window.addEventListener('DOMContentLoaded', () => {
+            preloadPianoSounds();
+
+            if (navigator.requestMIDIAccess) {
+                navigator.requestMIDIAccess().then(onMIDISuccess, onMIDIFailure);
+            } else {
+                statusDiv.textContent = "お使いのブラウザはWeb MIDIに未対応です。";
+                updateStatusText(false);
+            }
+        });
+
+        // --- 4. MIDI メッセージ受信処理 ---
+        function handleMIDIMessage(event) {
+            const command = event.data[0] & 0xf0;
+            const note = event.data[1];
+            const velocity = event.data[2];
+
+            if (note < START_NOTE || note > END_NOTE) return;
+            const now = performance.now();
+
+            if (command === 0x90 && velocity > 0) {
+                if (isRecording) {
+                    recordedEvents.push({ note, type: 'on', time: now - startTime, velocity });
+                }
+                currentlyPressedKeys.add(note);
+
+                if (!isPlaying) {
+                    playInternalPianoTone(note, velocity / 127);
+                }
+            }
+            else if (command === 0x80 || (command === 0x90 && velocity === 0)) {
+                if (isRecording) {
+                    recordedEvents.push({ note, type: 'off', time: now - startTime });
+                }
+                currentlyPressedKeys.delete(note);
+                if (!isPlaying) {
+                    stopInternalPianoTone(note);
+                }
+            }
+        }
+
+        // --- 5. コントロール ---
+        function toggleRecording() {
+            if (!isRecording) {
+                recordedEvents = [];
+                isRecording = true;
+                isPlaying = false;
+                startTime = performance.now();
+                btnRecord.textContent = "録音停止";
+                btnRecord.classList.add('recording');
+                btnPlay.disabled = true;
+                btnSave.disabled = true;
+                statusDiv.textContent = "録音中...";
+            } else {
+                isRecording = false;
+                btnRecord.textContent = "録音開始";
+                btnRecord.classList.remove('recording');
+
+                const hasEvents = recordedEvents.length > 0;
+                btnPlay.disabled = !hasEvents;
+                btnSave.disabled = !hasEvents;
+
+                const hasInputs = navigator.requestMIDIAccess ? true : false;
+                updateStatusText(hasInputs);
+            }
+        }
+
+        function togglePlayback() {
+            if (recordedEvents.length === 0) return;
+
+            if (!isPlaying) {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                isPlaying = true;
+                playbackIndex = 0;
+                playStartTime = performance.now();
+                btnPlay.textContent = "停止";
+                btnPlay.classList.add('playing');
+                btnRecord.disabled = true;
+                btnSave.disabled = true;
+            } else {
+                isPlaying = false;
+                btnPlay.textContent = "再生";
+                btnPlay.classList.remove('playing');
+                btnRecord.disabled = false;
+                btnSave.disabled = recordedEvents.length === 0;
+                allNotesOffEx();
+                currentlyPressedKeys.clear();
+                stopAllInternalTones();
+            }
+        }
+
+        function saveCurrentScore() {
+            if (recordedEvents.length === 0) return;
+
+            const scoreName = prompt("この譜面に名前をつけてください:", `新規の譜面 _ ${new Date().toLocaleTimeString()}`);
+
+            if (scoreName === null || scoreName.trim() === "") return;
+
+            const newScore = {
+                id: Date.now().toString(),
+                name: scoreName.trim(),
+                events: recordedEvents
+            };
+
+            savedScores.push(newScore);
+            localStorage.setItem('midi_piano_scores', JSON.stringify(savedScores));
+
+            statusDiv.textContent = `譜面「${newScore.name}」を保存しました。`;
+        }
+
+        function openScoreModal() {
+            renderScoreList();
+            modalOverlay.style.display = 'flex';
+        }
+
+        function closeScoreModal() {
+            modalOverlay.style.display = 'none';
+        }
+
+        function renderScoreList() {
+            modalBody.innerHTML = '';
+
+            if (savedScores.length === 0) {
+                modalBody.innerHTML = '<div class="empty-message">保存された譜面はまだありません。</div>';
+                return;
+            }
+
+            savedScores.forEach(score => {
+                const item = document.createElement('div');
+                item.className = 'score-item';
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'score-name';
+                nameSpan.textContent = score.name;
+                nameSpan.addEventListener('click', () => {
+                    loadScore(score);
+                });
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'btn-delete-score';
+                deleteBtn.textContent = '×';
+                deleteBtn.title = '削除';
+                deleteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deleteScore(score.id, score.name);
+                });
+
+                item.appendChild(nameSpan);
+                item.appendChild(deleteBtn);
+                modalBody.appendChild(item);
+            });
+        }
+
+        function loadScore(score) {
+            if (isPlaying) togglePlayback();
+
+            recordedEvents = score.events;
+
+            btnPlay.disabled = false;
+            btnSave.disabled = false;
+            statusDiv.textContent = `譜面「${score.name}」を読み込みました。`;
+
+            closeScoreModal();
+        }
+
+        function deleteScore(id, name) {
+            if (!confirm(`譜面「${name}」を削除してもよろしいですか？`)) return;
+
+            savedScores = savedScores.filter(score => score.id !== id);
+            localStorage.setItem('midi_piano_scores', JSON.stringify(savedScores));
+
+            renderScoreList();
+            statusDiv.textContent = `譜面を削除しました。`;
+        }
+
+        function allNotesOffEx() {
+            if (midiOutput) {
+                for (let n = START_NOTE; n <= END_NOTE; n++) {
+                    midiOutput.send([0x80, n, 0]);
+                }
+            }
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().then(() => {
+                    btnFullscreen.textContent = "全画面解除";
+                }).catch(err => {
+                    console.error(`フルスクリーンエラー: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+                btnFullscreen.textContent = "全画面表示";
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                btnFullscreen.textContent = "全画面表示";
+            }
+            setTimeout(resizeCanvas, 100);
+        });
+
+        // --- 6. 新・高品位アコースティックピアノ合成エンジン (ユニゾン・動的フィルター・アタックノイズ) ---
+        // 外部ファイルを一切使わず、ブラウザの計算だけで「太く硬いアタック」と「まろやかなグランドピアノの響き」を完全に両立させます。
+        let noiseBuffer = null;
+        function getNoiseBuffer(audioCtx) {
+            if (noiseBuffer) return noiseBuffer;
+            const bufferSize = audioCtx.sampleRate * 0.1; // 0.1秒分
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            noiseBuffer = buffer;
+            return noiseBuffer;
+        }
+
+        function playInternalPianoTone(note, velocity = 0.6) {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            if (activeOscillators.has(note)) {
+                stopInternalPianoTone(note);
+            }
+
+            const now = audioCtx.currentTime;
+            const nodes = [];
+
+            if (audioBuffers[note]) {
+                // サンプリング音源の再生
+                const bufferSource = audioCtx.createBufferSource();
+                bufferSource.buffer = audioBuffers[note];
+
+                const masterGain = audioCtx.createGain();
+                masterGain.gain.setValueAtTime(velocity, now);
+
+                bufferSource.connect(masterGain);
+                masterGain.connect(audioCtx.destination);
+
+                bufferSource.start(now);
+                nodes.push(bufferSource, masterGain);
+
+                activeOscillators.set(note, { masterGain, nodes, isSample: true });
+            } else {
+                // 高品質シンセサイザーのフォールバック
+                const baseFreq = Math.pow(2, (note - 69) / 12) * 440;
+
+                // マスターゲイン設定
+                const masterGain = audioCtx.createGain();
+                masterGain.gain.setValueAtTime(0, now);
+                masterGain.gain.linearRampToValueAtTime(velocity * 0.45, now + 0.005); // 高速アタック
+                masterGain.gain.exponentialRampToValueAtTime(velocity * 0.15, now + 0.5); // 減衰
+                masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.5);
+                masterGain.connect(audioCtx.destination);
+                nodes.push(masterGain);
+
+                // 動的ローパスフィルター (アタック直後の明るさの減衰をシミュレート)
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                const startCutoff = Math.min(10000, baseFreq * 8);
+                const endCutoff = Math.max(150, baseFreq * 1.5);
+                filter.frequency.setValueAtTime(startCutoff, now);
+                filter.frequency.exponentialRampToValueAtTime(endCutoff, now + 0.4);
+                filter.Q.setValueAtTime(1.0, now);
+                filter.connect(masterGain);
+                nodes.push(filter);
+
+                // 複弦（ユニゾン）効果を再現するオシレーター構成
+                const oscConfigs = [
+                    { type: 'triangle', detune: 0, vol: 0.35, freqMul: 1.0 },
+                    { type: 'sine', detune: -4, vol: 0.35, freqMul: 1.0 },
+                    { type: 'sine', detune: +4, vol: 0.35, freqMul: 1.0 }
+                ];
+
+                // 低・中音域には高次倍音をブレンドしてふくよかさを出す
+                if (note < 70) {
+                    oscConfigs.push({ type: 'sine', detune: 2, vol: 0.15, freqMul: 2.0 });
+                    oscConfigs.push({ type: 'sine', detune: -2, vol: 0.08, freqMul: 3.0 });
+                } else {
+                    oscConfigs.push({ type: 'sine', detune: 0, vol: 0.1, freqMul: 2.0 });
+                }
+
+                oscConfigs.forEach(cfg => {
+                    const osc = audioCtx.createOscillator();
+                    const oscGain = audioCtx.createGain();
+
+                    osc.type = cfg.type;
+                    osc.frequency.setValueAtTime(baseFreq * cfg.freqMul, now);
+                    osc.detune.setValueAtTime(cfg.detune, now);
+
+                    oscGain.gain.setValueAtTime(cfg.vol, now);
+                    
+                    // 倍音やデチューン成分は早めに減衰させ、自然に基音が残るようにする
+                    if (cfg.freqMul > 1.0 || Math.abs(cfg.detune) > 0) {
+                        oscGain.gain.exponentialRampToValueAtTime(cfg.vol * 0.1, now + 0.5);
+                        oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.0);
+                    } else {
+                        oscGain.gain.exponentialRampToValueAtTime(cfg.vol * 0.2, now + 0.8);
+                        oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.0);
+                    }
+
+                    osc.connect(oscGain);
+                    oscGain.connect(filter);
+                    osc.start(now);
+                    osc.stop(now + 5.5);
+                    nodes.push(osc, oscGain);
+                });
+
+                // 木製ハンマーが弦を叩く「コトッ」というアタック音（ホワイトノイズのバンドパス処理）
+                try {
+                    const nBuffer = getNoiseBuffer(audioCtx);
+                    const noiseSource = audioCtx.createBufferSource();
+                    noiseSource.buffer = nBuffer;
+
+                    const noiseFilter = audioCtx.createBiquadFilter();
+                    noiseFilter.type = 'bandpass';
+                    // キー周波数に少し追従させつつ、中低域を狙う
+                    const noiseFreq = Math.min(800, Math.max(200, baseFreq * 0.8));
+                    noiseFilter.frequency.setValueAtTime(noiseFreq, now);
+                    noiseFilter.Q.setValueAtTime(4.0, now);
+
+                    const noiseGain = audioCtx.createGain();
+                    noiseGain.gain.setValueAtTime(velocity * 0.35, now);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025); // 25msで急減衰
+
+                    noiseSource.connect(noiseFilter);
+                    noiseFilter.connect(noiseGain);
+                    // アタックノイズは元のダイナミックなフィルターを通さず、直接masterGainに接続
+                    noiseGain.connect(masterGain);
+
+                    noiseSource.start(now);
+                    nodes.push(noiseSource, noiseFilter, noiseGain);
+                } catch (e) {
+                    console.error("Noise synthesis failed", e);
+                }
+
+                activeOscillators.set(note, { masterGain, nodes, isSample: false });
+            }
+        }
+
+        function stopInternalPianoTone(note) {
+            const tone = activeOscillators.get(note);
+            if (tone) {
+                const now = audioCtx.currentTime;
+                try {
+                    tone.masterGain.gain.cancelScheduledValues(now);
+                    tone.masterGain.gain.setValueAtTime(tone.masterGain.gain.value, now);
+                    
+                    const timeConstant = tone.isSample ? 0.06 : 0.045;
+                    const stopDelay = tone.isSample ? 300 : 200;
+                    
+                    tone.masterGain.gain.setTargetAtTime(0, now, timeConstant);
+
+                    setTimeout(() => {
+                        tone.nodes.forEach(node => {
+                            try { node.stop(); } catch (e) { }
+                            try { node.disconnect(); } catch (e) { }
+                        });
+                    }, stopDelay);
+                } catch (e) { }
+                activeOscillators.delete(note);
+            }
+        }
+
+        function stopAllInternalTones() {
+            activeOscillators.forEach((tone, note) => {
+                tone.nodes.forEach(node => {
+                    try { node.stop(); } catch (e) { }
+                    try { node.disconnect(); } catch (e) { }
+                });
+            });
+            activeOscillators.clear();
+        }
+
+        function getKeyGeometry(layoutItem, whiteKeyWidth) {
+            if (!layoutItem.isBlack) {
+                return { x: layoutItem.whiteIndex * whiteKeyWidth, w: whiteKeyWidth };
+            } else {
+                const prevWhiteItem = noteLayout.find(item => item.note === layoutItem.note - 1);
+                const prevX = prevWhiteItem ? prevWhiteItem.whiteIndex * whiteKeyWidth : 0;
+                const blackWidth = whiteKeyWidth * 0.65;
+                return { x: (prevX + whiteKeyWidth) - (blackWidth / 2), w: blackWidth };
+            }
+        }
+
+        // --- 7. メイン描画・再生ループ ---
+        function draw() {
+            requestAnimationFrame(draw);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const now = performance.now();
+            let currentPlayTime = 0;
+
+            if (isPlaying) {
+                currentPlayTime = now - playStartTime;
+
+                while (playbackIndex < recordedEvents.length) {
+                    const ev = recordedEvents[playbackIndex];
+                    if (ev.time <= currentPlayTime) {
+                        if (ev.type === 'on') {
+                            if (midiOutput) {
+                                midiOutput.send([0x90, ev.note, ev.velocity || 80]);
+                            } else {
+                                playInternalPianoTone(ev.note, (ev.velocity || 80) / 127);
+                            }
+                        } else {
+                            if (midiOutput) {
+                                midiOutput.send([0x80, ev.note, 0]);
+                            } else {
+                                stopInternalPianoTone(ev.note);
+                            }
+                        }
+                        playbackIndex++;
+                    } else {
+                        break;
+                    }
+                }
+
+                currentlyPressedKeys.clear();
+
+                if (recordedEvents.length > 0 && currentPlayTime > recordedEvents[recordedEvents.length - 1].time + 2000) {
+                    togglePlayback();
+                }
+
+                let activeStatus = new Map();
+                for (let ev of recordedEvents) {
+                    if (ev.time > currentPlayTime) break;
+                    if (ev.type === 'on') { activeStatus.set(ev.note, true); }
+                    else { activeStatus.delete(ev.note); }
+                }
+                activeStatus.forEach((val, note) => currentlyPressedKeys.add(note));
+            }
+
+            const whiteKeyWidth = canvas.width / whiteKeyCount;
+
+            ctx.strokeStyle = '#161616';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= whiteKeyCount; i++) {
+                let x = i * whiteKeyWidth;
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, ROLL_HEIGHT);
+                ctx.stroke();
+            }
+
+            noteLayout.forEach(item => {
+                if (item.isBlack) {
+                    const geom = getKeyGeometry(item, whiteKeyWidth);
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+                    ctx.fillRect(geom.x, 0, geom.w, ROLL_HEIGHT);
+                }
+            });
+
+            let noteOnTracks = new Map();
+            const eventsToDraw = recordedEvents;
+            const timeBase = isPlaying ? currentPlayTime : (isRecording ? (now - startTime) : 0);
+
+            for (let ev of eventsToDraw) {
+                if (ev.type === 'on') { noteOnTracks.set(ev.note, ev.time); }
+                else if (ev.type === 'off') {
+                    const onTime = noteOnTracks.get(ev.note);
+                    if (onTime !== undefined) {
+                        drawNoteSegment(ev.note, onTime, ev.time, timeBase, whiteKeyWidth);
+                        noteOnTracks.delete(ev.note);
+                    }
+                }
+            }
+            noteOnTracks.forEach((onTime, note) => {
+                drawNoteSegment(note, onTime, timeBase, timeBase, whiteKeyWidth);
+            });
+
+            noteLayout.forEach(item => {
+                if (item.isBlack) return;
+
+                const geom = getKeyGeometry(item, whiteKeyWidth);
+                const isPressed = currentlyPressedKeys.has(item.note);
+
+                let gradient = ctx.createLinearGradient(geom.x, ROLL_HEIGHT, geom.x, canvas.height);
+                if (isPressed) {
+                    const handColorKey = (item.note < SPLIT_NOTE) ? leftHandColor : rightHandColor;
+                    const targetColor = COLOR_MAP[handColorKey].dark;
+                    const targetColorLight = COLOR_MAP[handColorKey].base;
+
+                    gradient.addColorStop(0, targetColor);
+                    gradient.addColorStop(0.1, targetColorLight);
+                    gradient.addColorStop(0.9, targetColorLight);
+                    gradient.addColorStop(1, targetColor);
+                } else {
+                    gradient.addColorStop(0, '#ededed');
+                    gradient.addColorStop(0.8, '#ffffff');
+                    gradient.addColorStop(0.95, '#e0e0e0');
+                    gradient.addColorStop(1, '#aaaaaa');
+                }
+
+                ctx.fillStyle = gradient;
+                ctx.fillRect(geom.x, ROLL_HEIGHT, geom.w - 1, KEYBOARD_HEIGHT);
+
+                ctx.fillStyle = 'rgba(0,0,0,0.1)';
+                ctx.fillRect(geom.x + geom.w - 2, ROLL_HEIGHT, 1, KEYBOARD_HEIGHT);
+            });
+
+            const blackKeyHeight = KEYBOARD_HEIGHT * 0.62;
+
+            noteLayout.forEach(item => {
+                if (!item.isBlack) return;
+
+                const geom = getKeyGeometry(item, whiteKeyWidth);
+                const isPressed = currentlyPressedKeys.has(item.note);
+
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
+                ctx.shadowBlur = 6;
+                ctx.shadowOffsetX = 3;
+                ctx.shadowOffsetY = 4;
+
+                let gradient = ctx.createLinearGradient(geom.x, ROLL_HEIGHT, geom.x, ROLL_HEIGHT + blackKeyHeight);
+                let currentStrokeStyle = '#444';
+
+                if (isPressed) {
+                    const handColorKey = (item.note < SPLIT_NOTE) ? leftHandColor : rightHandColor;
+                    const targetColor = COLOR_MAP[handColorKey].dark;
+                    const targetColorLight = COLOR_MAP[handColorKey].base;
+
+                    gradient.addColorStop(0, targetColor);
+                    gradient.addColorStop(0.2, targetColorLight);
+                    gradient.addColorStop(0.8, targetColorLight);
+                    gradient.addColorStop(1, targetColor);
+                    currentStrokeStyle = targetColorLight;
+                } else {
+                    gradient.addColorStop(0, '#151515');
+                    gradient.addColorStop(0.1, '#333333');
+                    gradient.addColorStop(0.15, '#222222');
+                    gradient.addColorStop(0.8, '#181818');
+                    gradient.addColorStop(1, '#050505');
+                }
+
+                ctx.fillStyle = gradient;
+                ctx.fillRect(geom.x, ROLL_HEIGHT, geom.w, blackKeyHeight);
+
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 0;
+
+                ctx.strokeStyle = currentStrokeStyle;
+                ctx.lineWidth = 1;
+                ctx.strokeRect(geom.x, ROLL_HEIGHT, geom.w, blackKeyHeight);
+            });
+        }
+
+        function drawNoteSegment(note, onTime, offTime, currentTime, whiteKeyWidth) {
+            if (offTime < currentTime || onTime > currentTime + TIME_WINDOW) return;
+
+            const layoutItem = noteLayout.find(item => item.note === note);
+            if (!layoutItem) return;
+
+            const geom = getKeyGeometry(layoutItem, whiteKeyWidth);
+
+            const yTop = ROLL_HEIGHT - ((offTime - currentTime) / TIME_WINDOW * ROLL_HEIGHT);
+            const yBottom = ROLL_HEIGHT - ((onTime - currentTime) / TIME_WINDOW * ROLL_HEIGHT);
+            const height = yBottom - yTop;
+
+            const renderHeight = Math.max(height, 8);
+
+            const isLeftHand = note < SPLIT_NOTE;
+            const selectedColorName = isLeftHand ? leftHandColor : rightHandColor;
+            const colorTheme = COLOR_MAP[selectedColorName];
+
+            if (layoutItem.isBlack) {
+                ctx.fillStyle = colorTheme.dark;
+            } else {
+                ctx.fillStyle = colorTheme.base;
+            }
+
+            const borderRadius = 6;
+
+            ctx.beginPath();
+            ctx.roundRect(geom.x + 1, yTop, geom.w - 2, renderHeight, borderRadius);
+            ctx.fill();
+        }
+
+        requestAnimationFrame(draw);
+    </script>
+</body>
+
+</html>
