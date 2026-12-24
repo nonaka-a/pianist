@@ -86,5 +86,29 @@
     "difficulty": "むずかしい",
     "description": "原曲 / 約3分33秒",
     "articulation": "legato"
+  },
+  {
+    "title": "メヌエット",
+    "file": "minuet.mid",
+    "composer": "バッハ（ペツォールト）",
+    "difficulty": "ふつう",
+    "description": "原曲 / 約41秒",
+    "articulation": "normal"
+  },
+  {
+    "title": "トルコ行進曲",
+    "file": "turkish.mid",
+    "composer": "モーツァルト",
+    "difficulty": "むずかしい",
+    "description": "原曲 / 約4分15秒",
+    "articulation": "staccato"
+  },
+  {
+    "title": "エンターティナー",
+    "file": "entertainer.mid",
+    "composer": "ジョプリン",
+    "difficulty": "むずかしい",
+    "description": "原曲 / 約4分12秒",
+    "articulation": "normal"
   }
 ]
