@@ -1104,3 +1104,89 @@ body.mode-rhythm #hud {
         line-height: 1.72;
     }
 }
+
+/* オープニング背景（opening1〜3をディゾルブで切り替え） */
+#story-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* 文字の可読性のための薄い暗幕（背景表示中のみ） */
+#story-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 9, 24, 0.2);
+    opacity: 0;
+    transition: opacity 1.5s ease;
+}
+
+#story-bg.has-bg::after {
+    opacity: 1;
+}
+
+.story-bg-layer {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    will-change: opacity, transform;
+}
+
+.story-bg-layer.is-active {
+    opacity: 1;
+}
+
+/* 1：止め */
+.story-bg-1 {
+    background-image: url('images/opening1.jpeg');
+}
+
+/* 2：ゆっくりズームイン */
+.story-bg-2 {
+    background-image: url('images/opening2.jpeg');
+}
+
+.story-bg-2.is-moving {
+    animation: story-bg-zoom 14s ease-out forwards;
+}
+
+@keyframes story-bg-zoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+}
+
+/* 3：ゆっくり右にPAN（カメラが右へ動く＝画像は左へ） */
+.story-bg-3 {
+    background-image: url('images/opening3.jpeg');
+}
+
+.story-bg-3.is-moving {
+    animation: story-bg-pan-right 26s linear forwards;
+}
+
+@keyframes story-bg-pan-right {
+    from { transform: scale(1.08) translateX(2.4%); }
+    to { transform: scale(1.08) translateX(-2.4%); }
+}
+
+/* 4：章タイトル扉絵（止め） */
+.story-bg-4 {
+    background-image: url('images/title_BG.jpeg');
+}
+
+/* 5：1章 ピノのお店（止め） */
+.story-bg-5 {
+    background-image: url('images/1_1BG.png');
+}
+
+/* 6：1章 町の広場（止め） */
+.story-bg-6 {
+    background-image: url('images/1_2BG.png');
+}

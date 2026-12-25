@@ -110,5 +110,13 @@
     "difficulty": "むずかしい",
     "description": "原曲 / 約4分12秒",
     "articulation": "normal"
+  },
+  {
+    "title": "さんぽ",
+    "file": "sanpo.mid",
+    "composer": "久石譲",
+    "difficulty": "ふつう",
+    "description": "となりのトトロより / 1番のみ 約1分",
+    "articulation": "normal"
   }
 ]

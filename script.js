@@ -995,7 +995,7 @@ function setMode(mode) {
 btnModeRhythm.addEventListener('click', () => setMode('rhythm'));
 btnModeFree.addEventListener('click', () => setMode('free'));
 btnTitle.addEventListener('click', () => {
-    if (typeof storyActive !== 'undefined') { storyActive = false; storyWaitingResult = false; storyOverlay.style.display = 'none'; }
+    if (typeof storyActive !== 'undefined') { storyActive = false; storyWaitingResult = false; storyOverlay.style.display = 'none'; if (typeof stopAllStoryBgm === 'function') stopAllStoryBgm(); else if (typeof stopStoryBgm === 'function') stopStoryBgm(); }
     if (isPlaying) forceStopPlayback();
     if (isRecording) toggleRecording();
     releaseAllKeyboardNotes();
@@ -1927,41 +1927,41 @@ function drawNoteSegment(note, onTime, offTime, currentTime, whiteKeyWidth, onEv
 requestAnimationFrame(draw);
 
 // --- 8. ストーリーモード（ノベル＋リズムゲーム） ---
-// オープニング〜だい1しょう 1わ：ケンとバンのケンカ
+// オープニング〜だい1しょう 1話：ケンとバンのケンカ
 // セリフは「Pianist 物語メモ（編集可）」の文面そのまま。
 // 演奏は既存のリズムゲームの仕組み（判定・結果画面）を使う。
 const STORY_STEPS = [
-    { speaker: 'ナレーション', cinematic: true, cinematicTitle: true, text: 'ピアニスト' },
-    { speaker: 'ナレーション', cinematic: true, text: 'それは人々の心をいやす\nまほうの音色をあつかう者。' },
-    { speaker: 'ナレーション', cinematic: true, text: 'かれらは人々のなやみを聞き、\nいやしの音色で人々をすくう。' },
-    { speaker: 'ナレーション', cinematic: true, text: 'この小さな町にも、\n一人のみならいピアニストの少女がいる。' },
-    { speaker: 'ナレーション', cinematic: true, text: '名前は「ピノ」' },
-    { speaker: 'ナレーション', cinematic: true, text: 'かのじょの夢は、いつか世界中の人々の心をいやす\nさいこうのピアニストになることだ。' },
-    { speaker: 'ナレーション', cinematic: true, text: '先生にピアノをならいながら、\n今日もれんしゅうにはげんでいる。' },
-    { speaker: 'ピノ', emotion: 'default', text: '「よし！いちにんまえのピアニストめざして、ピアノがんばるぞ！」' },
-    { speaker: 'ナレーション', text: 'さて、今日もかのじょたちのお店に、なやめるお客がやって来たようだ。' },
-    { type: 'title', chapter: 'だい1しょう：みならいピアニスト　ピノ', title: '1わ：ケンとバンのケンカ' },
-    { speaker: 'ト書き', text: 'カランコロン、ドアの鐘が鳴る。' },
-    { speaker: '先生', text: '「いらっしゃい。\nあら、あなたはピノのお友達の」' },
-    { speaker: 'ケン', text: '「ピノ。ボク、どうしたらいいんだろう…」' },
-    { speaker: 'ピノ', emotion: 'worried', text: '「ケン、どうしたの？」' },
-    { speaker: 'ケン', text: '「…バンとケンカしちゃった。\nなかなおりしたいのに、うまく言い出せなくて…」' },
-    { speaker: 'ピノ', emotion: 'worried', text: '「そっか…」' },
-    { speaker: '先生', text: '「ピノ、ピアニストのでばんよ！」' },
-    { speaker: 'ピノ', emotion: 'default', text: '「はい！今からバンのとこ行こう！2人に聞いてほしい曲があるの」' },
-    { speaker: 'ケン', text: '「うん…」' },
-    { speaker: 'ト書き', text: '場所変わって、町の広場。バンがいる。' },
-    { speaker: 'バン', text: '「ピノ！と…ケンか。なにしにきたんだよ」' },
-    { speaker: 'ピノ', emotion: 'default', text: '「ケン！バン！今から私がピアノをひくから、2人は聞いてて」' },
-    { type: 'play', text: '♪ えんそう：やさしいきょく ♪', songFile: 'mary.mid', songTitle: 'メリーさんのひつじ' },
-    { speaker: 'ト書き', text: '広場が優しい光で包まれる。' },
-    { speaker: 'ケン', text: '「なんてキレイな音なんだろ」' },
-    { speaker: 'バン', text: '「ね！ほんとに！なんかモヤモヤがなくなったかも」' },
-    { speaker: 'ト書き', text: '二人、照れくさそうに沈黙。' },
-    { speaker: 'バン', text: '「……ごめん、ケン」' },
-    { speaker: 'ケン', text: '「ううん！ぼくも、ごめん！」' },
-    { speaker: 'ピノ', emotion: 'shy', text: '「よかった。なかなおりできたね」' },
-    { type: 'end', text: '1わ　おわり\nつづく' }
+    { speaker: 'ナレーション', cinematic: true, cinematicTitle: true, bg: 1, text: 'ピアニスト' },
+    { speaker: 'ナレーション', cinematic: true, bg: 1, text: 'それは人々の心をいやす\nまほうの音色をあつかう者。' },
+    { speaker: 'ナレーション', cinematic: true, bg: 1, text: 'かれらは人々のなやみを聞き、\nいやしの音色で人々をすくう。' },
+    { speaker: 'ナレーション', cinematic: true, bg: 2, text: 'この小さな町にも、\n一人のみならいピアニストの少女がいる。' },
+    { speaker: 'ナレーション', cinematic: true, bg: 3, text: '名前は「ピノ」' },
+    { speaker: 'ナレーション', cinematic: true, bg: 3, text: 'かのじょの夢は、いつか世界中の人々の心をいやす\nさいこうのピアニストになることだ。' },
+    { speaker: 'ナレーション', cinematic: true, bg: 3, text: '先生にピアノをならいながら、\n今日もれんしゅうにはげんでいる。' },
+    { bg: 3, speaker: 'ピノ', emotion: 'default', text: '「よし！いちにんまえのピアニストめざして、ピアノがんばるぞ！」' },
+    { bg: 3, speaker: 'ナレーション', text: 'さて、今日もかのじょたちのお店に、なやめるお客がやって来たようだ。' },
+    { bg: 4, type: 'title', chapter: 'だい1しょう：みならいピアニスト　ピノ', title: '1話：ケンとバンのケンカ' },
+    { bg: 5, stopBgm: true, speaker: 'ト書き', text: 'カランコロン、ドアの鐘が鳴る。' },
+    { bg: 5, speaker: '先生', text: '「いらっしゃい。\nあら、あなたはピノのお友達の」' },
+    { bg: 5, speaker: 'ケン', text: '「ピノ。ボク、どうしたらいいんだろう…」' },
+    { bg: 5, speaker: 'ピノ', emotion: 'worried', text: '「ケン、どうしたの？」' },
+    { bg: 5, speaker: 'ケン', text: '「…バンとケンカしちゃった。\nなかなおりしたいのに、うまく言い出せなくて…」' },
+    { bg: 5, speaker: 'ピノ', emotion: 'worried', text: '「そっか…」' },
+    { bg: 5, speaker: '先生', text: '「ピノ、ピアニストのでばんよ！」' },
+    { bg: 5, speaker: 'ピノ', emotion: 'default', text: '「はい！今からバンのとこ行こう！2人に聞いてほしい曲があるの」' },
+    { bg: 5, speaker: 'ケン', text: '「うん…」' },
+    { bg: 6, speaker: 'ト書き', text: '場所変わって、町の広場。バンがいる。' },
+    { bg: 6, speaker: 'バン', text: '「ピノ！と…ケンか。なにしにきたんだよ」' },
+    { bg: 6, speaker: 'ピノ', emotion: 'default', text: '「ケン！バン！今から私がピアノをひくから、2人は聞いてて」' },
+    { bg: 6, type: 'play', text: '♪ えんそう：やさしいきょく ♪', songFile: 'sanpo.mid', songTitle: 'さんぽ' },
+    { bg: 6, speaker: 'ト書き', text: '広場が優しい光で包まれる。' },
+    { bg: 6, speaker: 'ケン', text: '「なんてキレイな音なんだろ」' },
+    { bg: 6, speaker: 'バン', text: '「ね！ほんとに！なんかモヤモヤがなくなったかも」' },
+    { bg: 6, speaker: 'ト書き', text: '二人、照れくさそうに沈黙。' },
+    { bg: 6, speaker: 'バン', text: '「……ごめん、ケン」' },
+    { bg: 6, speaker: 'ケン', text: '「ううん！ぼくも、ごめん！」' },
+    { bg: 6, speaker: 'ピノ', emotion: 'default', text: '「よかった。なかなおりできたね」' },
+    { bg: 6, type: 'end', text: '1話　おわり\nつづく' }
 ];
 // スプライトシート（json/pino_sprite_sheet.json と同じ並び）
 const PINO_SPRITE = {
@@ -1980,6 +1980,166 @@ const PINO_SPRITE = {
     }
 };
 const storyOverlay = document.getElementById('story-overlay');
+const storyBgDiv = document.getElementById('story-bg');
+const storyBgLayers = storyBgDiv.querySelectorAll('.story-bg-layer');
+let storyCurrentBg = 0;
+
+// ストーリー背景を先読みしておく（ディゾルブ時に遅れないように）
+const preloadStoryBg = () => {
+    ['images/opening1.jpeg', 'images/opening2.jpeg', 'images/opening3.jpeg', 'images/title_BG.jpeg', 'images/1_1BG.png', 'images/1_2BG.png'].forEach((src) => {
+        const img = new Image();
+        img.src = src;
+    });
+};
+if ('requestIdleCallback' in window) {
+    requestIdleCallback(preloadStoryBg);
+} else {
+    setTimeout(preloadStoryBg, 1000);
+}
+
+// 背景をディゾルブで切り替える（0 = 背景なしへフェードアウト）
+// ズーム/PAN（is-moving）はフェードアウトが終わるまで外さない。
+// 先に外すと拡大した画像が一瞬で元のサイズに戻ってガクッと見えるため。
+const storyBgMotionTimers = Array(storyBgLayers.length).fill(null);
+function setStoryBackground(bg) {
+    const next = bg || 0;
+    if (next === storyCurrentBg) return;
+    storyCurrentBg = next;
+    storyBgLayers.forEach((layer, i) => {
+        if (i + 1 === next) {
+            if (storyBgMotionTimers[i]) {
+                clearTimeout(storyBgMotionTimers[i]);
+                storyBgMotionTimers[i] = null;
+            }
+            layer.classList.add('is-moving');
+            layer.classList.add('is-active');
+        } else if (layer.classList.contains('is-active')) {
+            layer.classList.remove('is-active');
+            if (storyBgMotionTimers[i]) clearTimeout(storyBgMotionTimers[i]);
+            storyBgMotionTimers[i] = setTimeout(() => {
+                storyBgMotionTimers[i] = null;
+                if (!layer.classList.contains('is-active')) {
+                    layer.classList.remove('is-moving');
+                }
+            }, 1600);
+        }
+    });
+    storyBgDiv.classList.toggle('has-bg', next !== 0);
+}
+
+// ストーリー開始・終了時に背景状態をリセットする（次回の動きを最初からに）
+function resetStoryBackground() {
+    storyCurrentBg = 0;
+    storyBgLayers.forEach((layer, i) => {
+        if (storyBgMotionTimers[i]) {
+            clearTimeout(storyBgMotionTimers[i]);
+            storyBgMotionTimers[i] = null;
+        }
+        layer.classList.remove('is-active', 'is-moving');
+    });
+    storyBgDiv.classList.remove('has-bg');
+    void storyBgDiv.offsetWidth;
+}
+
+// オープニングBGM（sound/BGM_1.mp3）。ストーリー開始の操作を起点に再生し、
+// 第1章本編が始まるところ（背景が消えるところ）でフェードアウトする。
+const STORY_BGM_VOLUME = 0.35;
+let storyBgm = null;
+let storyBgmFadeTimer = null;
+function ensureStoryBgm() {
+    if (!storyBgm) {
+        storyBgm = new Audio('sound/BGM_1.mp3');
+        storyBgm.loop = true;
+        storyBgm.preload = 'auto';
+        storyBgm.volume = 0;
+    }
+    return storyBgm;
+}
+function fadeStoryBgm(targetVolume, durationMs, onDone) {
+    const audio = ensureStoryBgm();
+    if (storyBgmFadeTimer) {
+        clearInterval(storyBgmFadeTimer);
+        storyBgmFadeTimer = null;
+    }
+    const startVolume = audio.volume;
+    const startTime = performance.now();
+    storyBgmFadeTimer = setInterval(() => {
+        const t = Math.min(1, (performance.now() - startTime) / durationMs);
+        audio.volume = startVolume + (targetVolume - startVolume) * t;
+        if (t >= 1) {
+            clearInterval(storyBgmFadeTimer);
+            storyBgmFadeTimer = null;
+            if (onDone) onDone();
+        }
+    }, 50);
+}
+function startStoryBgm() {
+    const audio = ensureStoryBgm();
+    audio.currentTime = 0;
+    const playPromise = audio.play();
+    if (playPromise) playPromise.catch(() => {});
+    fadeStoryBgm(STORY_BGM_VOLUME, 1500);
+}
+function stopStoryBgm() {
+    if (!storyBgm || storyBgm.paused) return;
+    fadeStoryBgm(0, 1500, () => {
+        storyBgm.pause();
+        storyBgm.currentTime = 0;
+    });
+}
+
+// 1話BGM（sound/BGM_2nichijo.mp3）。本編開始からループ再生し、
+// 演奏中と1話終了後は止める。結果後に物語へ戻ると再開する。
+let storyEp1Bgm = null;
+let storyEp1BgmFadeTimer = null;
+function ensureStoryEp1Bgm() {
+    if (!storyEp1Bgm) {
+        storyEp1Bgm = new Audio('sound/BGM_2nichijo.mp3');
+        storyEp1Bgm.loop = true;
+        storyEp1Bgm.preload = 'auto';
+        storyEp1Bgm.volume = 0;
+    }
+    return storyEp1Bgm;
+}
+function fadeStoryEp1Bgm(targetVolume, durationMs, onDone) {
+    const audio = ensureStoryEp1Bgm();
+    if (storyEp1BgmFadeTimer) {
+        clearInterval(storyEp1BgmFadeTimer);
+        storyEp1BgmFadeTimer = null;
+    }
+    const startVolume = audio.volume;
+    const startTime = performance.now();
+    storyEp1BgmFadeTimer = setInterval(() => {
+        const t = Math.min(1, (performance.now() - startTime) / durationMs);
+        audio.volume = startVolume + (targetVolume - startVolume) * t;
+        if (t >= 1) {
+            clearInterval(storyEp1BgmFadeTimer);
+            storyEp1BgmFadeTimer = null;
+            if (onDone) onDone();
+        }
+    }, 50);
+}
+function startStoryEp1Bgm() {
+    const audio = ensureStoryEp1Bgm();
+    if (!audio.paused) {
+        fadeStoryEp1Bgm(STORY_BGM_VOLUME, 1500);
+        return;
+    }
+    const playPromise = audio.play();
+    if (playPromise) playPromise.catch(() => {});
+    fadeStoryEp1Bgm(STORY_BGM_VOLUME, 1500);
+}
+function stopStoryEp1Bgm(resetPosition) {
+    if (!storyEp1Bgm || storyEp1Bgm.paused) return;
+    fadeStoryEp1Bgm(0, 1500, () => {
+        storyEp1Bgm.pause();
+        if (resetPosition) storyEp1Bgm.currentTime = 0;
+    });
+}
+function stopAllStoryBgm() {
+    stopStoryBgm();
+    stopStoryEp1Bgm(true);
+}
 const storyChapterDiv = document.getElementById('story-chapter');
 const storyCinematicDiv = document.getElementById('story-cinematic');
 const storyCinematicChapterDiv = document.getElementById('story-cinematic-chapter');
@@ -2016,6 +2176,15 @@ function showStoryStep() {
     const step = STORY_STEPS[storyIndex];
     storyOverlay.style.display = 'flex';
     storyPlayFailed = false;
+    setStoryBackground(step.bg || 0);
+    if (step.stopBgm) {
+        stopStoryBgm();
+        startStoryEp1Bgm();
+    } else if (!step.bg) {
+        stopStoryBgm();
+    }
+    if (step.type === 'end') stopStoryEp1Bgm(true);
+    else if ((step.bg === 5 || step.bg === 6) && !step.stopBgm) startStoryEp1Bgm();
 
     const isCinematic = step.type === 'title' || step.cinematic === true || step.type === 'end';
     if (isCinematic) {
@@ -2042,9 +2211,9 @@ function showStoryStep() {
         if (step.type !== 'end') {
             const fadeMs = 1500;
             const gapMs = 450;
-            const holdMs = (step.type === 'title' || step.cinematicTitle === true)
+            const holdMs = ((step.type === 'title' || step.cinematicTitle === true)
                 ? 2600
-                : Math.min(5600, Math.max(2400, 1100 + displayText.length * 90));
+                : Math.min(5600, Math.max(2400, 1100 + displayText.length * 90))) + 1000;
 
             const fadeOutTimer = setTimeout(() => {
                 if (!storyActive || storyOverlay.style.display !== 'flex') return;
@@ -2103,6 +2272,8 @@ function startStory() {
     storyActive = true;
     storyWaitingResult = false;
     storyIndex = 0;
+    resetStoryBackground();
+    startStoryBgm();
     titleOverlay.classList.add('hidden');
     showStoryStep();
 }
@@ -2114,12 +2285,16 @@ function endStoryToTitle() {
     storyOverlay.classList.remove('mode-cinematic');
     storyCinematicDiv.classList.remove('is-visible', 'is-fading-out');
     storyPinoDiv.classList.remove('is-visible');
+    resetStoryBackground();
+    stopAllStoryBgm();
     storyOverlay.style.display = 'none';
     titleOverlay.classList.remove('hidden');
 }
 
 async function storyPlaySong(step) {
     clearStoryTimers();
+    stopStoryBgm();
+    stopStoryEp1Bgm(false);
     storyNextDiv.textContent = 'よみこみ中…';
     try {
         const response = await fetch('songs/' + encodeURIComponent(step.songFile));
