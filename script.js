@@ -551,6 +551,7 @@ window.addEventListener('keydown', (e) => {
     }
     // タイトル画面・譜面一覧表示中は演奏入力を受け付けない
     if (!titleOverlay.classList.contains('hidden')) return;
+    if (typeof storyActive !== 'undefined' && storyActive && storyOverlay.style.display === 'flex') return;
     if (modalOverlay.style.display === 'flex') return;
     if (document.getElementById('song-select-overlay').style.display === 'flex') return;
     if (document.getElementById('settings-overlay').style.display === 'flex') return;
@@ -994,6 +995,7 @@ function setMode(mode) {
 btnModeRhythm.addEventListener('click', () => setMode('rhythm'));
 btnModeFree.addEventListener('click', () => setMode('free'));
 btnTitle.addEventListener('click', () => {
+    if (typeof storyActive !== 'undefined') { storyActive = false; storyWaitingResult = false; storyOverlay.style.display = 'none'; }
     if (isPlaying) forceStopPlayback();
     if (isRecording) toggleRecording();
     releaseAllKeyboardNotes();
@@ -1355,6 +1357,11 @@ function showResult() {
 
 document.getElementById('btn-result-close').addEventListener('click', () => {
     resultOverlay.style.display = 'none';
+    if (typeof storyActive !== 'undefined' && storyActive && storyWaitingResult) {
+        storyWaitingResult = false;
+        storyIndex++;
+        showStoryStep();
+    }
 });
 
 // --- 6. 新・高品位アコースティックピアノ合成エンジン (ユニゾン・動的フィルター・アタックノイズ) ---
@@ -1918,3 +1925,252 @@ function drawNoteSegment(note, onTime, offTime, currentTime, whiteKeyWidth, onEv
     ctx.globalAlpha = 1;
 }
 requestAnimationFrame(draw);
+
+// --- 8. ストーリーモード（ノベル＋リズムゲーム） ---
+// オープニング〜だい1しょう 1わ：ケンとバンのケンカ
+// セリフは「Pianist 物語メモ（編集可）」の文面そのまま。
+// 演奏は既存のリズムゲームの仕組み（判定・結果画面）を使う。
+const STORY_STEPS = [
+    { speaker: 'ナレーション', cinematic: true, cinematicTitle: true, text: 'ピアニスト' },
+    { speaker: 'ナレーション', cinematic: true, text: 'それは人々の心をいやす\nまほうの音色をあつかう者。' },
+    { speaker: 'ナレーション', cinematic: true, text: 'かれらは人々のなやみを聞き、\nいやしの音色で人々をすくう。' },
+    { speaker: 'ナレーション', cinematic: true, text: 'この小さな町にも、\n一人のみならいピアニストの少女がいる。' },
+    { speaker: 'ナレーション', cinematic: true, text: '名前は「ピノ」' },
+    { speaker: 'ナレーション', cinematic: true, text: 'かのじょの夢は、いつか世界中の人々の心をいやす\nさいこうのピアニストになることだ。' },
+    { speaker: 'ナレーション', cinematic: true, text: '先生にピアノをならいながら、\n今日もれんしゅうにはげんでいる。' },
+    { speaker: 'ピノ', emotion: 'default', text: '「よし！いちにんまえのピアニストめざして、ピアノがんばるぞ！」' },
+    { speaker: 'ナレーション', text: 'さて、今日もかのじょたちのお店に、なやめるお客がやって来たようだ。' },
+    { type: 'title', chapter: 'だい1しょう：みならいピアニスト　ピノ', title: '1わ：ケンとバンのケンカ' },
+    { speaker: 'ト書き', text: 'カランコロン、ドアの鐘が鳴る。' },
+    { speaker: '先生', text: '「いらっしゃい。\nあら、あなたはピノのお友達の」' },
+    { speaker: 'ケン', text: '「ピノ。ボク、どうしたらいいんだろう…」' },
+    { speaker: 'ピノ', emotion: 'worried', text: '「ケン、どうしたの？」' },
+    { speaker: 'ケン', text: '「…バンとケンカしちゃった。\nなかなおりしたいのに、うまく言い出せなくて…」' },
+    { speaker: 'ピノ', emotion: 'worried', text: '「そっか…」' },
+    { speaker: '先生', text: '「ピノ、ピアニストのでばんよ！」' },
+    { speaker: 'ピノ', emotion: 'default', text: '「はい！今からバンのとこ行こう！2人に聞いてほしい曲があるの」' },
+    { speaker: 'ケン', text: '「うん…」' },
+    { speaker: 'ト書き', text: '場所変わって、町の広場。バンがいる。' },
+    { speaker: 'バン', text: '「ピノ！と…ケンか。なにしにきたんだよ」' },
+    { speaker: 'ピノ', emotion: 'default', text: '「ケン！バン！今から私がピアノをひくから、2人は聞いてて」' },
+    { type: 'play', text: '♪ えんそう：やさしいきょく ♪', songFile: 'mary.mid', songTitle: 'メリーさんのひつじ' },
+    { speaker: 'ト書き', text: '広場が優しい光で包まれる。' },
+    { speaker: 'ケン', text: '「なんてキレイな音なんだろ」' },
+    { speaker: 'バン', text: '「ね！ほんとに！なんかモヤモヤがなくなったかも」' },
+    { speaker: 'ト書き', text: '二人、照れくさそうに沈黙。' },
+    { speaker: 'バン', text: '「……ごめん、ケン」' },
+    { speaker: 'ケン', text: '「ううん！ぼくも、ごめん！」' },
+    { speaker: 'ピノ', emotion: 'shy', text: '「よかった。なかなおりできたね」' },
+    { type: 'end', text: '1わ　おわり\nつづく' }
+];
+// スプライトシート（json/pino_sprite_sheet.json と同じ並び）
+const PINO_SPRITE = {
+    src: 'images/pino_sprite_sheet.png',
+    frameW: 469,
+    frameH: 602,
+    cols: 3,
+    rows: 2,
+    frames: {
+        default: { x: 0, y: 0 },
+        worried: { x: 469, y: 0 },
+        surprised: { x: 938, y: 0 },
+        sad: { x: 0, y: 602 },
+        angry: { x: 469, y: 602 },
+        shy: { x: 938, y: 602 }
+    }
+};
+const storyOverlay = document.getElementById('story-overlay');
+const storyChapterDiv = document.getElementById('story-chapter');
+const storyCinematicDiv = document.getElementById('story-cinematic');
+const storyCinematicChapterDiv = document.getElementById('story-cinematic-chapter');
+const storyCinematicTextDiv = document.getElementById('story-cinematic-text');
+const storyCinematicHintDiv = document.getElementById('story-cinematic-hint');
+const storyPinoDiv = document.getElementById('story-pino');
+const storyNameDiv = document.getElementById('story-name');
+const storyTextDiv = document.getElementById('story-text');
+const storyNextDiv = document.getElementById('story-next');
+let storyActive = false;
+let storyIndex = 0;
+let storyWaitingResult = false;
+let storyPlayFailed = false;
+let storyFadeTimers = [];
+
+function clearStoryTimers() {
+    while (storyFadeTimers.length > 0) {
+        clearTimeout(storyFadeTimers.pop());
+    }
+}
+
+function setPinoEmotion(emotion) {
+    const frame = PINO_SPRITE.frames[emotion] || PINO_SPRITE.frames.default;
+    // background-size をシート全体（3列×2行）に合わせ、位置を割合で指定する
+    const posX = PINO_SPRITE.cols > 1 ? (frame.x / PINO_SPRITE.frameW) / (PINO_SPRITE.cols - 1) * 100 : 0;
+    const posY = PINO_SPRITE.rows > 1 ? (frame.y / PINO_SPRITE.frameH) / (PINO_SPRITE.rows - 1) * 100 : 0;
+    storyPinoDiv.style.backgroundImage = `url(${PINO_SPRITE.src})`;
+    storyPinoDiv.style.backgroundSize = `${PINO_SPRITE.cols * 100}% ${PINO_SPRITE.rows * 100}%`;
+    storyPinoDiv.style.backgroundPosition = `${posX}% ${posY}%`;
+}
+
+function showStoryStep() {
+    clearStoryTimers();
+    const step = STORY_STEPS[storyIndex];
+    storyOverlay.style.display = 'flex';
+    storyPlayFailed = false;
+
+    const isCinematic = step.type === 'title' || step.cinematic === true || step.type === 'end';
+    if (isCinematic) {
+        storyOverlay.classList.add('mode-cinematic');
+        storyChapterDiv.textContent = '';
+        storyPinoDiv.classList.remove('is-visible');
+
+        const displayText = step.type === 'title' ? step.title : step.text;
+        storyCinematicChapterDiv.textContent = step.chapter || '';
+        storyCinematicTextDiv.textContent = displayText;
+        storyCinematicTextDiv.classList.toggle('is-title', step.type === 'title' || step.type === 'end' || step.cinematicTitle === true);
+        storyCinematicHintDiv.textContent = step.type === 'end' ? 'クリックで タイトルへ' : 'クリックで スキップ';
+
+        // フェード演出を再始動
+        storyCinematicDiv.classList.remove('is-visible', 'is-fading-out');
+        void storyCinematicDiv.offsetWidth;
+
+        const fadeInTimer = setTimeout(() => {
+            if (!storyActive || storyOverlay.style.display !== 'flex') return;
+            storyCinematicDiv.classList.add('is-visible');
+        }, 40);
+        storyFadeTimers.push(fadeInTimer);
+
+        if (step.type !== 'end') {
+            const fadeMs = 1500;
+            const gapMs = 450;
+            const holdMs = (step.type === 'title' || step.cinematicTitle === true)
+                ? 2600
+                : Math.min(5600, Math.max(2400, 1100 + displayText.length * 90));
+
+            const fadeOutTimer = setTimeout(() => {
+                if (!storyActive || storyOverlay.style.display !== 'flex') return;
+                storyCinematicDiv.classList.remove('is-visible');
+                storyCinematicDiv.classList.add('is-fading-out');
+            }, 40 + fadeMs + holdMs);
+            storyFadeTimers.push(fadeOutTimer);
+
+            const nextTimer = setTimeout(() => {
+                if (!storyActive || storyOverlay.style.display !== 'flex') return;
+                storyIndex++;
+                if (storyIndex >= STORY_STEPS.length) {
+                    endStoryToTitle();
+                    return;
+                }
+                showStoryStep();
+            }, 40 + fadeMs + holdMs + fadeMs + gapMs);
+            storyFadeTimers.push(nextTimer);
+        }
+        return;
+    }
+
+    storyOverlay.classList.remove('mode-cinematic');
+    storyCinematicDiv.classList.remove('is-visible', 'is-fading-out');
+    storyTextDiv.classList.remove('story-title-text');
+
+    if (step.type === 'play') {
+        storyChapterDiv.textContent = 'えんそう';
+        setPinoEmotion('default');
+        storyPinoDiv.classList.add('is-visible');
+        storyNameDiv.textContent = 'ピノ';
+        storyTextDiv.textContent = `${step.text}\n「${step.songTitle}」をひこう`;
+        storyNextDiv.textContent = 'クリックで えんそうスタート ♪';
+        return;
+    }
+
+    storyChapterDiv.textContent = '';
+    if (step.speaker === 'ピノ') {
+        setPinoEmotion(step.emotion || 'default');
+        storyPinoDiv.classList.add('is-visible');
+    } else {
+        storyPinoDiv.classList.remove('is-visible');
+    }
+    const isNarration = step.speaker === 'ナレーション' || step.speaker === 'ト書き';
+    storyNameDiv.textContent = isNarration ? '' : step.speaker;
+    storyTextDiv.textContent = isNarration ? step.text : step.text.replace(/^「([\s\S]*)」$/, '$1');
+    storyTextDiv.classList.toggle('story-narration', isNarration);
+    storyNextDiv.textContent = 'クリックで つぎへ ▼';
+}
+
+function startStory() {
+    clearStoryTimers();
+    if (isPlaying) forceStopPlayback();
+    if (isRecording) toggleRecording();
+    releaseAllKeyboardNotes();
+    storyActive = true;
+    storyWaitingResult = false;
+    storyIndex = 0;
+    titleOverlay.classList.add('hidden');
+    showStoryStep();
+}
+
+function endStoryToTitle() {
+    clearStoryTimers();
+    storyActive = false;
+    storyWaitingResult = false;
+    storyOverlay.classList.remove('mode-cinematic');
+    storyCinematicDiv.classList.remove('is-visible', 'is-fading-out');
+    storyPinoDiv.classList.remove('is-visible');
+    storyOverlay.style.display = 'none';
+    titleOverlay.classList.remove('hidden');
+}
+
+async function storyPlaySong(step) {
+    clearStoryTimers();
+    storyNextDiv.textContent = 'よみこみ中…';
+    try {
+        const response = await fetch('songs/' + encodeURIComponent(step.songFile));
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const buffer = await response.arrayBuffer();
+        // 既存のリズムゲームとして演奏する
+        currentMode = 'rhythm';
+        document.body.classList.remove('mode-free');
+        document.body.classList.add('mode-rhythm');
+        if (!loadMidiData(buffer, step.songTitle)) throw new Error('load failed');
+        storyOverlay.style.display = 'none';
+        storyWaitingResult = true;
+        togglePlayback();
+    } catch (err) {
+        console.error(err);
+        storyPlayFailed = true;
+        storyTextDiv.textContent = '曲を読み込めませんでした。\nGitHub Pagesやローカルサーバー経由で開いてください。';
+        storyNextDiv.textContent = 'クリックで つぎへ ▼';
+    }
+}
+
+function advanceStory() {
+    if (!storyActive || storyOverlay.style.display !== 'flex') return;
+    clearStoryTimers();
+    const step = STORY_STEPS[storyIndex];
+    if (step.type === 'play' && !storyPlayFailed) {
+        storyPlaySong(step);
+        return;
+    }
+    if (step.type === 'end') {
+        endStoryToTitle();
+        return;
+    }
+    storyIndex++;
+    if (storyIndex >= STORY_STEPS.length) {
+        endStoryToTitle();
+        return;
+    }
+    showStoryStep();
+}
+
+document.getElementById('btn-mode-story').addEventListener('click', startStory);
+storyOverlay.addEventListener('click', (e) => {
+    if (e.target.id === 'btn-story-title') return;
+    advanceStory();
+});
+document.getElementById('btn-story-title').addEventListener('click', endStoryToTitle);
+window.addEventListener('keydown', (e) => {
+    if (!storyActive || storyOverlay.style.display !== 'flex') return;
+    if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight') {
+        e.preventDefault();
+        advanceStory();
+    }
+});

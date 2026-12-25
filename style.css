@@ -741,3 +741,366 @@ body.mode-rhythm #hud {
     font-weight: 800;
     padding: 12px 36px;
 }
+
+/* ストーリーモード */
+#btn-mode-story {
+    background: linear-gradient(155deg, #f2b04e 0%, #d97742 100%);
+    box-shadow: 0 8px 20px rgba(90, 48, 16, 0.42);
+}
+
+#story-overlay {
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 50% 34%, rgba(84, 62, 114, 0.88) 0%, rgba(39, 31, 64, 0.96) 56%, rgba(16, 13, 28, 1) 100%);
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    z-index: 90;
+    cursor: pointer;
+    padding: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
+}
+
+#story-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse at 50% 45%, rgba(255, 232, 186, 0.04) 0%, rgba(10, 8, 18, 0.28) 65%, rgba(6, 5, 12, 0.72) 100%),
+        linear-gradient(180deg, rgba(10, 8, 18, 0.45) 0%, rgba(10, 8, 18, 0) 24%, rgba(10, 8, 18, 0) 70%, rgba(8, 6, 16, 0.58) 100%);
+}
+
+#btn-story-title {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    z-index: 6;
+    font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    padding: 7px 20px;
+    border-radius: 2px;
+    background: rgba(24, 19, 39, 0.72);
+    border: 1px solid rgba(212, 181, 122, 0.62);
+    color: #f3e4c4;
+    box-shadow: inset 0 0 0 1px rgba(255, 240, 204, 0.12), 0 4px 12px rgba(8, 6, 16, 0.45);
+}
+
+#btn-story-title:hover {
+    background: rgba(58, 45, 82, 0.86);
+    border-color: #eed49f;
+    color: #fffaf0;
+}
+
+#story-chapter {
+    position: absolute;
+    top: 18px;
+    left: 24px;
+    z-index: 5;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: #e6cfa0;
+    text-shadow: 0 2px 8px rgba(8, 6, 16, 0.75);
+    pointer-events: none;
+}
+
+#story-chapter:empty {
+    display: none;
+}
+
+/* 中央白文字（オープニング・章タイトル・終幕） */
+#story-cinematic {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 clamp(24px, 8vw, 96px);
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity 1.5s ease, transform 1.5s ease, visibility 1.5s ease;
+}
+
+#story-overlay.mode-cinematic #story-cinematic {
+    visibility: visible;
+}
+
+#story-overlay.mode-cinematic #story-cinematic.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+#story-overlay.mode-cinematic #story-cinematic.is-fading-out {
+    opacity: 0;
+    transform: translateY(-8px);
+}
+
+#story-cinematic-chapter {
+    font-size: clamp(14px, 1.8vw, 18px);
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    color: #e6cfa0;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(230, 207, 160, 0.45);
+    text-shadow: 0 2px 12px rgba(8, 6, 16, 0.85);
+}
+
+#story-cinematic-chapter:empty {
+    display: none;
+}
+
+#story-cinematic-text {
+    max-width: min(820px, 90vw);
+    font-size: clamp(20px, 2.7vw, 31px);
+    font-weight: 500;
+    line-height: 2.05;
+    letter-spacing: 0.1em;
+    color: #fbf8f2;
+    white-space: pre-wrap;
+    text-shadow: 0 2px 18px rgba(8, 6, 16, 0.92), 0 0 2px rgba(255, 250, 240, 0.28);
+}
+
+#story-cinematic-text.is-title {
+    font-size: clamp(26px, 3.6vw, 42px);
+    letter-spacing: 0.14em;
+    line-height: 1.65;
+}
+
+#story-cinematic-hint {
+    position: absolute;
+    bottom: 24px;
+    right: 28px;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: rgba(235, 220, 190, 0.56);
+    pointer-events: none;
+}
+
+/* キャラクター立ち絵ステージ（左寄せ・上半身をウィンドウ上に出す） */
+#story-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+
+#story-overlay.mode-cinematic #story-stage {
+    opacity: 0;
+}
+
+#story-pino {
+    position: absolute;
+    left: clamp(16px, 5vw, 88px);
+    bottom: clamp(8px, 2dvh, 24px);
+    width: min(clamp(320px, 52vh, 540px), 68vw);
+    aspect-ratio: 469 / 602;
+    height: auto;
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 14px 28px rgba(8, 5, 18, 0.58));
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease;
+}
+
+#story-pino.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* 額縁調テキストウィンドウ（横幅いっぱい） */
+#story-box {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    padding: 0;
+    box-sizing: border-box;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+#story-overlay.mode-cinematic #story-box {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px);
+    pointer-events: none;
+}
+
+#story-box-frame {
+    position: relative;
+    width: 100%;
+    min-height: clamp(172px, 24dvh, 226px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px clamp(26px, 6vw, 80px) 16px;
+    box-sizing: border-box;
+    background:
+        linear-gradient(180deg, rgba(240, 214, 162, 0.08) 0%, rgba(240, 214, 162, 0) 14%),
+        linear-gradient(180deg, rgba(31, 25, 49, 0.96) 0%, rgba(19, 15, 34, 0.98) 100%);
+    border-top: 2px solid #c9aa71;
+    border-bottom: 2px solid #8c6f3e;
+    border-left: 1px solid rgba(201, 170, 113, 0.42);
+    border-right: 1px solid rgba(201, 170, 113, 0.42);
+    box-shadow:
+        0 -10px 30px rgba(8, 5, 18, 0.62),
+        inset 0 2px 0 rgba(255, 244, 214, 0.14),
+        inset 0 -2px 0 rgba(8, 6, 16, 0.6);
+}
+
+#story-box-frame::before {
+    content: '';
+    position: absolute;
+    inset: 7px 10px;
+    border: 1px solid rgba(219, 189, 132, 0.52);
+    box-shadow: inset 0 0 0 1px rgba(10, 8, 18, 0.55);
+    pointer-events: none;
+}
+
+#story-box-frame::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    background: #1f1933;
+    border: 1.5px solid #e2c58c;
+    transform: translateX(-50%) rotate(45deg);
+    pointer-events: none;
+}
+
+.story-corner {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #221b38;
+    border: 1px solid #e2c58c;
+    transform: rotate(45deg);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.story-corner::before {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border: 1px solid rgba(226, 197, 140, 0.55);
+}
+
+.story-corner.tl {
+    top: 3px;
+    left: 6px;
+}
+
+.story-corner.tr {
+    top: 3px;
+    right: 6px;
+}
+
+.story-corner.bl {
+    bottom: 3px;
+    left: 6px;
+}
+
+.story-corner.br {
+    bottom: 3px;
+    right: 6px;
+}
+
+#story-name-wrap {
+    position: relative;
+    z-index: 1;
+    min-height: 28px;
+    margin-bottom: 6px;
+}
+
+#story-name {
+    display: inline-block;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: #f0d7a2;
+    padding: 0 18px 4px 2px;
+    border-bottom: 1px solid rgba(226, 197, 140, 0.58);
+    text-shadow: 0 1px 6px rgba(8, 6, 16, 0.7);
+}
+
+#story-name:empty {
+    display: none;
+}
+
+#story-text {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    font-size: clamp(18px, 2vw, 22px);
+    font-weight: 500;
+    line-height: 1.82;
+    letter-spacing: 0.05em;
+    color: #faf6ee;
+    white-space: pre-wrap;
+    text-shadow: 0 1px 6px rgba(8, 6, 16, 0.6);
+}
+
+#story-text.story-title-text {
+    font-size: clamp(22px, 2.6vw, 28px);
+    font-weight: 600;
+    text-align: center;
+    letter-spacing: 0.12em;
+}
+
+#story-text.story-narration {
+    font-weight: 400;
+    color: #e9e2f2;
+    letter-spacing: 0.06em;
+}
+
+#story-next {
+    position: relative;
+    z-index: 1;
+    text-align: right;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: rgba(235, 209, 156, 0.88);
+    margin-top: 8px;
+    animation: story-next-blink 2.2s ease-in-out infinite;
+}
+
+@keyframes story-next-blink {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+
+@media (max-width: 640px) {
+    #story-box-frame {
+        min-height: 184px;
+        padding: 20px 22px 14px;
+    }
+
+    #story-pino {
+        left: 8px;
+        width: min(300px, 76vw);
+    }
+
+    #story-text {
+        font-size: 17px;
+        line-height: 1.72;
+    }
+}
