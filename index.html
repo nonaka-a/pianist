@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <title>MIDI Piano Roll Recorder</title>
-    <link rel="stylesheet" href="style.css?v=20261226-1556">
+    <link rel="stylesheet" href="style.css?v=20261226-1623">
 </head>
 
 <body class="mode-free">
@@ -132,6 +132,7 @@
 
     <div id="result-overlay">
         <div id="result-box">
+            <div id="result-mode"></div>
             <div id="result-rank">S</div>
             <div id="result-score">0</div>
             <div class="result-row"><span>PERFECT</span><span id="result-perfect">0</span></div>
@@ -200,14 +201,17 @@
         <img id="enso-image" alt="">
         <div id="enso-song-card">
             <div id="enso-song-title"></div>
-            <div id="enso-song-hint">クリックで えんそうへ ♪</div>
+            <div id="enso-difficulty-buttons">
+                <button id="btn-enso-easy" class="enso-difficulty-btn" type="button">かんたん<small>左手は自動・右手は基本1音</small></button>
+                <button id="btn-enso-normal" class="enso-difficulty-btn" type="button">ノーマル<small>そのままの譜面</small></button>
+            </div>
         </div>
         <div id="enso-hint">クリックで スキップ</div>
     </div>
     <div id="blackout" aria-hidden="true"></div>
     <div id="whiteout" aria-hidden="true"></div>
 
-    <script src="script.js?v=20261226-1601"></script>
+    <script src="script.js?v=20261226-1623"></script>
 </body>
 
 </html>

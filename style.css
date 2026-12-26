@@ -1427,3 +1427,55 @@ body.mode-rhythm #hud {
     from { transform: translateX(-1.2%) translateY(0.4%) scale(1.02); filter: brightness(0.92); }
     to { transform: translateX(1.2%) translateY(-0.4%) scale(1.05); filter: brightness(1.1); }
 }
+
+/* ストーリー演奏のかんたん／ノーマル選択（曲タイトルカード） */
+#enso-difficulty-buttons {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.enso-difficulty-btn {
+    width: 220px;
+    padding: 20px 16px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    border-radius: 20px;
+    border: 2px solid rgba(255, 238, 194, 0.65);
+    cursor: pointer;
+    color: #fff;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.enso-difficulty-btn:hover {
+    transform: translateY(-3px);
+    border-color: #fff4cf;
+}
+.enso-difficulty-btn small {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: rgba(255, 252, 245, 0.88);
+    margin-top: 8px;
+}
+#btn-enso-easy {
+    background: linear-gradient(155deg, #4dbbe0 0%, #3778b8 100%);
+    box-shadow: 0 8px 20px rgba(20, 42, 74, 0.42);
+}
+#btn-enso-normal {
+    background: linear-gradient(155deg, #c9689a 0%, #8a498f 100%);
+    box-shadow: 0 8px 20px rgba(46, 20, 64, 0.42);
+}
+.enso-difficulty-btn.is-selected {
+    border-color: #fff4cf;
+    box-shadow: 0 0 0 3px rgba(255, 227, 148, 0.55), 0 8px 20px rgba(20, 14, 48, 0.42);
+}
+#result-mode {
+    display: none;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: rgba(255, 240, 205, 0.9);
+    margin-bottom: 8px;
+}

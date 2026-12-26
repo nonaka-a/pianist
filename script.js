@@ -447,6 +447,12 @@ btnCloseModal.addEventListener('click', closeScoreModal);
 btnFullscreen.addEventListener('click', toggleFullscreen);
 
 let playAccompaniment = true; // falseなら伴奏は自動演奏（判定対象外）
+// ストーリー演奏の難易度（かんたん／ノーマル）。初期値はかんたん、前回の選択を覚える
+let storyPlayDifficulty = localStorage.getItem('pianist_story_difficulty') === 'normal' ? 'normal' : 'easy';
+// 自動演奏（判定対象外）のノーツか。伴奏オフ時と、ストーリー「かんたん」の自動分
+function isAutoPlayNote(ev) {
+    return !!(ev && (ev.isEasyAuto || (ev.isAccompaniment && !playAccompaniment)));
+}
 const settingsOverlay = document.getElementById('settings-overlay');
 const selectInstrument = document.getElementById('select-instrument');
 if (![...selectInstrument.options].some(opt => opt.value === currentInstrument)) {
@@ -971,6 +977,8 @@ document.addEventListener('fullscreenchange', () => {
 
 // --- 5b. モード切り替え（タイトル画面） ---
 function setMode(mode) {
+    // ストーリー「かんたん」の自動演奏印は単体モードへ持ち込まない
+    recordedEvents.forEach(ev => { ev.isEasyAuto = false; });
     if (isPlaying) forceStopPlayback();
     if (isRecording) toggleRecording();
     releaseAllKeyboardNotes();
@@ -1296,7 +1304,7 @@ function judgeInput(note) {
     let bestDiff = Infinity;
     for (const ev of recordedEvents) {
         if (ev.type !== 'on' || ev.judged || ev.note !== note) continue;
-        if (ev.isAccompaniment && !playAccompaniment) continue;
+        if (isAutoPlayNote(ev)) continue;
         const diff = Math.abs(ev.time - now);
         if (diff < bestDiff) { bestDiff = diff; best = ev; }
         if (ev.time - now > MISS_WINDOW) break; // 時刻順なので以降は対象外
@@ -1319,7 +1327,7 @@ function checkMisses(currentPlayTime) {
     let changed = false;
     for (const ev of recordedEvents) {
         if (ev.time > currentPlayTime - MISS_WINDOW) break;
-        if (ev.type === 'on' && !ev.judged && ev.isAccompaniment && !playAccompaniment) {
+        if (ev.type === 'on' && !ev.judged && isAutoPlayNote(ev)) {
             ev.judged = true;
             ev.result = 'SKIP';
         } else if (ev.type === 'on' && !ev.judged) {
@@ -1344,6 +1352,13 @@ function showResult() {
     else if (accuracy >= 0.70) { rank = 'B'; color = '#81c784'; }
     else if (accuracy >= 0.50) { rank = 'C'; color = '#ffb74d'; }
     else { rank = 'D'; color = '#9e9e9e'; }
+    const resultModeDiv = document.getElementById('result-mode');
+    if (typeof storyActive !== 'undefined' && storyActive && storyWaitingResult) {
+        resultModeDiv.textContent = storyPlayDifficulty === 'easy' ? 'かんたん' : 'ノーマル';
+        resultModeDiv.style.display = 'block';
+    } else {
+        resultModeDiv.style.display = 'none';
+    }
     const rankDiv = document.getElementById('result-rank');
     rankDiv.textContent = rank;
     rankDiv.style.color = color;
@@ -1854,7 +1869,7 @@ function drawNoteSegment(note, onTime, offTime, currentTime, whiteKeyWidth, onEv
         : (distToLine < glowZone ? 1 - distToLine / glowZone : 0);
 
     // 伴奏自動演奏（スキップ）
-    if (currentMode === 'rhythm' && onEv && onEv.isAccompaniment && !playAccompaniment) {
+    if (currentMode === 'rhythm' && onEv && isAutoPlayNote(onEv)) {
         ctx.fillStyle = 'rgba(205, 192, 174, 0.16)';
         fillRoundRect(ctx, drawX, drawY, drawW, renderHeight, 4);
         ctx.fillStyle = 'rgba(240, 228, 208, 0.26)';
@@ -2505,7 +2520,34 @@ function waitEnsoVideo(earlyWhiteoutSec = 0) {
     });
 }
 
-// 曲タイトルカード（title_BG＋曲名）を表示してクリックを待つ
+// ストーリー「かんたん」の自動演奏印を付ける。
+// 左手（伴奏）は全部自動。右手は同時発音ごとに高い音から最大2音だけ判定対象に残し、
+// 残らなかった音はガイド音として自動で鳴らす（判定なし・控えめ表示）。
+function applyStoryDifficulty(difficulty) {
+    recordedEvents.forEach(ev => { ev.isEasyAuto = false; });
+    if (difficulty !== 'easy') return;
+    const rightOns = [];
+    recordedEvents.forEach(ev => {
+        if (ev.type !== 'on') return;
+        if (ev.isAccompaniment) ev.isEasyAuto = true;
+        else rightOns.push(ev);
+    });
+    let group = [];
+    const flushGroup = () => {
+        if (group.length > 2) {
+            group.slice().sort((a, b) => b.note - a.note).slice(2)
+                .forEach(ev => { ev.isEasyAuto = true; });
+        }
+        group = [];
+    };
+    rightOns.forEach(ev => {
+        if (group.length && ev.time - group[0].time > 1) flushGroup();
+        group.push(ev);
+    });
+    flushGroup();
+}
+
+// 曲タイトルカード（title_BG＋曲名）を表示して、かんたん／ノーマルの選択を待つ
 function waitSongTitleCard(songTitle) {
     return new Promise((resolve) => {
         ensoVideo.pause();
@@ -2514,11 +2556,22 @@ function waitSongTitleCard(songTitle) {
         ensoSongTitle.textContent = songTitle || '';
         ensoOverlay.style.display = 'flex';
         ensoOverlay.classList.add('is-visible');
-        const onClick = () => {
-            ensoOverlay.removeEventListener('click', onClick);
-            resolve();
+        const btnEasy = document.getElementById('btn-enso-easy');
+        const btnNormal = document.getElementById('btn-enso-normal');
+        btnEasy.classList.toggle('is-selected', storyPlayDifficulty === 'easy');
+        btnNormal.classList.toggle('is-selected', storyPlayDifficulty === 'normal');
+        const choose = (difficulty) => (e) => {
+            e.stopPropagation();
+            btnEasy.removeEventListener('click', onEasy);
+            btnNormal.removeEventListener('click', onNormal);
+            storyPlayDifficulty = difficulty;
+            localStorage.setItem('pianist_story_difficulty', difficulty);
+            resolve(difficulty);
         };
-        ensoOverlay.addEventListener('click', onClick);
+        const onEasy = choose('easy');
+        const onNormal = choose('normal');
+        btnEasy.addEventListener('click', onEasy);
+        btnNormal.addEventListener('click', onNormal);
     });
 }
 
@@ -2532,7 +2585,8 @@ async function showEnsoFrontSequence(songTitle) {
     await fadeWhiteIn();
     const titlePromise = waitSongTitleCard(songTitle);
     await fadeWhiteOut();
-    await titlePromise;
+    const difficulty = await titlePromise;
+    applyStoryDifficulty(difficulty);
     hideEnsoOverlay();
 }
 
