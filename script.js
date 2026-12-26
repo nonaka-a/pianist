@@ -483,6 +483,144 @@ selectInstrument.addEventListener('change', async (e) => {
 document.getElementById('check-accompaniment').addEventListener('change', (e) => {
     playAccompaniment = e.target.checked;
 });
+
+// --- パーカッション（リズムゲーム演奏中のみ、WebAudio合成） ---
+let percussionEnabled = localStorage.getItem('pianist_percussion') === '1';
+const checkPercussion = document.getElementById('check-percussion');
+if (checkPercussion) {
+    checkPercussion.checked = percussionEnabled;
+    checkPercussion.addEventListener('change', (e) => {
+        percussionEnabled = e.target.checked;
+        localStorage.setItem('pianist_percussion', percussionEnabled ? '1' : '0');
+        if (percussionEnabled) startPercussionScheduler();
+        else stopPercussionScheduler();
+    });
+}
+let percussionTimer = null;
+let percussionNextStep = 0;
+let percussionSources = [];
+let percussionNoiseBuffer = null;
+
+function currentChartTimeMs() {
+    return isPaused ? pausedChartTime : (performance.now() - playStartTime) * playbackSpeed;
+}
+
+function startPercussionScheduler() {
+    stopPercussionScheduler();
+    if (!percussionEnabled || !isPlaying || isPaused || currentMode !== 'rhythm') return;
+    const grid = recordedEvents.beatGrid;
+    if (!grid || grid.length === 0) return;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const nowChart = currentChartTimeMs();
+    percussionNextStep = grid.findIndex(step => step.time > nowChart + 30);
+    if (percussionNextStep < 0) return;
+    schedulePercussionAhead();
+    percussionTimer = setInterval(schedulePercussionAhead, 100);
+}
+
+function stopPercussionScheduler() {
+    if (percussionTimer !== null) {
+        clearInterval(percussionTimer);
+        percussionTimer = null;
+    }
+    percussionSources.forEach(node => {
+        try { node.stop(); } catch (e) { /* 終了済み */ }
+        try { node.disconnect(); } catch (e) { /* 終了済み */ }
+    });
+    percussionSources = [];
+}
+
+function schedulePercussionAhead() {
+    if (!percussionEnabled || !isPlaying || isPaused || currentMode !== 'rhythm') {
+        stopPercussionScheduler();
+        return;
+    }
+    const grid = recordedEvents.beatGrid;
+    if (!grid) { stopPercussionScheduler(); return; }
+    const horizonChart = currentChartTimeMs() + 350 * playbackSpeed;
+    while (percussionNextStep < grid.length && grid[percussionNextStep].time <= horizonChart) {
+        const step = grid[percussionNextStep];
+        // 譜面時刻 -> 実時刻 -> AudioContext時刻
+        const targetPerf = playStartTime + step.time / playbackSpeed;
+        const delaySec = (targetPerf - performance.now()) / 1000;
+        if (delaySec > -0.05) {
+            playPercussionStep(step, audioCtx.currentTime + Math.max(0, delaySec));
+        }
+        percussionNextStep++;
+    }
+    if (percussionNextStep >= grid.length) stopPercussionScheduler();
+}
+
+function getPercussionNoiseBuffer() {
+    if (!percussionNoiseBuffer) {
+        const len = Math.floor(audioCtx.sampleRate * 0.5);
+        percussionNoiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = percussionNoiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    }
+    return percussionNoiseBuffer;
+}
+
+function playPercussionKick(when, velocity) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(150, when);
+    osc.frequency.exponentialRampToValueAtTime(48, when + 0.11);
+    gain.gain.setValueAtTime(velocity, when);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.16);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(when);
+    osc.stop(when + 0.18);
+    percussionSources.push(osc);
+}
+
+function playPercussionNoise(when, velocity, filterType, frequency, duration) {
+    const source = audioCtx.createBufferSource();
+    source.buffer = getPercussionNoiseBuffer();
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = filterType;
+    filter.frequency.value = frequency;
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(velocity, when);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    source.start(when, Math.random() * 0.2);
+    source.stop(when + duration + 0.02);
+    percussionSources.push(source);
+}
+
+// 8分音符ステップごとのシンプルな基本ビート（音量は控えめ）
+function playPercussionStep(step, when) {
+    const i = step.stepInBar;
+    const n = step.stepsPerBar;
+    // ハイハット: 全ステップ。拍の頭を少し強く、裏拍は弱く
+    playPercussionNoise(when, i % 2 === 0 ? 0.045 : 0.025, 'highpass', 7000, 0.05);
+    if (n === 8) { // 4/4
+        if (i === 0 || i === 4) playPercussionKick(when, 0.20);
+        if (i === 2 || i === 6) playPercussionNoise(when, 0.11, 'bandpass', 1800, 0.12);
+    } else if (n === 6 && step.denominator === 4) { // 3/4: 頭にキック、2・3拍目に弱めスネア（ワルツ）
+        if (i === 0) playPercussionKick(when, 0.18);
+        if (i === 2 || i === 4) playPercussionNoise(when, 0.06, 'bandpass', 1800, 0.10);
+    } else if (n === 6) { // 6/8: 頭にキック、後半頭にスネア
+        if (i === 0) playPercussionKick(when, 0.18);
+        if (i === 3) playPercussionNoise(when, 0.07, 'bandpass', 1800, 0.10);
+    } else if (n === 3) { // 3/8: 小節頭にキックのみ（エリーゼ等）
+        if (i === 0) playPercussionKick(when, 0.16);
+    } else if (n === 4) { // 2/4
+        if (i === 0) playPercussionKick(when, 0.19);
+        if (i === 2) playPercussionNoise(when, 0.10, 'bandpass', 1800, 0.12);
+    } else {
+        if (i === 0) playPercussionKick(when, 0.18);
+        if (i === Math.floor(n / 2)) playPercussionNoise(when, 0.09, 'bandpass', 1800, 0.12);
+    }
+    // 終了済みノードを溜め込まない
+    if (percussionSources.length > 64) percussionSources.splice(0, percussionSources.length - 64);
+}
 document.getElementById('select-speed').addEventListener('change', (e) => {
     const newSpeed = parseFloat(e.target.value);
     if (isPlaying) {
@@ -491,6 +629,7 @@ document.getElementById('select-speed').addEventListener('change', (e) => {
         playStartTime = nowMs - chartNow / newSpeed;
     }
     playbackSpeed = newSpeed;
+    if (isPlaying && !isPaused) startPercussionScheduler(); // 速度変更に追従
     e.target.blur(); // PCキーボード演奏と干渉しないように
 });
 document.getElementById('btn-settings').addEventListener('click', () => {
@@ -817,6 +956,7 @@ function togglePlayback() {
         }
         btnPlay.textContent = "停止";
         btnPlay.classList.add('playing');
+        startPercussionScheduler();
         btnRecord.disabled = true;
         btnSave.disabled = true;
     } else if (currentMode === 'rhythm' && !gameFinishedNaturally) {
@@ -824,6 +964,7 @@ function togglePlayback() {
         isPaused = true;
         pausedChartTime = (performance.now() - playStartTime) * playbackSpeed;
         pauseOverlay.style.display = 'flex';
+        stopPercussionScheduler();
         stopAllInternalTones();
         hitEffects.length = 0;
     } else {
@@ -835,6 +976,7 @@ function togglePlayback() {
         btnPlay.classList.remove('playing');
         btnRecord.disabled = false;
         btnSave.disabled = recordedEvents.length === 0;
+        stopPercussionScheduler();
         allNotesOffEx();
         currentlyPressedKeys.clear();
         hitEffects.length = 0;
@@ -858,6 +1000,7 @@ function forceStopPlayback() {
     btnPlay.classList.remove('playing');
     btnRecord.disabled = false;
     btnSave.disabled = recordedEvents.length === 0;
+    stopPercussionScheduler();
     allNotesOffEx();
     currentlyPressedKeys.clear();
     hitEffects.length = 0;
@@ -871,6 +1014,7 @@ function resumePlayback() {
     isPaused = false;
     pauseOverlay.style.display = 'none';
     playStartTime = performance.now() - pausedChartTime / playbackSpeed;
+    startPercussionScheduler();
 }
 
 function restartPlayback() {
@@ -1034,7 +1178,10 @@ btnTitle.addEventListener('click', () => {
 
 // --- 5c. MIDIファイル読み込み（リズムゲーム用） ---
 // 標準MIDIファイルを解析し、記録形式 {note, type, time(ms), velocity} に変換する
-function parseMidiFile(arrayBuffer) {
+// meterHint: songs.json の {timeSignature: '3/4', pickupBeats: 1} 等（任意）。
+// MIDI内に拍子メタがあればそちらを優先し、無ければ meterHint、それも無ければ 4/4。
+// pickupBeats は曲頭から最初の小節頭までの拍数（弱起の長さ、四分音符単位）。
+function parseMidiFile(arrayBuffer, meterHint) {
     const data = new DataView(arrayBuffer);
     const bytes = new Uint8Array(arrayBuffer);
     let pos = 0;
@@ -1073,6 +1220,7 @@ function parseMidiFile(arrayBuffer) {
     }
 
     const tempoMap = []; // {tick, usPerQuarter}
+    const timeSigMap = []; // {tick, numerator, denominator} 拍子（パーカッション用）
     const rawEvents = []; // {tick, note, type, velocity}
 
     for (let t = 0; t < trackCount; t++) {
@@ -1101,6 +1249,8 @@ function parseMidiFile(arrayBuffer) {
                 if (metaType === 0x51 && len === 3) {
                     const usPerQuarter = (bytes[pos] << 16) | (bytes[pos + 1] << 8) | bytes[pos + 2];
                     tempoMap.push({ tick, usPerQuarter });
+                } else if (metaType === 0x58 && len >= 2) {
+                    timeSigMap.push({ tick, numerator: bytes[pos], denominator: Math.pow(2, bytes[pos + 1]) });
                 }
                 pos += len;
             } else if (status === 0xf0 || status === 0xf7) {
@@ -1150,6 +1300,40 @@ function parseMidiFile(arrayBuffer) {
         return seg.startMs + (tick - seg.tick) * (seg.usPerQuarter / 1000) / division;
     }
 
+    // パーカッション用の8分音符グリッド（テンポマップ・拍子に追従）
+    // SMPTE形式では拍が取れないのでグリッドなし
+    let beatGrid = null;
+    if (smpteMsPerTick === null && division > 0) {
+        timeSigMap.sort((a, b) => a.tick - b.tick);
+        if (timeSigMap.length === 0 || timeSigMap[0].tick > 0) {
+            // MIDIに拍子メタが無い曲は songs.json の timeSignature、それも無ければ 4/4
+            let hintSig = { tick: 0, numerator: 4, denominator: 4 };
+            const m = meterHint && typeof meterHint.timeSignature === 'string'
+                ? meterHint.timeSignature.match(/^(\d+)\s*\/\s*(\d+)$/) : null;
+            if (m) hintSig = { tick: 0, numerator: parseInt(m[1], 10), denominator: parseInt(m[2], 10) };
+            timeSigMap.unshift(hintSig);
+        }
+        const maxTick = rawEvents.reduce((m, ev) => Math.max(m, ev.tick), 0);
+        const stepTicks = division / 2; // 8分音符
+        beatGrid = [];
+        let sigIndex = 0;
+        let stepIndex = 0;
+        // 弱起: 最初の小節頭は pickupBeats 拍先。その分だけ小節内の位置をずらす
+        const pickupBeats = meterHint && isFinite(meterHint.pickupBeats) ? Math.max(0, meterHint.pickupBeats) : 0;
+        let barlineStep = Math.round(pickupBeats * 2); // 8分音符ステップ換算
+        for (let tick = 0; tick <= maxTick; tick += stepTicks) {
+            while (sigIndex + 1 < timeSigMap.length && timeSigMap[sigIndex + 1].tick <= tick) {
+                sigIndex++;
+                barlineStep = stepIndex; // 拍子が変わる位置を小節頭とする
+            }
+            const sig = timeSigMap[sigIndex];
+            const stepsPerBar = Math.max(1, Math.round(sig.numerator * 8 / sig.denominator));
+            const stepInBar = ((stepIndex - barlineStep) % stepsPerBar + stepsPerBar) % stepsPerBar;
+            beatGrid.push({ time: tickToMs(tick), stepInBar, stepsPerBar, numerator: sig.numerator, denominator: sig.denominator });
+            stepIndex++;
+        }
+    }
+
     const events = rawEvents
         .filter(ev => ev.note >= PIANO_MIN_NOTE && ev.note <= PIANO_MAX_NOTE)
         .map(ev => {
@@ -1158,6 +1342,7 @@ function parseMidiFile(arrayBuffer) {
             return out;
         })
         .sort((a, b) => (a.time - b.time) || (a.type === 'off' ? -1 : 1));
+    events.beatGrid = beatGrid;
 
     return events;
 }
@@ -1187,8 +1372,8 @@ function markAccompaniment(events) {
 }
 
 // MIDIデータを譜面として読み込む（ファイル選択・曲ストック共通）
-function loadMidiData(arrayBuffer, displayName) {
-    const events = parseMidiFile(arrayBuffer);
+function loadMidiData(arrayBuffer, displayName, meterHint) {
+    const events = parseMidiFile(arrayBuffer, meterHint);
     if (events.length === 0) {
         statusDiv.textContent = '音符が見つかりませんでした。別のMIDIファイルを試してください';
         return false;
@@ -1223,6 +1408,15 @@ const songSelectOverlay = document.getElementById('song-select-overlay');
 const songListDiv = document.getElementById('song-list');
 let songCatalog = null; // songs.json の中身（キャッシュ）
 
+// songs.json を読み込んでキャッシュする（曲選択・ストーリーの拍子情報で共用）
+async function loadSongCatalog() {
+    if (songCatalog) return songCatalog;
+    const response = await fetch('songs/songs.json');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    songCatalog = await response.json();
+    return songCatalog;
+}
+
 async function openSongSelect() {
     songSelectOverlay.style.display = 'flex';
     if (songCatalog) {
@@ -1231,9 +1425,7 @@ async function openSongSelect() {
     }
     songListDiv.innerHTML = '<div class="empty-message">曲リストを読み込み中...</div>';
     try {
-        const response = await fetch('songs/songs.json');
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        songCatalog = await response.json();
+        await loadSongCatalog();
         renderSongList();
     } catch (err) {
         console.error(err);
@@ -1280,7 +1472,7 @@ async function selectSong(song) {
     try {
         const response = await fetch('songs/' + encodeURIComponent(song.file));
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        loadMidiData(await response.arrayBuffer(), song.title || song.file);
+        loadMidiData(await response.arrayBuffer(), song.title || song.file, song);
     } catch (err) {
         console.error(err);
         statusDiv.textContent = '曲ファイルの読み込みに失敗しました';
@@ -2675,11 +2867,17 @@ async function storyPlaySong(step) {
         const response = await fetch('songs/' + encodeURIComponent(step.songFile));
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const buffer = await response.arrayBuffer();
+        // songs.json から拍子情報（timeSignature / pickupBeats）を引く。失敗しても演奏は続行
+        let meterHint = null;
+        try {
+            const catalog = await loadSongCatalog();
+            meterHint = catalog.find(song => song.file === step.songFile) || null;
+        } catch (e) { /* 拍子情報なしで続行（4/4扱い） */ }
         // 既存のリズムゲームとして演奏する
         currentMode = 'rhythm';
         document.body.classList.remove('mode-free');
         document.body.classList.add('mode-rhythm', 'story-performance');
-        if (!loadMidiData(buffer, step.songTitle)) throw new Error('load failed');
+        if (!loadMidiData(buffer, step.songTitle, meterHint)) throw new Error('load failed');
         storyWaitingResult = true;
         await showEnsoFrontSequence(step.songTitle);
         storyPlayStarting = false;
