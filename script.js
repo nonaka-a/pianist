@@ -556,6 +556,7 @@ window.addEventListener('keydown', (e) => {
     if (document.getElementById('song-select-overlay').style.display === 'flex') return;
     if (document.getElementById('settings-overlay').style.display === 'flex') return;
     if (resultOverlay.style.display === 'flex') return;
+    if (document.getElementById('enso-overlay').style.display === 'flex') return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 
     if (e.code === 'Space') {
@@ -1355,10 +1356,11 @@ function showResult() {
     resultOverlay.style.display = 'flex';
 }
 
-document.getElementById('btn-result-close').addEventListener('click', () => {
+document.getElementById('btn-result-close').addEventListener('click', async () => {
     resultOverlay.style.display = 'none';
     if (typeof storyActive !== 'undefined' && storyActive && storyWaitingResult) {
         storyWaitingResult = false;
+        await showEnsoCutscene('images/enso_end.png');
         storyIndex++;
         showStoryStep();
     }
@@ -1949,7 +1951,7 @@ const STORY_STEPS = [
     { bg: 5, speaker: 'ピノ', emotion: 'worried', cast: { 'ピノ': 'worried', 'ケン': 'sad' }, text: '「そっか…」' },
     { bg: 5, speaker: '先生', cast: { 'ピノ': 'surprised', 'ケン': 'sad' }, text: '「ピノ、ピアニストのでばんよ！」' },
     { bg: 5, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default', 'ケン': 'surprised' }, text: '「はい！今からバンのとこ行こう！2人に聞いてほしい曲があるの」' },
-    { bg: 5, speaker: 'ケン', cast: { 'ピノ': 'default', 'ケン': 'shy' }, text: '「うん…」' },
+    { bg: 5, speaker: 'ケン', cast: { 'ピノ': 'default', 'ケン': 'sad' }, text: '「うん…」' },
     { bg: 6, speaker: 'ト書き', cast: { 'ピノ': 'default', 'ケン': 'shy', 'バン': 'default' }, text: '場所変わって、町の広場。バンがいる。' },
     { bg: 6, speaker: 'バン', cast: { 'ピノ': 'worried', 'ケン': 'sad', 'バン': 'angry' }, text: '「ピノ！と…ケンか。なにしにきたんだよ」' },
     { bg: 6, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default', 'ケン': 'sad', 'バン': 'angry' }, text: '「ケン！バン！今から私がピアノをひくから、2人は聞いてて」' },
@@ -2018,7 +2020,7 @@ let storyCurrentBg = 0;
 
 // ストーリー背景を先読みしておく（ディゾルブ時に遅れないように）
 const preloadStoryBg = () => {
-    ['images/opening1.jpeg', 'images/opening2.jpeg', 'images/opening3.jpeg', 'images/title_BG.jpeg', 'images/1_1BG.png', 'images/1_2BG.png', 'images/ken_sprite_sheet.png', 'images/ban_sprite_sheet.png'].forEach((src) => {
+    ['images/opening1.jpeg', 'images/opening2.jpeg', 'images/opening3.jpeg', 'images/title_BG.jpeg', 'images/1_1BG.png', 'images/1_2BG.png', 'images/ken_sprite_sheet.png', 'images/ban_sprite_sheet.png', 'images/enso_front.png', 'images/enso_end.png'].forEach((src) => {
         const img = new Image();
         img.src = src;
     });
@@ -2345,6 +2347,33 @@ function showStoryStep() {
     storyNextDiv.textContent = 'クリックで つぎへ ▼';
 }
 
+// 演奏前後の静止画演出（約2.6秒、クリックでスキップ）
+const ensoOverlay = document.getElementById('enso-overlay');
+const ensoImage = document.getElementById('enso-image');
+function showEnsoCutscene(src) {
+    return new Promise((resolve) => {
+        ensoImage.src = src;
+        ensoOverlay.style.display = 'flex';
+        ensoOverlay.classList.remove('is-visible');
+        void ensoOverlay.offsetWidth;
+        ensoOverlay.classList.add('is-visible');
+        let finished = false;
+        const finish = () => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            ensoOverlay.removeEventListener('click', finish);
+            ensoOverlay.classList.remove('is-visible');
+            setTimeout(() => {
+                ensoOverlay.style.display = 'none';
+                resolve();
+            }, 600);
+        };
+        const timer = setTimeout(finish, 2600);
+        ensoOverlay.addEventListener('click', finish);
+    });
+}
+
 function startStory() {
     clearStoryTimers();
     if (isPlaying) forceStopPlayback();
@@ -2388,6 +2417,7 @@ async function storyPlaySong(step) {
         if (!loadMidiData(buffer, step.songTitle)) throw new Error('load failed');
         storyOverlay.style.display = 'none';
         storyWaitingResult = true;
+        await showEnsoCutscene('images/enso_front.png');
         togglePlayback();
     } catch (err) {
         console.error(err);

@@ -1252,3 +1252,50 @@ body.mode-rhythm #hud {
 .story-bg-6 {
     background-image: url('images/1_2BG.png');
 }
+
+/* ストーリー演奏前後の静止画演出 */
+#enso-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: #141126;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+#enso-overlay.is-visible {
+    opacity: 1;
+}
+
+#enso-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+#enso-overlay.is-visible #enso-image {
+    animation: enso-zoom 3.2s ease-out forwards;
+}
+
+@keyframes enso-zoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+}
+
+#enso-hint {
+    position: absolute;
+    right: 18px;
+    bottom: 14px;
+    font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    color: rgba(243, 228, 196, 0.85);
+    text-shadow: 0 1px 6px rgba(8, 6, 16, 0.8);
+    pointer-events: none;
+}
