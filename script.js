@@ -1941,26 +1941,26 @@ const STORY_STEPS = [
     { bg: 3, speaker: 'ピノ', emotion: 'default', text: '「よし！いちにんまえのピアニストめざして、ピアノがんばるぞ！」' },
     { bg: 3, speaker: 'ナレーション', text: 'さて、今日もかのじょたちのお店に、なやめるお客がやって来たようだ。' },
     { bg: 4, type: 'title', chapter: 'だい1しょう：みならいピアニスト　ピノ', title: '1話：ケンとバンのケンカ' },
-    { bg: 5, stopBgm: true, speaker: 'ト書き', text: 'カランコロン、ドアの鐘が鳴る。' },
-    { bg: 5, speaker: '先生', text: '「いらっしゃい。\nあら、あなたはピノのお友達の」' },
-    { bg: 5, speaker: 'ケン', text: '「ピノ。ボク、どうしたらいいんだろう…」' },
-    { bg: 5, speaker: 'ピノ', emotion: 'worried', text: '「ケン、どうしたの？」' },
-    { bg: 5, speaker: 'ケン', text: '「…バンとケンカしちゃった。\nなかなおりしたいのに、うまく言い出せなくて…」' },
-    { bg: 5, speaker: 'ピノ', emotion: 'worried', text: '「そっか…」' },
-    { bg: 5, speaker: '先生', text: '「ピノ、ピアニストのでばんよ！」' },
-    { bg: 5, speaker: 'ピノ', emotion: 'default', text: '「はい！今からバンのとこ行こう！2人に聞いてほしい曲があるの」' },
-    { bg: 5, speaker: 'ケン', text: '「うん…」' },
-    { bg: 6, speaker: 'ト書き', text: '場所変わって、町の広場。バンがいる。' },
-    { bg: 6, speaker: 'バン', text: '「ピノ！と…ケンか。なにしにきたんだよ」' },
-    { bg: 6, speaker: 'ピノ', emotion: 'default', text: '「ケン！バン！今から私がピアノをひくから、2人は聞いてて」' },
-    { bg: 6, type: 'play', text: '♪ えんそう：やさしいきょく ♪', songFile: 'sanpo.mid', songTitle: 'さんぽ' },
-    { bg: 6, speaker: 'ト書き', text: '広場が優しい光で包まれる。' },
-    { bg: 6, speaker: 'ケン', text: '「なんてキレイな音なんだろ」' },
-    { bg: 6, speaker: 'バン', text: '「ね！ほんとに！なんかモヤモヤがなくなったかも」' },
-    { bg: 6, speaker: 'ト書き', text: '二人、照れくさそうに沈黙。' },
-    { bg: 6, speaker: 'バン', text: '「……ごめん、ケン」' },
-    { bg: 6, speaker: 'ケン', text: '「ううん！ぼくも、ごめん！」' },
-    { bg: 6, speaker: 'ピノ', emotion: 'default', text: '「よかった。なかなおりできたね」' },
+    { bg: 5, stopBgm: true, speaker: 'ト書き', cast: { 'ピノ': 'default' }, text: 'カランコロン、ドアの鐘が鳴る。' },
+    { bg: 5, speaker: '先生', cast: { 'ピノ': 'default' }, text: '「いらっしゃい。\nあら、あなたはピノのお友達の」' },
+    { bg: 5, speaker: 'ケン', cast: { 'ピノ': 'worried', 'ケン': 'worried' }, text: '「ピノ。ボク、どうしたらいいんだろう…」' },
+    { bg: 5, speaker: 'ピノ', emotion: 'worried', cast: { 'ピノ': 'worried', 'ケン': 'worried' }, text: '「ケン、どうしたの？」' },
+    { bg: 5, speaker: 'ケン', cast: { 'ピノ': 'worried', 'ケン': 'sad' }, text: '「…バンとケンカしちゃった。\nなかなおりしたいのに、うまく言い出せなくて…」' },
+    { bg: 5, speaker: 'ピノ', emotion: 'worried', cast: { 'ピノ': 'worried', 'ケン': 'sad' }, text: '「そっか…」' },
+    { bg: 5, speaker: '先生', cast: { 'ピノ': 'surprised', 'ケン': 'sad' }, text: '「ピノ、ピアニストのでばんよ！」' },
+    { bg: 5, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default', 'ケン': 'surprised' }, text: '「はい！今からバンのとこ行こう！2人に聞いてほしい曲があるの」' },
+    { bg: 5, speaker: 'ケン', cast: { 'ピノ': 'default', 'ケン': 'shy' }, text: '「うん…」' },
+    { bg: 6, speaker: 'ト書き', cast: { 'ピノ': 'default', 'ケン': 'shy', 'バン': 'default' }, text: '場所変わって、町の広場。バンがいる。' },
+    { bg: 6, speaker: 'バン', cast: { 'ピノ': 'worried', 'ケン': 'sad', 'バン': 'angry' }, text: '「ピノ！と…ケンか。なにしにきたんだよ」' },
+    { bg: 6, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default', 'ケン': 'sad', 'バン': 'angry' }, text: '「ケン！バン！今から私がピアノをひくから、2人は聞いてて」' },
+    { bg: 6, type: 'play', cast: { 'ピノ': 'default', 'ケン': 'sad', 'バン': 'angry' }, text: '♪ えんそう：やさしいきょく ♪', songFile: 'sanpo.mid', songTitle: 'さんぽ' },
+    { bg: 6, speaker: 'ト書き', cast: { 'ピノ': 'default', 'ケン': 'surprised', 'バン': 'surprised' }, text: '広場が優しい光で包まれる。' },
+    { bg: 6, speaker: 'ケン', cast: { 'ピノ': 'default', 'ケン': 'surprised', 'バン': 'surprised' }, text: '「なんてキレイな音なんだろ」' },
+    { bg: 6, speaker: 'バン', cast: { 'ピノ': 'default', 'ケン': 'default', 'バン': 'default' }, text: '「ね！ほんとに！なんかモヤモヤがなくなったかも」' },
+    { bg: 6, speaker: 'ト書き', cast: { 'ピノ': 'default', 'ケン': 'shy', 'バン': 'shy' }, text: '二人、照れくさそうに沈黙。' },
+    { bg: 6, speaker: 'バン', cast: { 'ピノ': 'default', 'ケン': 'shy', 'バン': 'shy' }, text: '「……ごめん、ケン」' },
+    { bg: 6, speaker: 'ケン', cast: { 'ピノ': 'default', 'ケン': 'shy', 'バン': 'shy' }, text: '「ううん！ぼくも、ごめん！」' },
+    { bg: 6, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default', 'ケン': 'default', 'バン': 'default' }, text: '「よかった。なかなおりできたね」' },
     { bg: 6, type: 'end', text: '1話　おわり\nつづく' }
 ];
 // スプライトシート（json/pino_sprite_sheet.json と同じ並び）
@@ -1979,6 +1979,38 @@ const PINO_SPRITE = {
         shy: { x: 938, y: 602 }
     }
 };
+// ケン（5種・angryなし）／バン（6種）のスプライトシート
+// json/ken_sprite_sheet.json・json/ban_sprite_sheet.json と同じ並び
+const KEN_SPRITE = {
+    src: 'images/ken_sprite_sheet.png',
+    frameW: 244,
+    frameH: 580,
+    cols: 5,
+    rows: 1,
+    frames: {
+        default: { x: 0, y: 0 },
+        worried: { x: 244, y: 0 },
+        surprised: { x: 488, y: 0 },
+        sad: { x: 732, y: 0 },
+        shy: { x: 976, y: 0 }
+    }
+};
+const BAN_SPRITE = {
+    src: 'images/ban_sprite_sheet.png',
+    frameW: 222,
+    frameH: 580,
+    cols: 6,
+    rows: 1,
+    frames: {
+        default: { x: 0, y: 0 },
+        worried: { x: 222, y: 0 },
+        surprised: { x: 444, y: 0 },
+        sad: { x: 666, y: 0 },
+        angry: { x: 888, y: 0 },
+        shy: { x: 1110, y: 0 }
+    }
+};
+const STORY_SPRITES = { 'ピノ': PINO_SPRITE, 'ケン': KEN_SPRITE, 'バン': BAN_SPRITE };
 const storyOverlay = document.getElementById('story-overlay');
 const storyBgDiv = document.getElementById('story-bg');
 const storyBgLayers = storyBgDiv.querySelectorAll('.story-bg-layer');
@@ -1986,7 +2018,7 @@ let storyCurrentBg = 0;
 
 // ストーリー背景を先読みしておく（ディゾルブ時に遅れないように）
 const preloadStoryBg = () => {
-    ['images/opening1.jpeg', 'images/opening2.jpeg', 'images/opening3.jpeg', 'images/title_BG.jpeg', 'images/1_1BG.png', 'images/1_2BG.png'].forEach((src) => {
+    ['images/opening1.jpeg', 'images/opening2.jpeg', 'images/opening3.jpeg', 'images/title_BG.jpeg', 'images/1_1BG.png', 'images/1_2BG.png', 'images/ken_sprite_sheet.png', 'images/ban_sprite_sheet.png'].forEach((src) => {
         const img = new Image();
         img.src = src;
     });
@@ -2145,7 +2177,13 @@ const storyCinematicDiv = document.getElementById('story-cinematic');
 const storyCinematicChapterDiv = document.getElementById('story-cinematic-chapter');
 const storyCinematicTextDiv = document.getElementById('story-cinematic-text');
 const storyCinematicHintDiv = document.getElementById('story-cinematic-hint');
+const storyStageDiv = document.getElementById('story-stage');
 const storyPinoDiv = document.getElementById('story-pino');
+const storyCharDivs = {
+    'ピノ': storyPinoDiv,
+    'ケン': document.getElementById('story-ken'),
+    'バン': document.getElementById('story-ban')
+};
 const storyNameDiv = document.getElementById('story-name');
 const storyTextDiv = document.getElementById('story-text');
 const storyNextDiv = document.getElementById('story-next');
@@ -2161,14 +2199,50 @@ function clearStoryTimers() {
     }
 }
 
+function setCharEmotion(name, emotion) {
+    const sprite = STORY_SPRITES[name];
+    const div = storyCharDivs[name];
+    if (!sprite || !div) return;
+    // ケンにはangryがないのでworriedで代替。その他はdefaultへ
+    const frame = sprite.frames[emotion]
+        || (emotion === 'angry' ? sprite.frames.worried : null)
+        || sprite.frames.default;
+    // background-size をシート全体に合わせ、位置を割合で指定する
+    const posX = sprite.cols > 1 ? (frame.x / sprite.frameW) / (sprite.cols - 1) * 100 : 0;
+    const posY = sprite.rows > 1 ? (frame.y / sprite.frameH) / (sprite.rows - 1) * 100 : 0;
+    div.style.backgroundImage = `url(${sprite.src})`;
+    div.style.backgroundSize = `${sprite.cols * 100}% ${sprite.rows * 100}%`;
+    div.style.backgroundPosition = `${posX}% ${posY}%`;
+}
+
 function setPinoEmotion(emotion) {
-    const frame = PINO_SPRITE.frames[emotion] || PINO_SPRITE.frames.default;
-    // background-size をシート全体（3列×2行）に合わせ、位置を割合で指定する
-    const posX = PINO_SPRITE.cols > 1 ? (frame.x / PINO_SPRITE.frameW) / (PINO_SPRITE.cols - 1) * 100 : 0;
-    const posY = PINO_SPRITE.rows > 1 ? (frame.y / PINO_SPRITE.frameH) / (PINO_SPRITE.rows - 1) * 100 : 0;
-    storyPinoDiv.style.backgroundImage = `url(${PINO_SPRITE.src})`;
-    storyPinoDiv.style.backgroundSize = `${PINO_SPRITE.cols * 100}% ${PINO_SPRITE.rows * 100}%`;
-    storyPinoDiv.style.backgroundPosition = `${posX}% ${posY}%`;
+    setCharEmotion('ピノ', emotion);
+}
+
+// 会話シーンの立ち絵：ピノ左固定、その他は右。
+// castにいるキャラを表示し、話していない側は少し暗くする。
+// ト書き（地の文）では全員そのまま、画面外の話者（先生）では全員少し暗く。
+function showStoryCast(step) {
+    const cast = step.cast || {};
+    const isNarration = step.speaker === 'ナレーション' || step.speaker === 'ト書き';
+    let hasOther = false;
+    Object.keys(storyCharDivs).forEach((name) => {
+        const div = storyCharDivs[name];
+        if (Object.prototype.hasOwnProperty.call(cast, name)) {
+            setCharEmotion(name, cast[name] || 'default');
+            div.classList.add('is-visible');
+            div.classList.toggle('is-dim', !isNarration && step.speaker !== name);
+            if (name !== 'ピノ') hasOther = true;
+        } else {
+            div.classList.remove('is-visible', 'is-dim');
+        }
+    });
+    storyStageDiv.classList.toggle('has-other', hasOther);
+}
+
+function hideStoryCast() {
+    Object.values(storyCharDivs).forEach((div) => div.classList.remove('is-visible', 'is-dim'));
+    storyStageDiv.classList.remove('has-other');
 }
 
 function showStoryStep() {
@@ -2190,7 +2264,7 @@ function showStoryStep() {
     if (isCinematic) {
         storyOverlay.classList.add('mode-cinematic');
         storyChapterDiv.textContent = '';
-        storyPinoDiv.classList.remove('is-visible');
+        hideStoryCast();
 
         const displayText = step.type === 'title' ? step.title : step.text;
         storyCinematicChapterDiv.textContent = step.chapter || '';
@@ -2242,8 +2316,12 @@ function showStoryStep() {
 
     if (step.type === 'play') {
         storyChapterDiv.textContent = 'えんそう';
-        setPinoEmotion('default');
-        storyPinoDiv.classList.add('is-visible');
+        if (step.cast) showStoryCast({ ...step, speaker: 'ピノ' });
+        else {
+            setPinoEmotion('default');
+            storyPinoDiv.classList.add('is-visible');
+            storyPinoDiv.classList.remove('is-dim');
+        }
         storyNameDiv.textContent = 'ピノ';
         storyTextDiv.textContent = `${step.text}\n「${step.songTitle}」をひこう`;
         storyNextDiv.textContent = 'クリックで えんそうスタート ♪';
@@ -2251,11 +2329,14 @@ function showStoryStep() {
     }
 
     storyChapterDiv.textContent = '';
-    if (step.speaker === 'ピノ') {
+    if (step.cast) {
+        showStoryCast(step);
+    } else if (step.speaker === 'ピノ') {
+        hideStoryCast();
         setPinoEmotion(step.emotion || 'default');
         storyPinoDiv.classList.add('is-visible');
     } else {
-        storyPinoDiv.classList.remove('is-visible');
+        hideStoryCast();
     }
     const isNarration = step.speaker === 'ナレーション' || step.speaker === 'ト書き';
     storyNameDiv.textContent = isNarration ? '' : step.speaker;
@@ -2284,7 +2365,7 @@ function endStoryToTitle() {
     storyWaitingResult = false;
     storyOverlay.classList.remove('mode-cinematic');
     storyCinematicDiv.classList.remove('is-visible', 'is-fading-out');
-    storyPinoDiv.classList.remove('is-visible');
+    hideStoryCast();
     resetStoryBackground();
     stopAllStoryBgm();
     storyOverlay.style.display = 'none';

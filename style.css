@@ -915,13 +915,63 @@ body.mode-rhythm #hud {
     opacity: 0;
     visibility: hidden;
     transform: translateY(8px);
-    transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease;
+    transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease, filter 0.35s ease;
 }
 
 #story-pino.is-visible {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
+}
+
+/* 会話中：ピノ左固定、その他キャラは右。話していない側は少し暗く */
+#story-pino.is-visible.is-dim {
+    filter: brightness(0.72) saturate(0.85) drop-shadow(0 14px 28px rgba(8, 5, 18, 0.58));
+    transform: translateY(4px) scale(0.985);
+}
+
+#story-right {
+    position: absolute;
+    right: clamp(16px, 5vw, 88px);
+    bottom: clamp(8px, 2dvh, 24px);
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(4px, 1vw, 16px);
+    pointer-events: none;
+}
+
+.story-char-other {
+    height: min(clamp(411px, 66.7dvh, 693px), 87vw);
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 14px 28px rgba(8, 5, 18, 0.58));
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease, filter 0.35s ease;
+}
+
+#story-ken { aspect-ratio: 244 / 580; }
+#story-ban { aspect-ratio: 222 / 580; }
+
+.story-char-other.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    animation: story-char-in 0.35s ease;
+}
+
+.story-char-other:not(.is-visible) {
+    display: none;
+}
+
+.story-char-other.is-visible.is-dim {
+    filter: brightness(0.72) saturate(0.85) drop-shadow(0 14px 28px rgba(8, 5, 18, 0.58));
+    transform: translateY(4px) scale(0.985);
+}
+
+@keyframes story-char-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 /* 額縁調テキストウィンドウ（横幅いっぱい） */
@@ -1097,6 +1147,18 @@ body.mode-rhythm #hud {
     #story-pino {
         left: 8px;
         width: min(300px, 76vw);
+    }
+
+    #story-stage.has-other #story-pino {
+        width: min(240px, 46vw);
+    }
+
+    #story-right {
+        right: 8px;
+    }
+
+    .story-char-other {
+        height: min(360px, 58dvh, 62vw);
     }
 
     #story-text {
