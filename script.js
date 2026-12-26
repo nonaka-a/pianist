@@ -984,7 +984,7 @@ function setMode(mode) {
     releaseAllKeyboardNotes();
     currentMode = mode;
     if (!isPlaying) btnPlay.textContent = mode === 'rhythm' ? "プレイ" : "再生";
-    document.body.classList.remove('mode-free', 'mode-rhythm');
+    document.body.classList.remove('mode-free', 'mode-rhythm', 'story-performance');
     document.body.classList.add(mode === 'rhythm' ? 'mode-rhythm' : 'mode-free');
     titleOverlay.classList.add('hidden');
     if (mode === 'rhythm') {
@@ -1004,6 +1004,7 @@ function setMode(mode) {
 btnModeRhythm.addEventListener('click', () => setMode('rhythm'));
 btnModeFree.addEventListener('click', () => setMode('free'));
 btnTitle.addEventListener('click', () => {
+    document.body.classList.remove('story-performance');
     if (typeof storyActive !== 'undefined') { storyActive = false; storyWaitingResult = false; storyOverlay.style.display = 'none'; if (typeof stopAllStoryBgm === 'function') stopAllStoryBgm(); else if (typeof stopStoryBgm === 'function') stopStoryBgm(); }
     if (isPlaying) forceStopPlayback();
     if (isRecording) toggleRecording();
@@ -1374,6 +1375,7 @@ function showResult() {
 document.getElementById('btn-result-close').addEventListener('click', async () => {
     if (typeof storyActive !== 'undefined' && storyActive && storyWaitingResult) {
         storyWaitingResult = false;
+        document.body.classList.remove('story-performance');
         await showEnsoEndSequence();
         storyIndex++;
         showStoryStep();
@@ -2623,6 +2625,7 @@ function endStoryToTitle() {
     storyBlackoutTransition = false;
     storyActive = false;
     storyWaitingResult = false;
+    document.body.classList.remove('story-performance');
     storyOverlay.classList.remove('mode-cinematic');
     storyCinematicDiv.classList.remove('is-visible', 'is-fading-out');
     hideStoryCast();
@@ -2645,13 +2648,14 @@ async function storyPlaySong(step) {
         // 既存のリズムゲームとして演奏する
         currentMode = 'rhythm';
         document.body.classList.remove('mode-free');
-        document.body.classList.add('mode-rhythm');
+        document.body.classList.add('mode-rhythm', 'story-performance');
         if (!loadMidiData(buffer, step.songTitle)) throw new Error('load failed');
         storyWaitingResult = true;
         await showEnsoFrontSequence(step.songTitle);
         togglePlayback();
     } catch (err) {
         console.error(err);
+        document.body.classList.remove('story-performance');
         storyPlayFailed = true;
         storyTextDiv.textContent = '曲を読み込めませんでした。\nGitHub Pagesやローカルサーバー経由で開いてください。';
         storyNextDiv.textContent = 'クリックで つぎへ ▼';

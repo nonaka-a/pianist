@@ -1479,3 +1479,156 @@ body.mode-rhythm #hud {
     color: rgba(255, 240, 205, 0.9);
     margin-bottom: 8px;
 }
+
+/* ストーリーモードの演奏画面では曲選択・ファイル読み込みを出さない */
+body.story-performance #btn-songs,
+body.story-performance #file-label {
+    display: none !important;
+}
+
+/* タイトル画面・曲名カードのボタン意匠（ストーリーの世界観：深紫＋金＋明朝） */
+.btn-mode,
+.enso-difficulty-btn {
+    position: relative;
+    font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #f6e7c1;
+    border-radius: 6px;
+    border: 1px solid rgba(216, 178, 106, 0.85);
+    box-shadow:
+        inset 0 0 0 3px rgba(24, 14, 44, 0.55),
+        inset 0 0 0 4px rgba(216, 178, 106, 0.45),
+        inset 0 1px 0 rgba(255, 240, 200, 0.18),
+        0 10px 24px rgba(16, 8, 36, 0.5);
+    text-shadow: 0 1px 3px rgba(10, 4, 26, 0.8);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+.btn-mode::before,
+.btn-mode::after,
+.enso-difficulty-btn::before,
+.enso-difficulty-btn::after {
+    content: '';
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    background: #d8b26a;
+    transform: rotate(45deg);
+    box-shadow: 0 0 6px rgba(216, 178, 106, 0.8);
+    pointer-events: none;
+}
+.btn-mode::before,
+.enso-difficulty-btn::before { top: 7px; left: 7px; }
+.btn-mode::after,
+.enso-difficulty-btn::after { bottom: 7px; right: 7px; }
+.btn-mode small,
+.enso-difficulty-btn small {
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: rgba(240, 224, 186, 0.78);
+}
+.btn-mode:hover,
+.enso-difficulty-btn:hover {
+    transform: translateY(-3px);
+    border-color: #ecd29a;
+    filter: brightness(1.12);
+    box-shadow:
+        inset 0 0 0 3px rgba(24, 14, 44, 0.55),
+        inset 0 0 0 4px rgba(236, 210, 154, 0.7),
+        inset 0 1px 0 rgba(255, 240, 200, 0.25),
+        0 14px 30px rgba(16, 8, 36, 0.55),
+        0 0 18px rgba(216, 178, 106, 0.35);
+}
+#btn-mode-rhythm {
+    background: linear-gradient(165deg, #4a2b54 0%, #3d204c 55%, #341b42 100%);
+}
+#btn-mode-free {
+    background: linear-gradient(165deg, #2d3a68 0%, #26305c 55%, #202950 100%);
+}
+#btn-mode-story {
+    background: linear-gradient(165deg, #453072 0%, #38255e 55%, #2f1c52 100%);
+}
+#btn-enso-easy {
+    background: linear-gradient(165deg, #2d3a68 0%, #26305c 55%, #202950 100%);
+}
+#btn-enso-normal {
+    background: linear-gradient(165deg, #4a2b54 0%, #3d204c 55%, #341b42 100%);
+}
+.enso-difficulty-btn.is-selected {
+    border-color: #f4e0aa;
+    box-shadow:
+        inset 0 0 0 3px rgba(24, 14, 44, 0.55),
+        inset 0 0 0 4px rgba(244, 224, 170, 0.85),
+        0 0 0 2px rgba(216, 178, 106, 0.55),
+        0 10px 24px rgba(16, 8, 36, 0.5),
+        0 0 22px rgba(216, 178, 106, 0.45);
+}
+
+/* タイトル画面の背景（title_BG＋薄い暗幕） */
+#title-overlay {
+    background:
+        linear-gradient(180deg, rgba(24, 16, 48, 0.42) 0%, rgba(24, 16, 48, 0.28) 45%, rgba(24, 16, 48, 0.5) 100%),
+        url('images/title_BG.jpeg') center / cover no-repeat,
+        linear-gradient(180deg, #2a3668 0%, #4d3f7a 46%, #7d5370 78%, #9e6e5b 100%);
+}
+
+/* タイトル文字（ボタンと同系統のゴシック調） */
+#title-logo {
+    font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
+    font-weight: 700;
+    letter-spacing: 0.32em;
+    text-indent: 0.32em;
+    color: #f6e7c1;
+    border-bottom: 1px solid rgba(216, 178, 106, 0.85);
+    box-shadow: 0 5px 0 -4px rgba(216, 178, 106, 0.45);
+    text-shadow:
+        0 2px 10px rgba(16, 8, 36, 0.65),
+        0 0 22px rgba(216, 178, 106, 0.35);
+}
+#title-sub {
+    font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
+    font-weight: 600;
+    letter-spacing: 0.5em;
+    text-indent: 0.5em;
+    color: rgba(240, 224, 186, 0.9);
+    text-shadow: 0 2px 8px rgba(16, 8, 36, 0.65);
+}
+#title-sub::before,
+#title-sub::after {
+    content: '◆';
+    font-size: 8px;
+    color: #d8b26a;
+    vertical-align: 3px;
+    text-shadow: 0 0 6px rgba(216, 178, 106, 0.8);
+}
+#title-sub::before { margin-right: 14px; }
+#title-sub::after { margin-left: 2px; }
+
+/* タイトル背景の光オーバーレイ（背景の上、文字・ボタンの下。演奏後と同じ漂い、控えめな濃さ） */
+#title-overlay {
+    overflow: hidden;
+}
+#title-overlay::before {
+    content: '';
+    position: absolute;
+    inset: -3%;
+    z-index: 0;
+    pointer-events: none;
+    background: url('images/light_notes.png') center / cover no-repeat;
+    opacity: 0.55;
+    animation: story-light-drift 18s ease-in-out infinite alternate;
+}
+#title-overlay > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* タイトル文字は白＋ドロップシャドウ */
+#title-logo {
+    color: #ffffff;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+#title-sub {
+    color: #ffffff;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
