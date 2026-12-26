@@ -518,6 +518,11 @@ const KEY_TO_SEMITONE = {
     KeyL: 13, Period: 14, Semicolon: 15, Slash: 16
 };
 
+// ストーリー進行を鍵盤入力で進めるための受け口（実体はストーリー側で登録）。
+// 演奏中（判定入力）は呼ばない。
+let storyNoteAdvance = null;
+let storyNoteRelease = null;
+
 // MIDI入力とキーボード入力の共通経路
 function inputNoteOn(note, velocity) {
     if (note < PIANO_MIN_NOTE || note > PIANO_MAX_NOTE) return;
@@ -531,6 +536,7 @@ function inputNoteOn(note, velocity) {
     } else if (!isPlaying) {
         playInternalPianoTone(note, velocity / 127);
     }
+    if (!isPlaying && storyNoteAdvance) storyNoteAdvance(note);
 }
 
 function inputNoteOff(note) {
@@ -539,6 +545,7 @@ function inputNoteOff(note) {
         recordedEvents.push({ note, type: 'off', time: performance.now() - startTime });
     }
     currentlyPressedKeys.delete(note);
+    if (storyNoteRelease) storyNoteRelease(note);
     if (!isPlaying || currentMode === 'rhythm') {
         stopInternalPianoTone(note);
     }
@@ -559,13 +566,22 @@ window.addEventListener('keydown', (e) => {
     }
     // タイトル画面・譜面一覧表示中は演奏入力を受け付けない
     if (!titleOverlay.classList.contains('hidden')) return;
-    if (typeof storyActive !== 'undefined' && storyActive && storyOverlay.style.display === 'flex') return;
     if (modalOverlay.style.display === 'flex') return;
     if (document.getElementById('song-select-overlay').style.display === 'flex') return;
     if (document.getElementById('settings-overlay').style.display === 'flex') return;
-    if (resultOverlay.style.display === 'flex') return;
-    if (document.getElementById('enso-overlay').style.display === 'flex') return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // ノベル／演奏前後演出／結果画面では、ピアノキー入力を「次へ進む」操作として受ける
+    if ((typeof storyActive !== 'undefined' && storyActive && storyOverlay.style.display === 'flex')
+        || resultOverlay.style.display === 'flex'
+        || document.getElementById('enso-overlay').style.display === 'flex') {
+        const semitone = KEY_TO_SEMITONE[e.code];
+        if (semitone !== undefined && !e.repeat && !keyboardHeld.has(e.code)) {
+            const note = 60 + octaveShift * 12 + semitone;
+            keyboardHeld.set(e.code, note);
+            inputNoteOn(note, 96);
+        }
+        return;
+    }
 
     if (e.code === 'Space') {
         e.preventDefault();
@@ -2429,6 +2445,8 @@ const ensoVideo = document.getElementById('enso-video');
 const ensoImage = document.getElementById('enso-image');
 const ensoSongTitle = document.getElementById('enso-song-title');
 const whiteoutDiv = document.getElementById('whiteout');
+// 演奏前後演出・曲名カードで鍵盤入力を受けたときの動作（スキップ／選択確定）
+let ensoNoteAction = null;
 const WHITEOUT_MS = 700;
 
 function waitMs(ms) {
@@ -2476,6 +2494,7 @@ function waitEnsoVideo(earlyWhiteoutSec = 0) {
         let fallbackTimer = null;
         let safetyTimer = null;
         const cleanup = () => {
+            ensoNoteAction = null;
             ensoOverlay.removeEventListener('click', onSkip);
             ensoVideo.removeEventListener('ended', finish);
             ensoVideo.removeEventListener('timeupdate', onTimeUpdate);
@@ -2503,6 +2522,7 @@ function waitEnsoVideo(earlyWhiteoutSec = 0) {
             fallbackTimer = setTimeout(finish, 2600);
         };
         const onError = () => showFallback();
+        ensoNoteAction = finish;
         ensoOverlay.addEventListener('click', onSkip);
         ensoVideo.addEventListener('ended', finish);
         ensoVideo.addEventListener('timeupdate', onTimeUpdate);
@@ -2567,7 +2587,8 @@ function waitSongTitleCard(songTitle) {
         btnEasy.classList.toggle('is-selected', storyPlayDifficulty === 'easy');
         btnNormal.classList.toggle('is-selected', storyPlayDifficulty === 'normal');
         const choose = (difficulty) => (e) => {
-            e.stopPropagation();
+            if (e) e.stopPropagation();
+            ensoNoteAction = null;
             btnEasy.removeEventListener('click', onEasy);
             btnNormal.removeEventListener('click', onNormal);
             storyPlayDifficulty = difficulty;
@@ -2576,6 +2597,8 @@ function waitSongTitleCard(songTitle) {
         };
         const onEasy = choose('easy');
         const onNormal = choose('normal');
+        // 鍵盤入力では、前回選んだ難易度（枠表示中）で確定する
+        ensoNoteAction = () => choose(storyPlayDifficulty)(null);
         btnEasy.addEventListener('click', onEasy);
         btnNormal.addEventListener('click', onNormal);
     });
@@ -2640,7 +2663,10 @@ function endStoryToTitle() {
     titleOverlay.classList.remove('hidden');
 }
 
+let storyPlayStarting = false;
 async function storyPlaySong(step) {
+    if (storyPlayStarting) return;
+    storyPlayStarting = true;
     clearStoryTimers();
     stopStoryBgm();
     stopStoryEp1Bgm(false);
@@ -2656,8 +2682,10 @@ async function storyPlaySong(step) {
         if (!loadMidiData(buffer, step.songTitle)) throw new Error('load failed');
         storyWaitingResult = true;
         await showEnsoFrontSequence(step.songTitle);
+        storyPlayStarting = false;
         togglePlayback();
     } catch (err) {
+        storyPlayStarting = false;
         console.error(err);
         document.body.classList.remove('story-performance');
         storyPlayFailed = true;
@@ -2700,3 +2728,34 @@ window.addEventListener('keydown', (e) => {
         advanceStory();
     }
 });
+
+// 鍵盤（MIDI／PCキーボードのピアノキー）でストーリーを進める。
+// 演奏中は inputNoteOn 側で呼ばれないので判定入力のまま。
+// 和音・連打で一気に進まないよう、短時間の連続入力と押しっぱなしの同音をガードする。
+(() => {
+    const heldNotes = new Set();
+    let lastAdvanceAt = 0;
+    storyNoteRelease = (note) => { heldNotes.delete(note); };
+    storyNoteAdvance = (note) => {
+        if (heldNotes.has(note)) return;
+        heldNotes.add(note);
+        const now = performance.now();
+        if (now - lastAdvanceAt < 400) return;
+        if (ensoOverlay.style.display === 'flex') {
+            if (!ensoNoteAction) return;
+            lastAdvanceAt = now;
+            ensoNoteAction();
+            return;
+        }
+        if (resultOverlay.style.display === 'flex') {
+            if (!storyActive || !storyWaitingResult) return;
+            lastAdvanceAt = now;
+            document.getElementById('btn-result-close').click();
+            return;
+        }
+        if (storyActive && storyOverlay.style.display === 'flex') {
+            lastAdvanceAt = now;
+            advanceStory();
+        }
+    };
+})();
