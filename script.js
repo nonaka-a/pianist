@@ -1977,7 +1977,7 @@ const STORY_STEPS = [
     { bg: 5, speaker: 'ケン', cast: { 'ピノ': 'default', 'ケン': 'sad' }, text: '「うん…」' },
     { bg: 6, speaker: 'バン', cast: { 'ピノ': 'worried', 'ケン': 'sad', 'バン': 'angry' }, text: '「ピノ！と…ケンか。なにしにきたんだよ」' },
     { bg: 6, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default', 'ケン': 'sad', 'バン': 'angry' }, text: '「ケン！バン！今から私がピアノをひくから、2人は聞いてて」' },
-    { bg: 6, type: 'play', cast: { 'ピノ': 'default', 'ケン': 'sad', 'バン': 'angry' }, text: '♪ えんそう：やさしいきょく ♪', songFile: 'sanpo.mid', songTitle: 'さんぽ' },
+    { bg: 6, type: 'play', cast: { 'ピノ': 'default', 'ケン': 'sad', 'バン': 'angry' }, text: '♪ えんそう：やさしいきょく ♪', songFile: 'mary.mid', songTitle: 'メリーさんのひつじ' },
     { bg: 6, light: true, speaker: 'ケン', cast: { 'ピノ': 'default', 'ケン': 'surprised', 'バン': 'surprised' }, text: '「なんてキレイな音なんだろ」' },
     { bg: 6, light: true, speaker: 'バン', cast: { 'ピノ': 'default', 'ケン': 'default', 'バン': 'default' }, text: '「ね！ほんとに！なんかモヤモヤがなくなったかも」' },
     { bg: 6, light: true, speaker: 'ケンとバン', speakers: ['ケン', 'バン'], cast: { 'ピノ': 'default', 'ケン': 'shy', 'バン': 'shy' }, text: '………' },
