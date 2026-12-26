@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <title>MIDI Piano Roll Recorder</title>
-    <link rel="stylesheet" href="style.css?v=20261226-1215">
+    <link rel="stylesheet" href="style.css?v=20261226-1556">
 </head>
 
 <body class="mode-free">
@@ -163,6 +163,7 @@
             <div class="story-bg-layer story-bg-5"></div>
             <div class="story-bg-layer story-bg-6"></div>
         </div>
+        <div id="story-light" aria-hidden="true"></div>
         <div id="story-vignette"></div>
         <div id="story-chapter"></div>
         <button id="btn-story-title">タイトル</button>
@@ -177,6 +178,7 @@
                 <div id="story-ken" class="story-char-other"></div>
                 <div id="story-ban" class="story-char-other"></div>
             </div>
+            <div id="story-end-text"></div>
         </div>
         <div id="story-box">
             <div id="story-box-frame">
@@ -194,11 +196,18 @@
     </div>
 
     <div id="enso-overlay" aria-hidden="true">
+        <video id="enso-video" playsinline preload="auto"></video>
         <img id="enso-image" alt="">
+        <div id="enso-song-card">
+            <div id="enso-song-title"></div>
+            <div id="enso-song-hint">クリックで えんそうへ ♪</div>
+        </div>
         <div id="enso-hint">クリックで スキップ</div>
     </div>
+    <div id="blackout" aria-hidden="true"></div>
+    <div id="whiteout" aria-hidden="true"></div>
 
-    <script src="script.js?v=20261226-1215"></script>
+    <script src="script.js?v=20261226-1601"></script>
 </body>
 
 </html>

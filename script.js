@@ -1357,12 +1357,14 @@ function showResult() {
 }
 
 document.getElementById('btn-result-close').addEventListener('click', async () => {
-    resultOverlay.style.display = 'none';
     if (typeof storyActive !== 'undefined' && storyActive && storyWaitingResult) {
         storyWaitingResult = false;
-        await showEnsoCutscene('images/enso_end.png');
+        await showEnsoEndSequence();
         storyIndex++;
         showStoryStep();
+        await fadeWhiteOut();
+    } else {
+        resultOverlay.style.display = 'none';
     }
 });
 
@@ -1942,8 +1944,8 @@ const STORY_STEPS = [
     { speaker: 'ナレーション', cinematic: true, bg: 3, text: '先生にピアノをならいながら、\n今日もれんしゅうにはげんでいる。' },
     { bg: 3, speaker: 'ピノ', emotion: 'default', text: '「よし！いちにんまえのピアニストめざして、ピアノがんばるぞ！」' },
     { bg: 3, speaker: 'ナレーション', text: 'さて、今日もかのじょたちのお店に、なやめるお客がやって来たようだ。' },
-    { bg: 4, type: 'title', chapter: 'だい1しょう：みならいピアニスト　ピノ', title: '1話：ケンとバンのケンカ' },
-    { bg: 5, stopBgm: true, speaker: 'ト書き', cast: { 'ピノ': 'default' }, text: 'カランコロン、ドアの鐘が鳴る。' },
+    { bg: 4, type: 'title', chapter: 'だい1しょう：みならいピアニスト　ピノ', title: 'だい1話：ケンとバンのケンカ' },
+    { bg: 5, stopBgm: true, se: 'sound/door_bell_chiming.mp3', speaker: 'ト書き', cast: { 'ピノ': 'default' }, text: 'カランコロン、ドアの鐘が鳴る。' },
     { bg: 5, speaker: '先生', cast: { 'ピノ': 'default' }, text: '「いらっしゃい。\nあら、あなたはピノのお友達の」' },
     { bg: 5, speaker: 'ケン', cast: { 'ピノ': 'worried', 'ケン': 'worried' }, text: '「ピノ。ボク、どうしたらいいんだろう…」' },
     { bg: 5, speaker: 'ピノ', emotion: 'worried', cast: { 'ピノ': 'worried', 'ケン': 'worried' }, text: '「ケン、どうしたの？」' },
@@ -1952,18 +1954,15 @@ const STORY_STEPS = [
     { bg: 5, speaker: '先生', cast: { 'ピノ': 'surprised', 'ケン': 'sad' }, text: '「ピノ、ピアニストのでばんよ！」' },
     { bg: 5, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default', 'ケン': 'surprised' }, text: '「はい！今からバンのとこ行こう！2人に聞いてほしい曲があるの」' },
     { bg: 5, speaker: 'ケン', cast: { 'ピノ': 'default', 'ケン': 'sad' }, text: '「うん…」' },
-    { bg: 6, speaker: 'ト書き', cast: { 'ピノ': 'default', 'ケン': 'shy', 'バン': 'default' }, text: '場所変わって、町の広場。バンがいる。' },
     { bg: 6, speaker: 'バン', cast: { 'ピノ': 'worried', 'ケン': 'sad', 'バン': 'angry' }, text: '「ピノ！と…ケンか。なにしにきたんだよ」' },
     { bg: 6, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default', 'ケン': 'sad', 'バン': 'angry' }, text: '「ケン！バン！今から私がピアノをひくから、2人は聞いてて」' },
     { bg: 6, type: 'play', cast: { 'ピノ': 'default', 'ケン': 'sad', 'バン': 'angry' }, text: '♪ えんそう：やさしいきょく ♪', songFile: 'sanpo.mid', songTitle: 'さんぽ' },
-    { bg: 6, speaker: 'ト書き', cast: { 'ピノ': 'default', 'ケン': 'surprised', 'バン': 'surprised' }, text: '広場が優しい光で包まれる。' },
-    { bg: 6, speaker: 'ケン', cast: { 'ピノ': 'default', 'ケン': 'surprised', 'バン': 'surprised' }, text: '「なんてキレイな音なんだろ」' },
-    { bg: 6, speaker: 'バン', cast: { 'ピノ': 'default', 'ケン': 'default', 'バン': 'default' }, text: '「ね！ほんとに！なんかモヤモヤがなくなったかも」' },
-    { bg: 6, speaker: 'ト書き', cast: { 'ピノ': 'default', 'ケン': 'shy', 'バン': 'shy' }, text: '二人、照れくさそうに沈黙。' },
-    { bg: 6, speaker: 'バン', cast: { 'ピノ': 'default', 'ケン': 'shy', 'バン': 'shy' }, text: '「……ごめん、ケン」' },
-    { bg: 6, speaker: 'ケン', cast: { 'ピノ': 'default', 'ケン': 'shy', 'バン': 'shy' }, text: '「ううん！ぼくも、ごめん！」' },
-    { bg: 6, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default', 'ケン': 'default', 'バン': 'default' }, text: '「よかった。なかなおりできたね」' },
-    { bg: 6, type: 'end', text: '1話　おわり\nつづく' }
+    { bg: 6, light: true, speaker: 'ケン', cast: { 'ピノ': 'default', 'ケン': 'surprised', 'バン': 'surprised' }, text: '「なんてキレイな音なんだろ」' },
+    { bg: 6, light: true, speaker: 'バン', cast: { 'ピノ': 'default', 'ケン': 'default', 'バン': 'default' }, text: '「ね！ほんとに！なんかモヤモヤがなくなったかも」' },
+    { bg: 6, light: true, speaker: 'ケンとバン', speakers: ['ケン', 'バン'], cast: { 'ピノ': 'default', 'ケン': 'shy', 'バン': 'shy' }, text: '………' },
+    { bg: 6, light: true, speaker: 'バン', cast: { 'ピノ': 'default', 'ケン': 'shy', 'バン': 'sad' }, text: '「……ごめん、ケン」' },
+    { bg: 6, light: true, speaker: 'ケン', cast: { 'ピノ': 'default', 'ケン': 'sad', 'バン': 'shy' }, text: '「ううん！ぼくも、ごめん！」' },
+    { bg: 6, light: true, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default' }, finalLine: true, endText: 'だい1話　おわり', text: '「よかった。なかなおりできたね」' }
 ];
 // スプライトシート（json/pino_sprite_sheet.json と同じ並び）
 const PINO_SPRITE = {
@@ -2015,14 +2014,26 @@ const BAN_SPRITE = {
 const STORY_SPRITES = { 'ピノ': PINO_SPRITE, 'ケン': KEN_SPRITE, 'バン': BAN_SPRITE };
 const storyOverlay = document.getElementById('story-overlay');
 const storyBgDiv = document.getElementById('story-bg');
+const storyLightDiv = document.getElementById('story-light');
 const storyBgLayers = storyBgDiv.querySelectorAll('.story-bg-layer');
 let storyCurrentBg = 0;
 
 // ストーリー背景を先読みしておく（ディゾルブ時に遅れないように）
 const preloadStoryBg = () => {
-    ['images/opening1.jpeg', 'images/opening2.jpeg', 'images/opening3.jpeg', 'images/title_BG.jpeg', 'images/1_1BG.png', 'images/1_2BG.png', 'images/ken_sprite_sheet.png', 'images/ban_sprite_sheet.png', 'images/enso_front.png', 'images/enso_end.png'].forEach((src) => {
+    ['images/opening1.jpeg', 'images/opening2.jpeg', 'images/opening3.jpeg', 'images/title_BG.jpeg', 'images/1_1BG.png', 'images/1_2BG.png', 'images/ken_sprite_sheet.png', 'images/ban_sprite_sheet.png', 'images/enso_front.png', 'images/enso_end.png', 'images/light_notes.png'].forEach((src) => {
         const img = new Image();
         img.src = src;
+    });
+    ['sound/door_bell_chiming.mp3'].forEach((src) => {
+        const audio = new Audio(src);
+        audio.preload = 'auto';
+    });
+    ['mp4/enso_front.mp4', 'mp4/enso_end.mp4'].forEach((src) => {
+        const video = document.createElement('video');
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = 'auto';
+        video.src = src;
     });
 };
 if ('requestIdleCallback' in window) {
@@ -2186,6 +2197,7 @@ const storyCharDivs = {
     'ケン': document.getElementById('story-ken'),
     'バン': document.getElementById('story-ban')
 };
+const storyEndTextDiv = document.getElementById('story-end-text');
 const storyNameDiv = document.getElementById('story-name');
 const storyTextDiv = document.getElementById('story-text');
 const storyNextDiv = document.getElementById('story-next');
@@ -2194,6 +2206,9 @@ let storyIndex = 0;
 let storyWaitingResult = false;
 let storyPlayFailed = false;
 let storyFadeTimers = [];
+const blackoutDiv = document.getElementById('blackout');
+let storyBlackoutTransition = false;
+let storyBlackoutApplied = false;
 
 function clearStoryTimers() {
     while (storyFadeTimers.length > 0) {
@@ -2233,26 +2248,66 @@ function showStoryCast(step) {
         if (Object.prototype.hasOwnProperty.call(cast, name)) {
             setCharEmotion(name, cast[name] || 'default');
             div.classList.add('is-visible');
-            div.classList.toggle('is-dim', !isNarration && step.speaker !== name);
+            div.classList.toggle('is-dim', !isNarration && step.speaker !== name && !(step.speakers && step.speakers.includes(name)));
             if (name !== 'ピノ') hasOther = true;
         } else {
             div.classList.remove('is-visible', 'is-dim');
         }
     });
     storyStageDiv.classList.toggle('has-other', hasOther);
+    // その話の最後のセリフ：ピノ中央・大きめ、右に終幕文字
+    storyStageDiv.classList.toggle('is-final', step.finalLine === true);
+    storyEndTextDiv.textContent = step.finalLine ? (step.endText || '') : '';
+    storyEndTextDiv.classList.toggle('is-visible', step.finalLine === true);
 }
 
 function hideStoryCast() {
     Object.values(storyCharDivs).forEach((div) => div.classList.remove('is-visible', 'is-dim'));
-    storyStageDiv.classList.remove('has-other');
+    storyStageDiv.classList.remove('has-other', 'is-final');
+    storyEndTextDiv.classList.remove('is-visible');
 }
 
 function showStoryStep() {
-    clearStoryTimers();
     const step = STORY_STEPS[storyIndex];
+    // 店（1_1BG）→広場（1_2BG）の場面転換だけ、キャラ含めて一旦暗転する
+    if (step.bg === 6 && storyCurrentBg === 5 && !storyBlackoutApplied) {
+        storyBlackoutApplied = true;
+        storyBlackoutTransition = true;
+        blackoutDiv.classList.add('is-active');
+        setTimeout(() => {
+            if (!storyActive) {
+                blackoutDiv.classList.remove('is-active');
+                storyBlackoutApplied = false;
+                storyBlackoutTransition = false;
+                return;
+            }
+            // 暗転中に背景を即時切替（ディゾルブを見せない）
+            storyBgDiv.classList.add('is-instant');
+            showStoryStep();
+            setTimeout(() => {
+                storyBgDiv.classList.remove('is-instant');
+                blackoutDiv.classList.remove('is-active');
+                setTimeout(() => {
+                    storyBlackoutApplied = false;
+                    storyBlackoutTransition = false;
+                }, 650);
+            }, 60);
+        }, 650);
+        return;
+    }
+    clearStoryTimers();
     storyOverlay.style.display = 'flex';
     storyPlayFailed = false;
     setStoryBackground(step.bg || 0);
+    // 演奏後、光の楽譜オーバーレイを背景の上に漂わせる（light指定のステップのみ）
+    storyLightDiv.classList.toggle('is-visible', step.light === true);
+    // 効果音（se指定のステップ表示時に再生）
+    if (step.se) {
+        const seAudio = new Audio(step.se);
+        seAudio.volume = 0.8;
+        const sePromise = seAudio.play();
+        if (sePromise) sePromise.catch(() => {});
+    }
     if (step.stopBgm) {
         stopStoryBgm();
         startStoryEp1Bgm();
@@ -2324,8 +2379,8 @@ function showStoryStep() {
             storyPinoDiv.classList.add('is-visible');
             storyPinoDiv.classList.remove('is-dim');
         }
-        storyNameDiv.textContent = 'ピノ';
-        storyTextDiv.textContent = `${step.text}\n「${step.songTitle}」をひこう`;
+        storyNameDiv.textContent = '';
+        storyTextDiv.textContent = '';
         storyNextDiv.textContent = 'クリックで えんそうスタート ♪';
         return;
     }
@@ -2344,34 +2399,153 @@ function showStoryStep() {
     storyNameDiv.textContent = isNarration ? '' : step.speaker;
     storyTextDiv.textContent = isNarration ? step.text : step.text.replace(/^「([\s\S]*)」$/, '$1');
     storyTextDiv.classList.toggle('story-narration', isNarration);
-    storyNextDiv.textContent = 'クリックで つぎへ ▼';
+    storyNextDiv.textContent = step.finalLine ? 'クリックで タイトルへ' : 'クリックで つぎへ ▼';
 }
 
-// 演奏前後の静止画演出（約2.6秒、クリックでスキップ）
+// 演奏前後の動画演出（ホワイトアウトで繋ぐ。クリックでスキップ）
 const ensoOverlay = document.getElementById('enso-overlay');
+const ensoVideo = document.getElementById('enso-video');
 const ensoImage = document.getElementById('enso-image');
-function showEnsoCutscene(src) {
+const ensoSongTitle = document.getElementById('enso-song-title');
+const whiteoutDiv = document.getElementById('whiteout');
+const WHITEOUT_MS = 700;
+
+function waitMs(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fadeWhiteIn() {
+    whiteoutDiv.classList.add('is-active');
+    await waitMs(WHITEOUT_MS);
+}
+
+async function fadeWhiteOut() {
+    whiteoutDiv.classList.remove('is-active');
+    await waitMs(WHITEOUT_MS);
+}
+
+function hideEnsoOverlay() {
+    ensoVideo.pause();
+    ensoOverlay.classList.remove('is-visible', 'is-video', 'is-fallback', 'is-song-title');
+    ensoOverlay.style.display = 'none';
+}
+
+// 動画をセットして表示する（ホワイトアウト中に呼ぶ想定）
+function setupEnsoVideo(videoSrc, fallbackSrc) {
+    ensoOverlay.classList.remove('is-fallback', 'is-song-title');
+    ensoOverlay.classList.add('is-video');
+    ensoImage.src = fallbackSrc;
+    if (ensoVideo.getAttribute('src') !== videoSrc) {
+        ensoVideo.src = videoSrc;
+    }
+    ensoVideo.currentTime = 0;
+    ensoVideo.muted = false;
+    ensoVideo.volume = 1;
+    ensoOverlay.style.display = 'flex';
+    ensoOverlay.classList.add('is-visible');
+}
+
+// 動画の再生完了（またはスキップ）を待つ。
+// earlyWhiteoutSec > 0 のときは、終わり切るその秒数前に解決する
+// （呼び出し側がホワイトアウトを始めるため、動画自体は止めない）。
+// 読み込めない場合は静止画を約2.6秒表示して進む。
+function waitEnsoVideo(earlyWhiteoutSec = 0) {
     return new Promise((resolve) => {
-        ensoImage.src = src;
-        ensoOverlay.style.display = 'flex';
-        ensoOverlay.classList.remove('is-visible');
-        void ensoOverlay.offsetWidth;
-        ensoOverlay.classList.add('is-visible');
         let finished = false;
+        let fallbackTimer = null;
+        let safetyTimer = null;
+        const cleanup = () => {
+            ensoOverlay.removeEventListener('click', onSkip);
+            ensoVideo.removeEventListener('ended', finish);
+            ensoVideo.removeEventListener('timeupdate', onTimeUpdate);
+            ensoVideo.removeEventListener('error', onError);
+            if (fallbackTimer) clearTimeout(fallbackTimer);
+            if (safetyTimer) clearTimeout(safetyTimer);
+        };
         const finish = () => {
             if (finished) return;
             finished = true;
-            clearTimeout(timer);
-            ensoOverlay.removeEventListener('click', finish);
-            ensoOverlay.classList.remove('is-visible');
-            setTimeout(() => {
-                ensoOverlay.style.display = 'none';
-                resolve();
-            }, 600);
+            cleanup();
+            resolve();
         };
-        const timer = setTimeout(finish, 2600);
-        ensoOverlay.addEventListener('click', finish);
+        const onSkip = () => finish();
+        const onTimeUpdate = () => {
+            if (earlyWhiteoutSec > 0 && ensoVideo.duration &&
+                ensoVideo.duration - ensoVideo.currentTime <= earlyWhiteoutSec) {
+                finish();
+            }
+        };
+        const showFallback = () => {
+            if (finished) return;
+            ensoOverlay.classList.remove('is-video');
+            ensoOverlay.classList.add('is-fallback');
+            fallbackTimer = setTimeout(finish, 2600);
+        };
+        const onError = () => showFallback();
+        ensoOverlay.addEventListener('click', onSkip);
+        ensoVideo.addEventListener('ended', finish);
+        ensoVideo.addEventListener('timeupdate', onTimeUpdate);
+        ensoVideo.addEventListener('error', onError);
+        // 万一再生が始まらなくても詰まらないように
+        safetyTimer = setTimeout(() => {
+            if (ensoVideo.readyState < 2) showFallback();
+            else finish();
+        }, 12000);
+        const playPromise = ensoVideo.play();
+        if (playPromise && playPromise.catch) {
+            playPromise.catch(() => {
+                // 音あり自動再生がブロックされたら、mutedで開始してから音を有効化する
+                ensoVideo.muted = true;
+                const retryPromise = ensoVideo.play();
+                if (retryPromise && retryPromise.catch) {
+                    retryPromise.then(() => { ensoVideo.muted = false; }).catch(() => showFallback());
+                }
+            });
+        }
     });
+}
+
+// 曲タイトルカード（title_BG＋曲名）を表示してクリックを待つ
+function waitSongTitleCard(songTitle) {
+    return new Promise((resolve) => {
+        ensoVideo.pause();
+        ensoOverlay.classList.remove('is-video', 'is-fallback');
+        ensoOverlay.classList.add('is-song-title');
+        ensoSongTitle.textContent = songTitle || '';
+        ensoOverlay.style.display = 'flex';
+        ensoOverlay.classList.add('is-visible');
+        const onClick = () => {
+            ensoOverlay.removeEventListener('click', onClick);
+            resolve();
+        };
+        ensoOverlay.addEventListener('click', onClick);
+    });
+}
+
+// 演奏前：ホワイトアウト → enso_front.mp4 → ホワイトアウト → 曲タイトル → クリックで演奏へ
+async function showEnsoFrontSequence(songTitle) {
+    await fadeWhiteIn();
+    storyOverlay.style.display = 'none';
+    setupEnsoVideo('mp4/enso_front.mp4', 'images/enso_front.png');
+    await fadeWhiteOut();
+    await waitEnsoVideo(0);
+    await fadeWhiteIn();
+    const titlePromise = waitSongTitleCard(songTitle);
+    await fadeWhiteOut();
+    await titlePromise;
+    hideEnsoOverlay();
+}
+
+// 演奏後：ホワイトアウト → enso_end.mp4（終わり切る前にホワイトアウト）
+// 戻った先（ノベル）の表示と fadeWhiteOut は呼び出し側で行う
+async function showEnsoEndSequence() {
+    await fadeWhiteIn();
+    resultOverlay.style.display = 'none';
+    setupEnsoVideo('mp4/enso_end.mp4', 'images/enso_end.png');
+    await fadeWhiteOut();
+    await waitEnsoVideo(WHITEOUT_MS / 1000 + 0.2);
+    await fadeWhiteIn();
+    hideEnsoOverlay();
 }
 
 function startStory() {
@@ -2390,11 +2564,15 @@ function startStory() {
 
 function endStoryToTitle() {
     clearStoryTimers();
+    blackoutDiv.classList.remove('is-active');
+    storyBlackoutApplied = false;
+    storyBlackoutTransition = false;
     storyActive = false;
     storyWaitingResult = false;
     storyOverlay.classList.remove('mode-cinematic');
     storyCinematicDiv.classList.remove('is-visible', 'is-fading-out');
     hideStoryCast();
+    storyLightDiv.classList.remove('is-visible');
     resetStoryBackground();
     stopAllStoryBgm();
     storyOverlay.style.display = 'none';
@@ -2415,9 +2593,8 @@ async function storyPlaySong(step) {
         document.body.classList.remove('mode-free');
         document.body.classList.add('mode-rhythm');
         if (!loadMidiData(buffer, step.songTitle)) throw new Error('load failed');
-        storyOverlay.style.display = 'none';
         storyWaitingResult = true;
-        await showEnsoCutscene('images/enso_front.png');
+        await showEnsoFrontSequence(step.songTitle);
         togglePlayback();
     } catch (err) {
         console.error(err);
@@ -2429,13 +2606,14 @@ async function storyPlaySong(step) {
 
 function advanceStory() {
     if (!storyActive || storyOverlay.style.display !== 'flex') return;
+    if (storyBlackoutTransition) return;
     clearStoryTimers();
     const step = STORY_STEPS[storyIndex];
     if (step.type === 'play' && !storyPlayFailed) {
         storyPlaySong(step);
         return;
     }
-    if (step.type === 'end') {
+    if (step.type === 'end' || step.finalLine) {
         endStoryToTitle();
         return;
     }

@@ -1253,7 +1253,7 @@ body.mode-rhythm #hud {
     background-image: url('images/1_2BG.png');
 }
 
-/* ストーリー演奏前後の静止画演出 */
+/* ストーリー演奏前後の動画演出＋ホワイトアウト */
 #enso-overlay {
     position: fixed;
     inset: 0;
@@ -1272,20 +1272,75 @@ body.mode-rhythm #hud {
     opacity: 1;
 }
 
+#enso-video,
 #enso-image {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: none;
+}
+
+#enso-overlay.is-video #enso-video,
+#enso-overlay.is-fallback #enso-image {
     display: block;
 }
 
-#enso-overlay.is-visible #enso-image {
-    animation: enso-zoom 3.2s ease-out forwards;
+#enso-overlay.is-song-title {
+    background-image: url('images/title_BG.jpeg');
+    background-size: cover;
+    background-position: center;
 }
 
-@keyframes enso-zoom {
-    from { transform: scale(1); }
-    to { transform: scale(1.06); }
+#enso-song-card {
+    position: relative;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    text-align: center;
+    padding: 24px;
+}
+
+#enso-overlay.is-song-title #enso-song-card {
+    display: flex;
+}
+
+#enso-overlay.is-song-title #enso-hint {
+    display: none;
+}
+
+#enso-song-title {
+    font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
+    font-size: clamp(48px, 10vw, 96px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #fff8e7;
+    text-shadow: 0 2px 18px rgba(20, 14, 48, 0.75), 0 0 42px rgba(255, 214, 140, 0.45);
+}
+
+#enso-song-hint {
+    font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
+    font-size: clamp(15px, 2.4vw, 20px);
+    letter-spacing: 0.2em;
+    color: rgba(255, 248, 231, 0.92);
+    text-shadow: 0 1px 8px rgba(20, 14, 48, 0.8);
+}
+
+#whiteout {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.7s ease;
+}
+
+#whiteout.is-active {
+    opacity: 1;
 }
 
 #enso-hint {
@@ -1298,4 +1353,77 @@ body.mode-rhythm #hud {
     color: rgba(243, 228, 196, 0.85);
     text-shadow: 0 1px 6px rgba(8, 6, 16, 0.8);
     pointer-events: none;
+}
+
+/* その話の最後のセリフ：ピノ中央・大きめ、右に「だい○話　おわり」 */
+#story-stage.is-final #story-pino {
+    left: 50%;
+    width: min(clamp(380px, 64vh, 660px), 74vw);
+    transition: opacity 0.35s ease, transform 0.6s ease, visibility 0.35s ease, filter 0.35s ease, left 0.6s ease, width 0.6s ease;
+}
+
+#story-stage.is-final #story-pino.is-visible {
+    transform: translateX(-50%) translateY(0);
+}
+
+#story-end-text {
+    position: absolute;
+    right: clamp(20px, 7vw, 120px);
+    top: 34%;
+    font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
+    font-size: clamp(24px, 3.8vw, 44px);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #fbf8f2;
+    text-shadow: 0 2px 18px rgba(8, 6, 16, 0.92), 0 0 2px rgba(255, 250, 240, 0.28);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 1.2s ease 0.3s, transform 1.2s ease 0.3s, visibility 1.2s ease 0.3s;
+    pointer-events: none;
+}
+
+#story-end-text.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* 店→広場の場面転換の暗転（キャラ含めてフェード） */
+#blackout {
+    position: fixed;
+    inset: 0;
+    z-index: 119;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.65s ease;
+}
+
+#blackout.is-active {
+    opacity: 1;
+}
+
+/* 暗転中の背景即時切替用 */
+#story-bg.is-instant .story-bg-layer {
+    transition: none;
+}
+
+/* 演奏後の光オーバーレイ（光の楽譜＋音符。背景の上、テキストボックスの下） */
+#story-light {
+    position: absolute;
+    inset: -3%;
+    z-index: 1;
+    pointer-events: none;
+    background: url('images/light_notes.png') center / cover no-repeat;
+    opacity: 0;
+    transition: opacity 1.6s ease;
+}
+#story-light.is-visible {
+    opacity: 0.85;
+    animation: story-light-drift 18s ease-in-out infinite alternate;
+}
+@keyframes story-light-drift {
+    from { transform: translateX(-1.2%) translateY(0.4%) scale(1.02); filter: brightness(0.92); }
+    to { transform: translateX(1.2%) translateY(-0.4%) scale(1.05); filter: brightness(1.1); }
 }
