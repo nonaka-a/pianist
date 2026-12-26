@@ -416,6 +416,7 @@ const btnPlay = document.getElementById('btn-play');
 const btnSave = document.getElementById('btn-save');
 const btnList = document.getElementById('btn-list');
 const btnFullscreen = document.getElementById('btn-fullscreen');
+const btnTitleFullscreen = document.getElementById('btn-title-fullscreen');
 const statusDiv = document.getElementById('status');
 const selectLeftColor = document.getElementById('select-left-color');
 const selectRightColor = document.getElementById('select-right-color');
@@ -445,6 +446,7 @@ btnSave.addEventListener('click', saveCurrentScore);
 btnList.addEventListener('click', openScoreModal);
 btnCloseModal.addEventListener('click', closeScoreModal);
 btnFullscreen.addEventListener('click', toggleFullscreen);
+if (btnTitleFullscreen) btnTitleFullscreen.addEventListener('click', toggleFullscreen);
 
 let playAccompaniment = true; // falseなら伴奏は自動演奏（判定対象外）
 // ストーリー演奏の難易度（かんたん／ノーマル）。初期値はかんたん、前回の選択を覚える
@@ -955,23 +957,25 @@ function allNotesOffEx() {
     }
 }
 
+function updateFullscreenButtons() {
+    const label = document.fullscreenElement ? "全画面解除" : "全画面表示";
+    btnFullscreen.textContent = label;
+    if (btnTitleFullscreen) btnTitleFullscreen.textContent = label;
+}
+
 function toggleFullscreen() {
     if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().then(() => {
-            btnFullscreen.textContent = "全画面解除";
-        }).catch(err => {
+        document.documentElement.requestFullscreen().then(updateFullscreenButtons).catch(err => {
             console.error(`フルスクリーンエラー: ${err.message}`);
         });
     } else {
         document.exitFullscreen();
-        btnFullscreen.textContent = "全画面表示";
+        updateFullscreenButtons();
     }
 }
 
 document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement) {
-        btnFullscreen.textContent = "全画面表示";
-    }
+    updateFullscreenButtons();
     setTimeout(resizeCanvas, 100);
 });
 
