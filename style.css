@@ -112,12 +112,6 @@ button:disabled {
     color: #fff;
 }
 
-#btn-fullscreen {
-    background: linear-gradient(180deg, #4db4d4 0%, #2a83a3 100%);
-    border-color: rgba(202, 242, 255, 0.6);
-    color: #fff;
-}
-
 #btn-settings {
     margin-left: auto;
 }
@@ -637,7 +631,7 @@ body.mode-rhythm #hud {
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 90;
+    z-index: 95;
 }
 
 #settings-box {
@@ -666,15 +660,18 @@ body.mode-rhythm #hud {
 }
 
 #btn-close-settings {
-    background: none;
-    border: none;
-    box-shadow: none;
+    background: linear-gradient(180deg, #4db4d4 0%, #2a83a3 100%);
+    border: 1px solid rgba(202, 242, 255, 0.6);
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(16, 14, 32, 0.32);
     font-size: 24px;
-    padding: 0 6px;
-    color: #d0c7e8;
+    line-height: 1;
+    padding: 2px 14px 6px;
+    color: #fff;
 }
 
 #btn-close-settings:hover {
+    background: linear-gradient(180deg, #63c3df 0%, #3596b8 100%);
     color: #fff;
 }
 

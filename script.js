@@ -635,6 +635,9 @@ document.getElementById('select-speed').addEventListener('change', (e) => {
 document.getElementById('btn-settings').addEventListener('click', () => {
     settingsOverlay.style.display = 'flex';
 });
+document.getElementById('btn-pause-settings').addEventListener('click', () => {
+    settingsOverlay.style.display = 'flex';
+});
 document.getElementById('btn-close-settings').addEventListener('click', () => {
     settingsOverlay.style.display = 'none';
 });
@@ -2837,6 +2840,16 @@ function startStory() {
     showStoryStep();
 }
 
+let storyEnding = false;
+async function endStoryWithWhiteout() {
+    if (storyEnding) return;
+    storyEnding = true;
+    await fadeWhiteIn();
+    endStoryToTitle();
+    await fadeWhiteOut();
+    storyEnding = false;
+}
+
 function endStoryToTitle() {
     clearStoryTimers();
     blackoutDiv.classList.remove('is-active');
@@ -2893,7 +2906,7 @@ async function storyPlaySong(step) {
 }
 
 function advanceStory() {
-    if (!storyActive || storyOverlay.style.display !== 'flex') return;
+    if (!storyActive || storyEnding || storyOverlay.style.display !== 'flex') return;
     if (storyBlackoutTransition) return;
     clearStoryTimers();
     const step = STORY_STEPS[storyIndex];
@@ -2902,12 +2915,12 @@ function advanceStory() {
         return;
     }
     if (step.type === 'end' || step.finalLine) {
-        endStoryToTitle();
+        endStoryWithWhiteout();
         return;
     }
     storyIndex++;
     if (storyIndex >= STORY_STEPS.length) {
-        endStoryToTitle();
+        endStoryWithWhiteout();
         return;
     }
     showStoryStep();
