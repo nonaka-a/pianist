@@ -15,7 +15,7 @@ const STORY_EP3_STEPS = [
     { bg: 9, blackoutBefore: true, speaker: 'ピノ', emotion: 'worried', cast: { 'ピノ': 'worried', 'おじいちゃん': 'default' }, text: '「わー！おじいちゃん、おばあちゃんがいっぱい…ちょっときんちょうしてきた…」' },
     { bg: 9, speaker: 'おじいちゃん', cast: { 'ピノ': 'worried', 'おじいちゃん': 'default' }, text: '「みんな、今日はクリスマスプレゼントを１つ。ピアニストのピノちゃんがピアノをひいてくれるぞい」' },
     { bg: 9, se: 'sound/kansei1.mp3', speaker: 'ト書き', cast: { 'ピノ': 'surprised', 'おじいちゃん': 'default' }, text: 'ぱちぱちぱち！' },
-    { bg: 9, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default', 'おじいちゃん': 'default' }, text: '「みなさん、メリークリスマス！\n今日は2曲披露したいと思います！では、まず一曲目、聞いてください」' },
+    { bg: 9, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default', 'おじいちゃん': 'default' }, text: '「みなさん、メリークリスマス！\n今日は2曲ひろうしたいと思います！では、まず一曲目、聞いてください」' },
     { bg: 9, type: 'play', cast: { 'ピノ': 'default', 'おじいちゃん': 'default' }, text: '♪ えんそう：クリスマスの曲 1つ目 ♪', songFile: 'jingle.mid', songTitle: 'ジングルベル' },
     { bg: 9, light: true, se: 'sound/kansei1.mp3', speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default', 'おじいちゃん': 'default' }, text: '「よろこんでもらえて、うれしいです！\nつぎの曲も、みんなで楽しみましょう」' },
     { bg: 9, light: true, type: 'play', cast: { 'ピノ': 'default', 'おじいちゃん': 'default' }, text: '♪ えんそう：クリスマスの曲 2つ目 ♪', songFile: 'silent.mid', songTitle: 'きよしこの夜', skipFrontVideo: true },
