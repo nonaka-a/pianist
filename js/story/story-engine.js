@@ -450,13 +450,16 @@ function waitSongTitleCard(songTitle) {
 }
 
 // 演奏前：ホワイトアウト → enso_front.mp4 → ホワイトアウト → 曲タイトル → クリックで演奏へ
-async function showEnsoFrontSequence(songTitle) {
+// skipFrontVideo指定時は動画を省略し、ホワイトアウトから直接曲タイトルへつなぐ
+async function showEnsoFrontSequence(songTitle, skipFrontVideo = false) {
     await fadeWhiteIn();
     storyOverlay.style.display = 'none';
-    setupEnsoVideo('mp4/enso_front.mp4', 'images/BGpng/enso_front.png');
-    await fadeWhiteOut();
-    await waitEnsoVideo(0);
-    await fadeWhiteIn();
+    if (!skipFrontVideo) {
+        setupEnsoVideo('mp4/enso_front.mp4', 'images/BGpng/enso_front.png');
+        await fadeWhiteOut();
+        await waitEnsoVideo(0);
+        await fadeWhiteIn();
+    }
     const titlePromise = waitSongTitleCard(songTitle);
     await fadeWhiteOut();
     const difficulty = await titlePromise;
@@ -636,7 +639,7 @@ async function storyPlaySong(step) {
         document.body.classList.add('mode-rhythm', 'story-performance');
         if (!loadMidiData(buffer, step.songTitle, meterHint)) throw new Error('load failed');
         storyWaitingResult = true;
-        await showEnsoFrontSequence(step.songTitle);
+        await showEnsoFrontSequence(step.songTitle, step.skipFrontVideo === true);
         storyPlayStarting = false;
         togglePlayback();
     } catch (err) {
