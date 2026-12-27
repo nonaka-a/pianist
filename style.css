@@ -1906,3 +1906,32 @@ button {
 
 /* おじいちゃん（車椅子・3表情） */
 #story-ojichan { aspect-ratio: 386 / 580; }
+
+/* 9：3話 クリスマス会場（止め） */
+.story-bg-9 {
+    background-image: url('images/3_1BG.jpg');
+}
+
+/* 話数選択カードを2列に（3話は1話の下、2話は右列） */
+.episode-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 300px));
+    justify-content: center;
+    width: 100%;
+}
+.episode-card {
+    width: auto;
+}
+.episode-card[data-episode="3"] {
+    background: linear-gradient(165deg, rgba(94, 42, 58, 0.92) 0%, rgba(76, 32, 52, 0.92) 55%, rgba(60, 26, 48, 0.92) 100%);
+}
+@media (max-width: 760px) {
+    .episode-cards {
+        flex-direction: initial;
+        align-items: initial;
+        gap: 16px;
+    }
+    .episode-card {
+        width: auto;
+    }
+}

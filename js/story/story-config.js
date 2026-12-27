@@ -4,7 +4,8 @@
 // js/story/episodes/epX.js を追加して index.html で読み込む。
 const STORY_EPISODES = [
     { id: 1, label: 'だい1話', title: 'ケンとバンのケンカ', available: true },
-    { id: 2, label: 'だい2話', title: 'おじいちゃんと星空', available: true }
+    { id: 2, label: 'だい2話', title: 'おじいちゃんと星空', available: true },
+    { id: 3, label: 'だい3話', title: 'クリスマス会', available: true }
 ];
 
 // 各話ファイル（js/story/episodes/epX.js）がここに台本配列を登録する
@@ -89,11 +90,11 @@ function preloadStoryVideos() {
 }
 
 const preloadStoryBg = () => {
-    ['images/opening1.jpeg', 'images/opening2.jpeg', 'images/opening3.jpeg', 'images/title_BG.jpeg', 'images/1_1BG.jpg', 'images/1_2BG.jpg', 'images/2_1BG.jpg', 'images/2_2BG.jpg', 'images/ken_sprite_sheet.png', 'images/ban_sprite_sheet.png', 'images/ojichan_sprite_sheet.png', 'images/BGpng/enso_front.png', 'images/BGpng/enso_end.png', 'images/light_notes.png'].forEach((src) => {
+    ['images/opening1.jpeg', 'images/opening2.jpeg', 'images/opening3.jpeg', 'images/title_BG.jpeg', 'images/1_1BG.jpg', 'images/1_2BG.jpg', 'images/2_1BG.jpg', 'images/2_2BG.jpg', 'images/3_1BG.jpg', 'images/pino_santa.png', 'images/ken_sprite_sheet.png', 'images/ban_sprite_sheet.png', 'images/ojichan_sprite_sheet.png', 'images/BGpng/enso_front.png', 'images/BGpng/enso_end.png', 'images/light_notes.png'].forEach((src) => {
         const img = new Image();
         img.src = src;
     });
-    ['sound/door_bell_chiming.mp3'].forEach((src) => {
+    ['sound/door_bell_chiming.mp3', 'sound/kansei1.mp3'].forEach((src) => {
         const audio = new Audio(src);
         audio.preload = 'auto';
     });

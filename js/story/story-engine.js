@@ -118,6 +118,12 @@ function showStoryCast(step) {
             div.classList.remove('is-visible', 'is-dim');
         }
     });
+    // サンタ衣装のピノ（3話ラストのみ、単体画像で表示）
+    if (step.santa === true && Object.prototype.hasOwnProperty.call(cast, 'ピノ')) {
+        storyPinoDiv.style.backgroundImage = 'url(images/pino_santa.png)';
+        storyPinoDiv.style.backgroundSize = 'contain';
+        storyPinoDiv.style.backgroundPosition = 'center bottom';
+    }
     storyStageDiv.classList.toggle('has-other', hasOther);
     // その話の最後のセリフ：ピノ中央・大きめ、右に終幕文字
     storyStageDiv.classList.toggle('is-final', step.finalLine === true);
@@ -192,7 +198,7 @@ function showStoryStep() {
         stopStoryBgm();
         stopStoryEp1Bgm(false);
         startStorySuzumuaiBgm();
-    } else if ((step.bg >= 5 && step.bg <= 8) && !step.stopBgm) {
+    } else if ((step.bg >= 5 && step.bg <= 9) && !step.stopBgm) {
         stopStorySuzumuaiBgm(false);
         startStoryEp1Bgm();
     }
