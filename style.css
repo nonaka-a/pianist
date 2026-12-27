@@ -1194,12 +1194,19 @@ body.mode-rhythm #hud {
     background-position: center;
     background-repeat: no-repeat;
     opacity: 0;
-    transition: opacity 1.5s ease;
-    will-change: opacity, transform;
+    visibility: hidden;
+    transition: opacity 1.5s ease, visibility 0s linear 1.5s;
 }
 
 .story-bg-layer.is-active {
     opacity: 1;
+    visibility: visible;
+    transition: opacity 1.5s ease, visibility 0s;
+}
+
+.story-bg-layer.is-active,
+.story-bg-layer.is-moving {
+    will-change: opacity, transform;
 }
 
 /* 1：止め */
@@ -1431,11 +1438,16 @@ body.mode-rhythm #hud {
 }
 #story-light.is-visible {
     opacity: 0.85;
+    will-change: transform, opacity;
     animation: story-light-drift 18s ease-in-out infinite alternate;
 }
 @keyframes story-light-drift {
-    from { transform: translateX(-1.2%) translateY(0.4%) scale(1.02); filter: brightness(0.92); }
-    to { transform: translateX(1.2%) translateY(-0.4%) scale(1.05); filter: brightness(1.1); }
+    from { transform: translateX(-1.2%) translateY(0.4%) scale(1.02); }
+    to { transform: translateX(1.2%) translateY(-0.4%) scale(1.05); }
+}
+@keyframes title-light-drift {
+    from { transform: translateX(-1.2%) translateY(0.4%) scale(1.02); opacity: 0.48; }
+    to { transform: translateX(1.2%) translateY(-0.4%) scale(1.05); opacity: 0.62; }
 }
 
 /* ストーリー演奏のかんたん／ノーマル選択（曲タイトルカード） */
@@ -1626,7 +1638,8 @@ body.story-performance #file-label {
     pointer-events: none;
     background: url('images/light_notes.png') center / cover no-repeat;
     opacity: 0.55;
-    animation: story-light-drift 18s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+    animation: title-light-drift 18s ease-in-out infinite alternate;
 }
 #title-overlay > * {
     position: relative;
