@@ -1558,9 +1558,24 @@ function checkMisses(currentPlayTime) {
     if (changed) updateHud();
 }
 
+// リザルト演出：数値を順にカウントアップし、最後にランクが浮かび上がる。
+// 演出中のクリック／タップ／鍵盤入力は「全表示」へのスキップで、閉じる操作とは分ける。
+let resultAnimation = null;
+let resultClosing = false;
+
+function finishResultAnimation() {
+    if (!resultAnimation) return false;
+    const anim = resultAnimation;
+    resultAnimation = null;
+    cancelAnimationFrame(anim.rafId);
+    anim.applyFinal();
+    return true;
+}
+
 function showResult() {
     const total = judgeCounts.PERFECT + judgeCounts.GREAT + judgeCounts.GOOD + judgeCounts.MISS;
     if (total === 0) return;
+    finishResultAnimation();
     const accuracy = (judgeCounts.PERFECT * 1.0 + judgeCounts.GREAT * 0.7 + judgeCounts.GOOD * 0.4) / total;
     let rank, color;
     if (accuracy >= 0.95) { rank = 'S'; color = '#ffd54f'; }
@@ -1578,27 +1593,104 @@ function showResult() {
     const rankDiv = document.getElementById('result-rank');
     rankDiv.textContent = rank;
     rankDiv.style.color = color;
-    document.getElementById('result-score').textContent = gameScore.toLocaleString();
-    document.getElementById('result-perfect').textContent = judgeCounts.PERFECT;
-    document.getElementById('result-great').textContent = judgeCounts.GREAT;
-    document.getElementById('result-good').textContent = judgeCounts.GOOD;
-    document.getElementById('result-miss').textContent = judgeCounts.MISS;
-    document.getElementById('result-maxcombo').textContent = gameMaxCombo;
+    rankDiv.style.textShadow = `0 0 30px ${color}55`;
+
+    const scoreDiv = document.getElementById('result-score');
+    const items = [
+        { el: scoreDiv, row: scoreDiv, value: gameScore, duration: 550, format: (v) => Math.round(v).toLocaleString() },
+        { el: document.getElementById('result-perfect'), value: judgeCounts.PERFECT, duration: 220 },
+        { el: document.getElementById('result-great'), value: judgeCounts.GREAT, duration: 220 },
+        { el: document.getElementById('result-good'), value: judgeCounts.GOOD, duration: 220 },
+        { el: document.getElementById('result-miss'), value: judgeCounts.MISS, duration: 220 },
+        { el: document.getElementById('result-maxcombo'), value: gameMaxCombo, duration: 300 },
+    ];
+    items.forEach((item) => {
+        if (!item.row) item.row = item.el.closest('.result-row');
+        if (!item.format) item.format = (v) => String(Math.round(v));
+        item.el.textContent = item.format(0);
+        item.row.classList.add('result-pending');
+        item.row.classList.remove('result-active');
+    });
+
+    const startDelay = 150;
+    const gap = 60;
+    const rankDuration = 1200;
+    let cursor = startDelay;
+    items.forEach((item) => {
+        item.start = cursor;
+        cursor += item.duration + gap;
+    });
+    const rankStart = cursor;
+    const totalDuration = rankStart + rankDuration;
+
+    const applyFinal = () => {
+        items.forEach((item) => {
+            item.el.textContent = item.format(item.value);
+            item.row.classList.remove('result-pending', 'result-active');
+        });
+        rankDiv.style.opacity = '1';
+        rankDiv.style.transform = 'none';
+        resultOverlay.classList.remove('is-animating');
+        resultOverlay.classList.add('is-complete');
+    };
+
+    rankDiv.style.opacity = '0';
+    rankDiv.style.transform = 'none';
+    resultOverlay.classList.remove('is-complete');
+    resultOverlay.classList.add('is-animating');
     resultOverlay.style.display = 'flex';
+
+    const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+    const startedAt = performance.now();
+    const anim = { rafId: 0, applyFinal };
+    resultAnimation = anim;
+    const tick = (now) => {
+        if (resultAnimation !== anim) return;
+        const elapsed = now - startedAt;
+        items.forEach((item) => {
+            if (elapsed < item.start) return;
+            item.row.classList.remove('result-pending');
+            const t = Math.min(1, (elapsed - item.start) / item.duration);
+            item.row.classList.toggle('result-active', t < 1);
+            item.el.textContent = item.format(item.value * easeOut(t));
+        });
+        if (elapsed >= rankStart) {
+            const t = Math.min(1, (elapsed - rankStart) / rankDuration);
+            rankDiv.style.opacity = String(Math.min(1, t / 0.85));
+        }
+        if (elapsed >= totalDuration) {
+            resultAnimation = null;
+            applyFinal();
+            return;
+        }
+        anim.rafId = requestAnimationFrame(tick);
+    };
+    anim.rafId = requestAnimationFrame(tick);
 }
 
-document.getElementById('btn-result-close').addEventListener('click', async () => {
-    if (typeof storyActive !== 'undefined' && storyActive && storyWaitingResult) {
-        storyWaitingResult = false;
-        document.body.classList.remove('story-performance');
-        await showEnsoEndSequence();
-        storyIndex++;
-        showStoryStep();
-        await fadeWhiteOut();
-    } else {
-        resultOverlay.style.display = 'none';
+async function closeResult() {
+    // 演出中は閉じずに全表示へスキップする
+    if (finishResultAnimation()) return;
+    if (resultClosing) return;
+    resultClosing = true;
+    try {
+        if (typeof storyActive !== 'undefined' && storyActive && storyWaitingResult) {
+            storyWaitingResult = false;
+            document.body.classList.remove('story-performance');
+            await showEnsoEndSequence();
+            storyIndex++;
+            showStoryStep();
+            await fadeWhiteOut();
+        } else {
+            resultOverlay.style.display = 'none';
+        }
+    } finally {
+        resultClosing = false;
     }
-});
+}
+
+// 閉じるボタンも含め、リザルト画面のクリック／タップはここで受ける（1回だけ処理）
+resultOverlay.addEventListener('click', () => { closeResult(); });
 
 // --- 6. 新・高品位アコースティックピアノ合成エンジン (ユニゾン・動的フィルター・アタックノイズ) ---
 // 外部ファイルを一切使わず、ブラウザの計算だけで「太く硬いアタック」と「まろやかなグランドピアノの響き」を完全に両立させます。
@@ -2826,18 +2918,33 @@ async function showEnsoEndSequence() {
     hideEnsoOverlay();
 }
 
-function startStory() {
-    clearStoryTimers();
-    if (isPlaying) forceStopPlayback();
-    if (isRecording) toggleRecording();
-    releaseAllKeyboardNotes();
-    storyActive = true;
-    storyWaitingResult = false;
-    storyIndex = 0;
-    resetStoryBackground();
-    startStoryBgm();
-    titleOverlay.classList.add('hidden');
-    showStoryStep();
+let storyStarting = false;
+async function startStory() {
+    if (storyStarting || storyActive) return;
+    storyStarting = true;
+    titleOverlay.style.pointerEvents = 'none';
+    try {
+        // まずホワイトアウトして、白の中で画面を切り替える
+        await fadeWhiteIn();
+        clearStoryTimers();
+        if (isPlaying) forceStopPlayback();
+        if (isRecording) toggleRecording();
+        releaseAllKeyboardNotes();
+        storyActive = true;
+        storyWaitingResult = false;
+        storyIndex = 0;
+        resetStoryBackground();
+        titleOverlay.classList.add('hidden');
+        // 白が明け始めるタイミングでBGMとオープニングを開始する
+        // （fadeWhiteOutは白を外してから待つので、先に呼んでから開始処理を走らせる）
+        const whiteOutPromise = fadeWhiteOut();
+        startStoryBgm();
+        showStoryStep();
+        await whiteOutPromise;
+    } finally {
+        titleOverlay.style.pointerEvents = '';
+        storyStarting = false;
+    }
 }
 
 let storyEnding = false;
@@ -2959,9 +3066,8 @@ window.addEventListener('keydown', (e) => {
             return;
         }
         if (resultOverlay.style.display === 'flex') {
-            if (!storyActive || !storyWaitingResult) return;
             lastAdvanceAt = now;
-            document.getElementById('btn-result-close').click();
+            closeResult();
             return;
         }
         if (storyActive && storyOverlay.style.display === 'flex') {
