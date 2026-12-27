@@ -1630,37 +1630,28 @@ body.story-performance #file-label {
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
-/* タイトル画面右上の全画面ボタン（ゴシック調：紫＋金、控えめ） */
-#btn-title-fullscreen {
+/* タイトル画面・話数選択画面右上の全画面ボタン（「タイトル」ボタンと同意匠） */
+#btn-title-fullscreen, #btn-episode-fullscreen {
     position: absolute;
-    top: 18px;
+    top: 16px;
     right: 18px;
     z-index: 2;
     font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: #f0e0ba;
-    background: linear-gradient(165deg, rgba(69, 48, 114, 0.88) 0%, rgba(47, 28, 82, 0.88) 100%);
-    border: 1px solid rgba(216, 178, 106, 0.75);
-    border-radius: 6px;
-    padding: 9px 16px 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    padding: 7px 20px;
+    border-radius: 2px;
+    background: rgba(24, 19, 39, 0.72);
+    border: 1px solid rgba(212, 181, 122, 0.62);
+    color: #f3e4c4;
+    box-shadow: inset 0 0 0 1px rgba(255, 240, 204, 0.12), 0 4px 12px rgba(8, 6, 16, 0.45);
     cursor: pointer;
-    text-shadow: 0 1px 3px rgba(10, 4, 26, 0.8);
-    box-shadow:
-        inset 0 0 0 3px rgba(24, 14, 44, 0.45),
-        inset 0 0 0 4px rgba(216, 178, 106, 0.35),
-        0 6px 16px rgba(16, 8, 36, 0.45);
-    transition: filter 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
-#btn-title-fullscreen:hover {
-    filter: brightness(1.12);
-    border-color: #ecd29a;
-    box-shadow:
-        inset 0 0 0 3px rgba(24, 14, 44, 0.45),
-        inset 0 0 0 4px rgba(216, 178, 106, 0.5),
-        0 6px 16px rgba(16, 8, 36, 0.45),
-        0 0 14px rgba(216, 178, 106, 0.3);
+#btn-title-fullscreen:hover, #btn-episode-fullscreen:hover {
+    background: rgba(58, 45, 82, 0.86);
+    border-color: #eed49f;
+    color: #fffaf0;
 }
 
 /* Androidタブレット等でタップ時に画面が青く選択表示されるのを防ぐ */
@@ -1712,4 +1703,177 @@ button {
 @keyframes result-close-in {
     from { opacity: 0.35; transform: translateY(4px); }
     to { opacity: 1; transform: none; }
+}
+
+/* 話数選択画面（opening3背景＋ゴシック調カード） */
+#episode-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(22px, 4.5vh, 40px);
+    padding: 24px;
+    box-sizing: border-box;
+    overflow: hidden;
+    background:
+        linear-gradient(180deg, rgba(24, 16, 48, 0.42) 0%, rgba(24, 16, 48, 0.26) 45%, rgba(24, 16, 48, 0.5) 100%),
+        url('images/opening3.jpeg') center / cover no-repeat,
+        linear-gradient(180deg, #2a3668 0%, #4d3f7a 100%);
+    font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+}
+#episode-logo {
+    margin: 0;
+    font-size: clamp(34px, 6vw, 56px);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-indent: 0.18em;
+    text-align: center;
+    color: #ffffff;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(216, 178, 106, 0.85);
+    box-shadow: 0 5px 0 -4px rgba(216, 178, 106, 0.45);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.episode-cards {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.episode-card {
+    position: relative;
+    width: min(300px, 82vw);
+    padding: 30px 20px 26px;
+    font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #f6e7c1;
+    background: linear-gradient(165deg, rgba(69, 48, 114, 0.92) 0%, rgba(56, 37, 94, 0.92) 55%, rgba(47, 28, 82, 0.92) 100%);
+    border-radius: 6px;
+    border: 1px solid rgba(216, 178, 106, 0.85);
+    box-shadow:
+        inset 0 0 0 3px rgba(24, 14, 44, 0.55),
+        inset 0 0 0 4px rgba(216, 178, 106, 0.45),
+        inset 0 1px 0 rgba(255, 240, 200, 0.18),
+        0 10px 24px rgba(16, 8, 36, 0.5);
+    text-shadow: 0 1px 3px rgba(10, 4, 26, 0.8);
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+.episode-card[data-episode="2"] {
+    background: linear-gradient(165deg, rgba(74, 43, 84, 0.92) 0%, rgba(61, 32, 76, 0.92) 55%, rgba(52, 27, 66, 0.92) 100%);
+}
+.episode-card::before,
+.episode-card::after {
+    content: '';
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    background: #d8b26a;
+    transform: rotate(45deg);
+    box-shadow: 0 0 6px rgba(216, 178, 106, 0.8);
+    pointer-events: none;
+}
+.episode-card::before { top: 7px; left: 7px; }
+.episode-card::after { bottom: 7px; right: 7px; }
+.episode-card:hover {
+    transform: translateY(-3px);
+    border-color: #ecd29a;
+    filter: brightness(1.12);
+    box-shadow:
+        inset 0 0 0 3px rgba(24, 14, 44, 0.55),
+        inset 0 0 0 4px rgba(236, 210, 154, 0.7),
+        inset 0 1px 0 rgba(255, 240, 200, 0.25),
+        0 14px 30px rgba(16, 8, 36, 0.55),
+        0 0 18px rgba(216, 178, 106, 0.35);
+}
+.episode-card-label {
+    display: block;
+    font-size: clamp(24px, 3.4vw, 30px);
+}
+.episode-card-title {
+    display: block;
+    margin-top: 10px;
+    font-size: clamp(15px, 2.2vw, 18px);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: rgba(240, 224, 186, 0.85);
+}
+#episode-message {
+    min-height: 1.6em;
+    font-size: clamp(16px, 2.4vw, 20px);
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+    color: #f6e7c1;
+    text-shadow: 0 2px 8px rgba(8, 6, 16, 0.85);
+    opacity: 0;
+}
+#episode-message.is-visible {
+    opacity: 1;
+    transition: opacity 0.5s ease;
+}
+#btn-episode-title {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    z-index: 6;
+    font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    padding: 7px 20px;
+    border-radius: 2px;
+    background: rgba(24, 19, 39, 0.72);
+    border: 1px solid rgba(212, 181, 122, 0.62);
+    color: #f3e4c4;
+    box-shadow: inset 0 0 0 1px rgba(255, 240, 204, 0.12), 0 4px 12px rgba(8, 6, 16, 0.45);
+    cursor: pointer;
+}
+#btn-episode-title:hover {
+    background: rgba(58, 45, 82, 0.86);
+    border-color: #eed49f;
+    color: #fffaf0;
+}
+
+/* 話数選択画面: タイトルとカードを左半分に寄せ、右半分（ピノの顔）を空ける */
+#episode-overlay {
+    padding-right: calc(50vw + 12px);
+}
+#episode-logo {
+    max-width: 100%;
+    font-size: clamp(26px, 4.2vw, 56px);
+}
+.episode-cards {
+    flex-wrap: nowrap;
+    max-width: 100%;
+}
+.episode-card {
+    width: min(300px, calc(25vw - 36px));
+    box-sizing: border-box;
+}
+@media (max-width: 760px) {
+    .episode-cards {
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+    }
+    .episode-card {
+        width: min(300px, calc(50vw - 48px));
+        padding: 20px 14px 18px;
+    }
+}
+
+/* 話数選択画面右上の全画面ボタン（「タイトル」ボタンと同意匠、その左に配置） */
+#btn-episode-fullscreen {
+    top: 16px;
+    right: 118px;
+    z-index: 6;
 }

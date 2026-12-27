@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <title>PIANIST　ピアノ リズムゲーム</title>
-    <link rel="stylesheet" href="style.css?v=20261227-1544">
+    <link rel="stylesheet" href="style.css?v=20261227-1555">
 </head>
 
 <body class="mode-free">
@@ -18,6 +18,23 @@
             <button id="btn-mode-rhythm" class="btn-mode">リズムゲーム<small>MIDIファイルを読み込んで演奏</small></button>
             <button id="btn-mode-free" class="btn-mode">自由えんそう<small>自由に弾いて記録・再生</small></button>
         </div>
+    </div>
+
+    <div id="episode-overlay">
+        <button id="btn-episode-fullscreen" type="button">全画面表示</button>
+        <button id="btn-episode-title" type="button">タイトル</button>
+        <h1 id="episode-logo">ピアニスト　ピノ</h1>
+        <div class="episode-cards">
+            <button class="episode-card" type="button" data-episode="1">
+                <span class="episode-card-label">だい1話</span>
+                <span class="episode-card-title">ケンとバンのケンカ</span>
+            </button>
+            <button class="episode-card" type="button" data-episode="2">
+                <span class="episode-card-label">だい2話</span>
+                <span class="episode-card-title">おじいちゃんと星空</span>
+            </button>
+        </div>
+        <div id="episode-message" aria-live="polite"></div>
     </div>
 
     <div id="controls">
@@ -217,7 +234,7 @@
     <div id="blackout" aria-hidden="true"></div>
     <div id="whiteout" aria-hidden="true"></div>
 
-    <script src="script.js?v=20261227-1544"></script>
+    <script src="script.js?v=20261227-1554"></script>
 </body>
 
 </html>

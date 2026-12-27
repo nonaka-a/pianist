@@ -417,6 +417,7 @@ const btnSave = document.getElementById('btn-save');
 const btnList = document.getElementById('btn-list');
 const btnFullscreen = document.getElementById('btn-fullscreen');
 const btnTitleFullscreen = document.getElementById('btn-title-fullscreen');
+const btnEpisodeFullscreen = document.getElementById('btn-episode-fullscreen');
 const statusDiv = document.getElementById('status');
 const selectLeftColor = document.getElementById('select-left-color');
 const selectRightColor = document.getElementById('select-right-color');
@@ -447,6 +448,7 @@ btnList.addEventListener('click', openScoreModal);
 btnCloseModal.addEventListener('click', closeScoreModal);
 btnFullscreen.addEventListener('click', toggleFullscreen);
 if (btnTitleFullscreen) btnTitleFullscreen.addEventListener('click', toggleFullscreen);
+if (btnEpisodeFullscreen) btnEpisodeFullscreen.addEventListener('click', toggleFullscreen);
 
 let playAccompaniment = true; // falseなら伴奏は自動演奏（判定対象外）
 // ストーリー演奏の難易度（かんたん／ノーマル）。初期値はかんたん、前回の選択を覚える
@@ -708,6 +710,8 @@ window.addEventListener('keydown', (e) => {
     }
     // タイトル画面・譜面一覧表示中は演奏入力を受け付けない
     if (!titleOverlay.classList.contains('hidden')) return;
+    // 話数選択画面では鍵盤入力で誤って始まらないようにする
+    if (document.getElementById('episode-overlay').style.display === 'flex') return;
     if (modalOverlay.style.display === 'flex') return;
     if (document.getElementById('song-select-overlay').style.display === 'flex') return;
     if (document.getElementById('settings-overlay').style.display === 'flex') return;
@@ -1124,6 +1128,7 @@ function updateFullscreenButtons() {
     const label = document.fullscreenElement ? "全画面解除" : "全画面表示";
     btnFullscreen.textContent = label;
     if (btnTitleFullscreen) btnTitleFullscreen.textContent = label;
+    if (btnEpisodeFullscreen) btnEpisodeFullscreen.textContent = label;
 }
 
 function toggleFullscreen() {
@@ -1173,6 +1178,7 @@ btnModeFree.addEventListener('click', () => setMode('free'));
 btnTitle.addEventListener('click', () => {
     document.body.classList.remove('story-performance');
     if (typeof storyActive !== 'undefined') { storyActive = false; storyWaitingResult = false; storyOverlay.style.display = 'none'; if (typeof stopAllStoryBgm === 'function') stopAllStoryBgm(); else if (typeof stopStoryBgm === 'function') stopStoryBgm(); }
+    document.getElementById('episode-overlay').style.display = 'none';
     if (isPlaying) forceStopPlayback();
     if (isRecording) toggleRecording();
     releaseAllKeyboardNotes();
@@ -2651,7 +2657,7 @@ function showStoryStep() {
         storyCinematicChapterDiv.textContent = step.chapter || '';
         storyCinematicTextDiv.textContent = displayText;
         storyCinematicTextDiv.classList.toggle('is-title', step.type === 'title' || step.type === 'end' || step.cinematicTitle === true);
-        storyCinematicHintDiv.textContent = step.type === 'end' ? 'クリックで タイトルへ' : 'クリックで スキップ';
+        storyCinematicHintDiv.textContent = step.type === 'end' ? 'クリックで もどる' : 'クリックで スキップ';
 
         // フェード演出を再始動
         storyCinematicDiv.classList.remove('is-visible', 'is-fading-out');
@@ -2681,7 +2687,7 @@ function showStoryStep() {
                 if (!storyActive || storyOverlay.style.display !== 'flex') return;
                 storyIndex++;
                 if (storyIndex >= STORY_STEPS.length) {
-                    endStoryToTitle();
+                    endStoryToTitle('episode');
                     return;
                 }
                 showStoryStep();
@@ -2723,7 +2729,7 @@ function showStoryStep() {
     storyNameDiv.textContent = isNarration ? '' : step.speaker;
     storyTextDiv.textContent = isNarration ? step.text : step.text.replace(/^「([\s\S]*)」$/, '$1');
     storyTextDiv.classList.toggle('story-narration', isNarration);
-    storyNextDiv.textContent = step.finalLine ? 'クリックで タイトルへ' : 'クリックで つぎへ ▼';
+    storyNextDiv.textContent = step.finalLine ? 'クリックで もどる' : 'クリックで つぎへ ▼';
 }
 
 // 演奏前後の動画演出（ホワイトアウトで繋ぐ。クリックでスキップ）
@@ -2918,9 +2924,77 @@ async function showEnsoEndSequence() {
     hideEnsoOverlay();
 }
 
+// 話数選択画面。だい2話以降は本文ができたら available を true にし、
+// 開始処理を足す（今は「じゅんびちゅう」表示のみ）。
+const STORY_EPISODES = [
+    { id: 1, label: 'だい1話', title: 'ケンとバンのケンカ', available: true },
+    { id: 2, label: 'だい2話', title: 'おじいちゃんと星空', available: false }
+];
+const episodeOverlay = document.getElementById('episode-overlay');
+const episodeMessageDiv = document.getElementById('episode-message');
+let episodeTransition = false;
+const BLACKOUT_MS = 650;
+
+async function fadeBlackIn() {
+    blackoutDiv.classList.add('is-active');
+    await waitMs(BLACKOUT_MS);
+}
+
+async function fadeBlackOut() {
+    blackoutDiv.classList.remove('is-active');
+    await waitMs(BLACKOUT_MS);
+}
+
+// タイトル →（暗転）→ 話数選択
+async function openEpisodeSelect() {
+    if (episodeTransition || storyStarting || storyActive) return;
+    if (episodeOverlay.style.display === 'flex') return;
+    episodeTransition = true;
+    titleOverlay.style.pointerEvents = 'none';
+    try {
+        await fadeBlackIn();
+        episodeMessageDiv.textContent = '';
+        episodeOverlay.style.display = 'flex';
+        titleOverlay.classList.add('hidden');
+        await fadeBlackOut();
+    } finally {
+        titleOverlay.style.pointerEvents = '';
+        episodeTransition = false;
+    }
+}
+
+// 話数選択 →（暗転）→ タイトル
+async function closeEpisodeSelectToTitle() {
+    if (episodeTransition) return;
+    episodeTransition = true;
+    episodeOverlay.style.pointerEvents = 'none';
+    try {
+        await fadeBlackIn();
+        episodeOverlay.style.display = 'none';
+        titleOverlay.classList.remove('hidden');
+        await fadeBlackOut();
+    } finally {
+        episodeOverlay.style.pointerEvents = '';
+        episodeTransition = false;
+    }
+}
+
+function selectStoryEpisode(episodeId) {
+    if (episodeTransition || storyStarting || storyActive) return;
+    const episode = STORY_EPISODES.find((ep) => ep.id === episodeId);
+    if (!episode || !episode.available) {
+        episodeMessageDiv.textContent = 'じゅんびちゅう';
+        episodeMessageDiv.classList.remove('is-visible');
+        void episodeMessageDiv.offsetWidth;
+        episodeMessageDiv.classList.add('is-visible');
+        return;
+    }
+    startStory();
+}
+
 let storyStarting = false;
 async function startStory() {
-    if (storyStarting || storyActive) return;
+    if (storyStarting || storyActive || episodeTransition) return;
     storyStarting = true;
     titleOverlay.style.pointerEvents = 'none';
     try {
@@ -2934,6 +3008,7 @@ async function startStory() {
         storyWaitingResult = false;
         storyIndex = 0;
         resetStoryBackground();
+        episodeOverlay.style.display = 'none';
         titleOverlay.classList.add('hidden');
         // 白が明け始めるタイミングでBGMとオープニングを開始する
         // （fadeWhiteOutは白を外してから待つので、先に呼んでから開始処理を走らせる）
@@ -2952,12 +3027,14 @@ async function endStoryWithWhiteout() {
     if (storyEnding) return;
     storyEnding = true;
     await fadeWhiteIn();
-    endStoryToTitle();
+    endStoryToTitle('episode');
     await fadeWhiteOut();
     storyEnding = false;
 }
 
-function endStoryToTitle() {
+// destination: 'episode' = 話数選択画面へ戻る（見終わったとき）。
+// それ以外（途中の「タイトル」ボタン等）は従来通りタイトル画面へ。
+function endStoryToTitle(destination) {
     clearStoryTimers();
     blackoutDiv.classList.remove('is-active');
     storyBlackoutApplied = false;
@@ -2972,7 +3049,14 @@ function endStoryToTitle() {
     resetStoryBackground();
     stopAllStoryBgm();
     storyOverlay.style.display = 'none';
-    titleOverlay.classList.remove('hidden');
+    if (destination === 'episode') {
+        episodeMessageDiv.textContent = '';
+        episodeOverlay.style.display = 'flex';
+        titleOverlay.classList.add('hidden');
+    } else {
+        episodeOverlay.style.display = 'none';
+        titleOverlay.classList.remove('hidden');
+    }
 }
 
 let storyPlayStarting = false;
@@ -3033,7 +3117,11 @@ function advanceStory() {
     showStoryStep();
 }
 
-document.getElementById('btn-mode-story').addEventListener('click', startStory);
+document.getElementById('btn-mode-story').addEventListener('click', openEpisodeSelect);
+document.querySelectorAll('.episode-card').forEach((card) => {
+    card.addEventListener('click', () => selectStoryEpisode(Number(card.dataset.episode)));
+});
+document.getElementById('btn-episode-title').addEventListener('click', closeEpisodeSelectToTitle);
 storyOverlay.addEventListener('click', (e) => {
     if (e.target.id === 'btn-story-title') return;
     advanceStory();
