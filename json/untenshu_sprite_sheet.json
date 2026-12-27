@@ -1,0 +1,19 @@
+{
+  "image": "untenshu_sprite_sheet.png",
+  "frameWidth": 256,
+  "frameHeight": 580,
+  "frames": {
+    "default": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 580
+    },
+    "sad": {
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 580
+    }
+  }
+}

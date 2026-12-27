@@ -1935,3 +1935,16 @@ button {
         width: auto;
     }
 }
+
+/* うんてんしゅ（笑い／悲しみ） */
+#story-untenshu { aspect-ratio: 256 / 580; }
+
+/* 10：4話 駅のホーム（止め） */
+.story-bg-10 {
+    background-image: url('images/4_1BG.jpg');
+}
+
+/* 4話カード（2話の下・右列2段目） */
+.episode-card[data-episode="4"] {
+    background: linear-gradient(165deg, rgba(36, 64, 84, 0.92) 0%, rgba(30, 52, 74, 0.92) 55%, rgba(24, 40, 62, 0.92) 100%);
+}

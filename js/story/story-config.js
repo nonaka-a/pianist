@@ -5,7 +5,8 @@
 const STORY_EPISODES = [
     { id: 1, label: 'だい1話', title: 'ケンとバンのケンカ', available: true },
     { id: 2, label: 'だい2話', title: 'おじいちゃんと星空', available: true },
-    { id: 3, label: 'だい3話', title: 'クリスマス会', available: true }
+    { id: 3, label: 'だい3話', title: 'クリスマス会', available: true },
+    { id: 4, label: 'だい4話', title: '発車しないれっしゃ', available: true }
 ];
 
 // 各話ファイル（js/story/episodes/epX.js）がここに台本配列を登録する
@@ -72,7 +73,20 @@ const OJICHAN_SPRITE = {
         sad: { x: 772, y: 0 }
     }
 };
-const STORY_SPRITES = { 'ピノ': PINO_SPRITE, 'ケン': KEN_SPRITE, 'バン': BAN_SPRITE, 'おじいちゃん': OJICHAN_SPRITE };
+// うんてんしゅ（2種：笑い／悲しみ）
+// json/untenshu_sprite_sheet.json と同じ並び
+const UNTENSHA_SPRITE = {
+    src: 'images/untenshu_sprite_sheet.png',
+    frameW: 256,
+    frameH: 580,
+    cols: 2,
+    rows: 1,
+    frames: {
+        default: { x: 0, y: 0 },
+        sad: { x: 256, y: 0 }
+    }
+};
+const STORY_SPRITES = { 'ピノ': PINO_SPRITE, 'ケン': KEN_SPRITE, 'バン': BAN_SPRITE, 'おじいちゃん': OJICHAN_SPRITE, 'うんてんしゅ': UNTENSHA_SPRITE };
 
 // ストーリー背景を先読みしておく（ディゾルブ時に遅れないように）
 // 動画（MP4）はストーリー開始時に先読みし、非ストーリー時の負荷を抑える
@@ -90,7 +104,7 @@ function preloadStoryVideos() {
 }
 
 const preloadStoryBg = () => {
-    ['images/opening1.jpeg', 'images/opening2.jpeg', 'images/opening3.jpeg', 'images/title_BG.jpeg', 'images/1_1BG.jpg', 'images/1_2BG.jpg', 'images/2_1BG.jpg', 'images/2_2BG.jpg', 'images/3_1BG.jpg', 'images/pino_santa.png', 'images/ken_sprite_sheet.png', 'images/ban_sprite_sheet.png', 'images/ojichan_sprite_sheet.png', 'images/BGpng/enso_front.png', 'images/BGpng/enso_end.png', 'images/light_notes.png'].forEach((src) => {
+    ['images/opening1.jpeg', 'images/opening2.jpeg', 'images/opening3.jpeg', 'images/title_BG.jpeg', 'images/1_1BG.jpg', 'images/1_2BG.jpg', 'images/2_1BG.jpg', 'images/2_2BG.jpg', 'images/3_1BG.jpg', 'images/4_1BG.jpg', 'images/pino_santa.png', 'images/ken_sprite_sheet.png', 'images/ban_sprite_sheet.png', 'images/ojichan_sprite_sheet.png', 'images/untenshu_sprite_sheet.png', 'images/BGpng/enso_front.png', 'images/BGpng/enso_end.png', 'images/light_notes.png'].forEach((src) => {
         const img = new Image();
         img.src = src;
     });

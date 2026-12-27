@@ -62,7 +62,8 @@ const storyCharDivs = {
     'ピノ': storyPinoDiv,
     'ケン': document.getElementById('story-ken'),
     'バン': document.getElementById('story-ban'),
-    'おじいちゃん': document.getElementById('story-ojichan')
+    'おじいちゃん': document.getElementById('story-ojichan'),
+    'うんてんしゅ': document.getElementById('story-untenshu')
 };
 const storyEndTextDiv = document.getElementById('story-end-text');
 const storyNameDiv = document.getElementById('story-name');
@@ -198,7 +199,7 @@ function showStoryStep() {
         stopStoryBgm();
         stopStoryEp1Bgm(false);
         startStorySuzumuaiBgm();
-    } else if ((step.bg >= 5 && step.bg <= 9) && !step.stopBgm) {
+    } else if ((step.bg >= 5 && step.bg <= 10) && !step.stopBgm) {
         stopStorySuzumuaiBgm(false);
         startStoryEp1Bgm();
     }
