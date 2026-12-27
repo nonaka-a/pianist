@@ -1242,12 +1242,25 @@ body.mode-rhythm #hud {
 
 /* 5：1章 ピノのお店（止め） */
 .story-bg-5 {
-    background-image: url('images/1_1BG.png');
+    background-image: url('images/1_1BG.jpg');
 }
 
 /* 6：1章 町の広場（止め） */
 .story-bg-6 {
-    background-image: url('images/1_2BG.png');
+    background-image: url('images/1_2BG.jpg');
+}
+
+/* 7：2話 おじいちゃんの家・夜のにわ、星なし空（止め）
+   下部の屋根がテキストウィンドウに隠れないよう、上にずらして表示 */
+.story-bg-7 {
+    background-image: url('images/2_1BG.jpg');
+    transform: translateY(-16%);
+}
+
+/* 8：2話 おじいちゃんの家・夜のにわ、星あり空（止め） */
+.story-bg-8 {
+    background-image: url('images/2_2BG.jpg');
+    transform: translateY(-16%);
 }
 
 /* ストーリー演奏前後の動画演出＋ホワイトアウト */
@@ -1877,3 +1890,6 @@ button {
     right: 118px;
     z-index: 6;
 }
+
+/* おじいちゃん（車椅子・3表情） */
+#story-ojichan { aspect-ratio: 386 / 580; }

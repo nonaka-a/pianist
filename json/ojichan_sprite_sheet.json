@@ -1,0 +1,25 @@
+{
+  "image": "ojichan_sprite_sheet.png",
+  "frameWidth": 386,
+  "frameHeight": 580,
+  "frames": {
+    "default": {
+      "x": 0,
+      "y": 0,
+      "w": 386,
+      "h": 580
+    },
+    "surprised": {
+      "x": 386,
+      "y": 0,
+      "w": 386,
+      "h": 580
+    },
+    "sad": {
+      "x": 772,
+      "y": 0,
+      "w": 386,
+      "h": 580
+    }
+  }
+}

@@ -2264,7 +2264,7 @@ requestAnimationFrame(draw);
 // オープニング〜だい1しょう 1話：ケンとバンのケンカ
 // セリフは「Pianist 物語メモ（編集可）」の文面そのまま。
 // 演奏は既存のリズムゲームの仕組み（判定・結果画面）を使う。
-const STORY_STEPS = [
+const STORY_EP1_STEPS = [
     { speaker: 'ナレーション', cinematic: true, cinematicTitle: true, bg: 1, text: 'ピアニスト' },
     { speaker: 'ナレーション', cinematic: true, bg: 1, text: 'それは人々の心をいやす\nまほうの音色をあつかう者。' },
     { speaker: 'ナレーション', cinematic: true, bg: 1, text: 'かれらは人々のなやみを聞き、\nいやしの音色で人々をすくう。' },
@@ -2294,6 +2294,32 @@ const STORY_STEPS = [
     { bg: 6, light: true, speaker: 'ケン', cast: { 'ピノ': 'default', 'ケン': 'sad', 'バン': 'shy' }, text: '「ううん！ぼくも、ごめん！」' },
     { bg: 6, light: true, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default' }, finalLine: true, endText: 'だい1話　おわり', text: '「よかった。なかなおりできたね」' }
 ];
+// だい2話：おじいちゃんと星空
+// 背景：店=1_1BG.jpg（bg:5）、おじいちゃんの家は演奏前=2_1BG.jpg星なし（bg:7）、演奏後=2_2BG.jpg星あり（bg:8）。
+const STORY_EP2_STEPS = [
+    { bg: 4, type: 'title', chapter: 'だい1しょう：みならいピアニスト　ピノ', title: 'だい2話：おじいちゃんと星空' },
+    { bg: 5, speaker: 'ケン', cast: { 'ピノ': 'default', 'ケン': 'default' }, text: '「ふーん、じゃあピノはまだ『みならい』ピアニストなんだね。」' },
+    { bg: 5, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default', 'ケン': 'default' }, text: '「そうなの。いちにんまえになるには、『しけん』に　ごうかく　しないといけないんだって」' },
+    { bg: 5, se: 'sound/door_bell_chiming.mp3', speaker: 'ト書き', cast: { 'ピノ': 'default', 'ケン': 'default' }, text: 'カランコロン、ドアの鐘が鳴る。' },
+    { bg: 5, speaker: '先生', cast: { 'ピノ': 'default', 'ケン': 'default' }, text: '「あら、今度はバンじゃない。いらっしゃい」' },
+    { bg: 5, speaker: 'バン', cast: { 'ピノ': 'default', 'バン': 'worried' }, text: '「ピノ、おねがいがあるんだ」' },
+    { bg: 5, speaker: 'ピノ', emotion: 'worried', cast: { 'ピノ': 'worried', 'バン': 'worried' }, text: '「なあに、バン？」' },
+    { bg: 5, speaker: 'バン', cast: { 'ピノ': 'worried', 'バン': 'sad' }, text: '「じつはボクのおじいちゃん、さいきん元気がなくて…\nおじいちゃんは星空が大好きだから見せてあげたいけど。さいきんずっと星が見えなくてさ…」' },
+    { bg: 5, speaker: '先生', cast: { 'ピノ': 'surprised', 'バン': 'worried' }, text: '「なるほど。\nピアノできらきら星をひいたら、空に星がもどってくるかもしれないわね」' },
+    { bg: 5, speaker: 'バン', cast: { 'ピノ': 'default', 'バン': 'worried' }, text: '「ほんと？ ピノ！おねがいできる？」' },
+    { bg: 5, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default', 'バン': 'default' }, text: '「うん！まかせて！\nじゃあ、おじいちゃんの家に行こう！」' },
+    { bg: 7, blackoutBefore: true, speaker: 'おじいちゃん', cast: { 'ピノ': 'default', 'バン': 'default', 'おじいちゃん': 'sad' }, text: '「バン、ピノちゃん。どうしたんじゃ、こんな夜に」' },
+    { bg: 7, speaker: 'バン', cast: { 'ピノ': 'default', 'バン': 'default', 'おじいちゃん': 'sad' }, text: '「おじいちゃんに、星空を見せたくて」' },
+    { bg: 7, speaker: 'おじいちゃん', cast: { 'ピノ': 'worried', 'バン': 'worried', 'おじいちゃん': 'sad' }, text: '「星空か……見れたらうれしいが\nさいきんは、空を見ても星が見えんのう」' },
+    { bg: 7, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default', 'バン': 'default', 'おじいちゃん': 'sad' }, text: '「おじいちゃん、わたしにまかせて！\n聞いててください。きらきら星をひきますね」' },
+    { bg: 7, type: 'play', cast: { 'ピノ': 'default', 'バン': 'default', 'おじいちゃん': 'sad' }, text: '♪ えんそう：きらきら星 ♪', songFile: 'twinkle.mid', songTitle: 'きらきら星' },
+    { bg: 8, light: true, speaker: 'おじいちゃん', cast: { 'ピノ': 'default', 'バン': 'surprised', 'おじいちゃん': 'surprised' }, text: '「おお…星が…星がいっぱいじゃ。\nこんなにきれいな星空を見たのはひさしぶりじゃな…ははは」' },
+    { bg: 8, light: true, speaker: 'バン', cast: { 'ピノ': 'default', 'バン': 'default', 'おじいちゃん': 'default' }, text: '「やった！ おじいちゃん、わらった！」' },
+    { bg: 8, light: true, speaker: 'おじいちゃん', cast: { 'ピノ': 'shy', 'バン': 'default', 'おじいちゃん': 'default' }, text: '「ありがとう、バン。ピノちゃんも」' },
+    { bg: 8, light: true, speaker: 'ピノ', emotion: 'shy', cast: { 'ピノ': 'shy', 'バン': 'default', 'おじいちゃん': 'default' }, text: '「いえいえ！どういたしまして」' },
+    { bg: 8, light: true, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default' }, finalLine: true, endText: 'だい2話　おわり', text: '「よかった。星も、おじいちゃんの元気も、もどってきたね」' }
+];
+let currentStorySteps = STORY_EP1_STEPS;
 // スプライトシート（json/pino_sprite_sheet.json と同じ並び）
 const PINO_SPRITE = {
     src: 'images/pino_sprite_sheet.png',
@@ -2341,7 +2367,21 @@ const BAN_SPRITE = {
         shy: { x: 1110, y: 0 }
     }
 };
-const STORY_SPRITES = { 'ピノ': PINO_SPRITE, 'ケン': KEN_SPRITE, 'バン': BAN_SPRITE };
+// おじいちゃん（3種：笑／驚き／悲しい）
+// json/ojichan_sprite_sheet.json と同じ並び
+const OJICHAN_SPRITE = {
+    src: 'images/ojichan_sprite_sheet.png',
+    frameW: 386,
+    frameH: 580,
+    cols: 3,
+    rows: 1,
+    frames: {
+        default: { x: 0, y: 0 },
+        surprised: { x: 386, y: 0 },
+        sad: { x: 772, y: 0 }
+    }
+};
+const STORY_SPRITES = { 'ピノ': PINO_SPRITE, 'ケン': KEN_SPRITE, 'バン': BAN_SPRITE, 'おじいちゃん': OJICHAN_SPRITE };
 const storyOverlay = document.getElementById('story-overlay');
 const storyBgDiv = document.getElementById('story-bg');
 const storyLightDiv = document.getElementById('story-light');
@@ -2350,7 +2390,7 @@ let storyCurrentBg = 0;
 
 // ストーリー背景を先読みしておく（ディゾルブ時に遅れないように）
 const preloadStoryBg = () => {
-    ['images/opening1.jpeg', 'images/opening2.jpeg', 'images/opening3.jpeg', 'images/title_BG.jpeg', 'images/1_1BG.png', 'images/1_2BG.png', 'images/ken_sprite_sheet.png', 'images/ban_sprite_sheet.png', 'images/enso_front.png', 'images/enso_end.png', 'images/light_notes.png'].forEach((src) => {
+    ['images/opening1.jpeg', 'images/opening2.jpeg', 'images/opening3.jpeg', 'images/title_BG.jpeg', 'images/1_1BG.jpg', 'images/1_2BG.jpg', 'images/2_1BG.jpg', 'images/2_2BG.jpg', 'images/ken_sprite_sheet.png', 'images/ban_sprite_sheet.png', 'images/ojichan_sprite_sheet.png', 'images/enso_front.png', 'images/enso_end.png', 'images/light_notes.png'].forEach((src) => {
         const img = new Image();
         img.src = src;
     });
@@ -2462,6 +2502,18 @@ function stopStoryBgm() {
         storyBgm.currentTime = 0;
     });
 }
+// BGM_1を途中から再開する（2話・演奏後の星あり空の場面用）。
+// 再生中なら音量を戻すだけなので、ステップが進んでも頭に戻らない。
+function resumeStoryBgm() {
+    const audio = ensureStoryBgm();
+    if (!audio.paused) {
+        fadeStoryBgm(STORY_BGM_VOLUME, 1500);
+        return;
+    }
+    const playPromise = audio.play();
+    if (playPromise) playPromise.catch(() => {});
+    fadeStoryBgm(STORY_BGM_VOLUME, 1500);
+}
 
 // 1話BGM（sound/BGM_2nichijo.mp3）。本編開始からループ再生し、
 // 演奏中と1話終了後は止める。結果後に物語へ戻ると再開する。
@@ -2511,9 +2563,58 @@ function stopStoryEp1Bgm(resetPosition) {
         if (resetPosition) storyEp1Bgm.currentTime = 0;
     });
 }
+// 2話・おじいちゃんの家BGM（sound/suzumuai.mp3）。星なし空の場面に
+// 移動したら日常BGMからクロスフェードする。演奏後（星あり空）はBGM_1。
+let storySuzumuaiBgm = null;
+let storySuzumuaiBgmFadeTimer = null;
+function ensureStorySuzumuaiBgm() {
+    if (!storySuzumuaiBgm) {
+        storySuzumuaiBgm = new Audio('sound/suzumuai.mp3');
+        storySuzumuaiBgm.loop = true;
+        storySuzumuaiBgm.preload = 'auto';
+        storySuzumuaiBgm.volume = 0;
+    }
+    return storySuzumuaiBgm;
+}
+function fadeStorySuzumuaiBgm(targetVolume, durationMs, onDone) {
+    const audio = ensureStorySuzumuaiBgm();
+    if (storySuzumuaiBgmFadeTimer) {
+        clearInterval(storySuzumuaiBgmFadeTimer);
+        storySuzumuaiBgmFadeTimer = null;
+    }
+    const startVolume = audio.volume;
+    const startTime = performance.now();
+    storySuzumuaiBgmFadeTimer = setInterval(() => {
+        const t = Math.min(1, (performance.now() - startTime) / durationMs);
+        audio.volume = startVolume + (targetVolume - startVolume) * t;
+        if (t >= 1) {
+            clearInterval(storySuzumuaiBgmFadeTimer);
+            storySuzumuaiBgmFadeTimer = null;
+            if (onDone) onDone();
+        }
+    }, 50);
+}
+function startStorySuzumuaiBgm() {
+    const audio = ensureStorySuzumuaiBgm();
+    if (!audio.paused) {
+        fadeStorySuzumuaiBgm(STORY_BGM_VOLUME, 1500);
+        return;
+    }
+    const playPromise = audio.play();
+    if (playPromise) playPromise.catch(() => {});
+    fadeStorySuzumuaiBgm(STORY_BGM_VOLUME, 1500);
+}
+function stopStorySuzumuaiBgm(resetPosition) {
+    if (!storySuzumuaiBgm || storySuzumuaiBgm.paused) return;
+    fadeStorySuzumuaiBgm(0, 1500, () => {
+        storySuzumuaiBgm.pause();
+        if (resetPosition) storySuzumuaiBgm.currentTime = 0;
+    });
+}
 function stopAllStoryBgm() {
     stopStoryBgm();
     stopStoryEp1Bgm(true);
+    stopStorySuzumuaiBgm(true);
 }
 const storyChapterDiv = document.getElementById('story-chapter');
 const storyCinematicDiv = document.getElementById('story-cinematic');
@@ -2525,7 +2626,8 @@ const storyPinoDiv = document.getElementById('story-pino');
 const storyCharDivs = {
     'ピノ': storyPinoDiv,
     'ケン': document.getElementById('story-ken'),
-    'バン': document.getElementById('story-ban')
+    'バン': document.getElementById('story-ban'),
+    'おじいちゃん': document.getElementById('story-ojichan')
 };
 const storyEndTextDiv = document.getElementById('story-end-text');
 const storyNameDiv = document.getElementById('story-name');
@@ -2598,9 +2700,9 @@ function hideStoryCast() {
 }
 
 function showStoryStep() {
-    const step = STORY_STEPS[storyIndex];
-    // 店（1_1BG）→広場（1_2BG）の場面転換だけ、キャラ含めて一旦暗転する
-    if (step.bg === 6 && storyCurrentBg === 5 && !storyBlackoutApplied) {
+    const step = currentStorySteps[storyIndex];
+    // 場面転換（1話：店→広場／blackoutBefore指定）はキャラ含めて一旦暗転する
+    if (((step.bg === 6 && storyCurrentBg === 5) || step.blackoutBefore === true) && !storyBlackoutApplied) {
         storyBlackoutApplied = true;
         storyBlackoutTransition = true;
         blackoutDiv.classList.add('is-active');
@@ -2644,8 +2746,24 @@ function showStoryStep() {
     } else if (!step.bg) {
         stopStoryBgm();
     }
-    if (step.type === 'end') stopStoryEp1Bgm(true);
-    else if ((step.bg === 5 || step.bg === 6) && !step.stopBgm) startStoryEp1Bgm();
+    if (step.type === 'end') {
+        stopStoryBgm();
+        stopStoryEp1Bgm(true);
+        stopStorySuzumuaiBgm(true);
+    } else if (currentStorySteps === STORY_EP2_STEPS && step.bg === 8) {
+        // 演奏後（星あり空）は BGM_1 に切り替える
+        stopStoryEp1Bgm(false);
+        stopStorySuzumuaiBgm(false);
+        resumeStoryBgm();
+    } else if (currentStorySteps === STORY_EP2_STEPS && step.bg === 7) {
+        // おじいちゃんの家（星なし空）は suzumuai にクロスフェード
+        stopStoryBgm();
+        stopStoryEp1Bgm(false);
+        startStorySuzumuaiBgm();
+    } else if ((step.bg >= 5 && step.bg <= 8) && !step.stopBgm) {
+        stopStorySuzumuaiBgm(false);
+        startStoryEp1Bgm();
+    }
 
     const isCinematic = step.type === 'title' || step.cinematic === true || step.type === 'end';
     if (isCinematic) {
@@ -2686,7 +2804,7 @@ function showStoryStep() {
             const nextTimer = setTimeout(() => {
                 if (!storyActive || storyOverlay.style.display !== 'flex') return;
                 storyIndex++;
-                if (storyIndex >= STORY_STEPS.length) {
+                if (storyIndex >= currentStorySteps.length) {
                     endStoryToTitle('episode');
                     return;
                 }
@@ -2924,11 +3042,10 @@ async function showEnsoEndSequence() {
     hideEnsoOverlay();
 }
 
-// 話数選択画面。だい2話以降は本文ができたら available を true にし、
-// 開始処理を足す（今は「じゅんびちゅう」表示のみ）。
+// 話数選択画面。本文ができたら available を true にする。
 const STORY_EPISODES = [
     { id: 1, label: 'だい1話', title: 'ケンとバンのケンカ', available: true },
-    { id: 2, label: 'だい2話', title: 'おじいちゃんと星空', available: false }
+    { id: 2, label: 'だい2話', title: 'おじいちゃんと星空', available: true }
 ];
 const episodeOverlay = document.getElementById('episode-overlay');
 const episodeMessageDiv = document.getElementById('episode-message');
@@ -2989,11 +3106,11 @@ function selectStoryEpisode(episodeId) {
         episodeMessageDiv.classList.add('is-visible');
         return;
     }
-    startStory();
+    startStory(episodeId);
 }
 
 let storyStarting = false;
-async function startStory() {
+async function startStory(episodeId = 1) {
     if (storyStarting || storyActive || episodeTransition) return;
     storyStarting = true;
     titleOverlay.style.pointerEvents = 'none';
@@ -3007,13 +3124,16 @@ async function startStory() {
         storyActive = true;
         storyWaitingResult = false;
         storyIndex = 0;
+        currentStorySteps = episodeId === 2 ? STORY_EP2_STEPS : STORY_EP1_STEPS;
         resetStoryBackground();
         episodeOverlay.style.display = 'none';
         titleOverlay.classList.add('hidden');
         // 白が明け始めるタイミングでBGMとオープニングを開始する
         // （fadeWhiteOutは白を外してから待つので、先に呼んでから開始処理を走らせる）
         const whiteOutPromise = fadeWhiteOut();
-        startStoryBgm();
+        // 1話はオープニングBGM、2話は章タイトルからなので日常BGM
+        if (episodeId === 2) startStoryEp1Bgm();
+        else startStoryBgm();
         showStoryStep();
         await whiteOutPromise;
     } finally {
@@ -3066,6 +3186,7 @@ async function storyPlaySong(step) {
     clearStoryTimers();
     stopStoryBgm();
     stopStoryEp1Bgm(false);
+    stopStorySuzumuaiBgm(false);
     storyNextDiv.textContent = 'よみこみ中…';
     try {
         const response = await fetch('songs/' + encodeURIComponent(step.songFile));
@@ -3100,7 +3221,7 @@ function advanceStory() {
     if (!storyActive || storyEnding || storyOverlay.style.display !== 'flex') return;
     if (storyBlackoutTransition) return;
     clearStoryTimers();
-    const step = STORY_STEPS[storyIndex];
+    const step = currentStorySteps[storyIndex];
     if (step.type === 'play' && !storyPlayFailed) {
         storyPlaySong(step);
         return;
@@ -3110,7 +3231,7 @@ function advanceStory() {
         return;
     }
     storyIndex++;
-    if (storyIndex >= STORY_STEPS.length) {
+    if (storyIndex >= currentStorySteps.length) {
         endStoryWithWhiteout();
         return;
     }
