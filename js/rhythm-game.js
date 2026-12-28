@@ -100,17 +100,24 @@ function finishResultAnimation() {
     return true;
 }
 
-function showResult() {
+// 現在の判定カウントからランクと色を出す（判定対象が無ければ null）
+function computeRank() {
     const total = judgeCounts.PERFECT + judgeCounts.GREAT + judgeCounts.GOOD + judgeCounts.MISS;
-    if (total === 0) return;
-    finishResultAnimation();
+    if (total === 0) return null;
     const accuracy = (judgeCounts.PERFECT * 1.0 + judgeCounts.GREAT * 0.7 + judgeCounts.GOOD * 0.4) / total;
-    let rank, color;
-    if (accuracy >= 0.90) { rank = 'S'; color = '#ffd54f'; }
-    else if (accuracy >= 0.78) { rank = 'A'; color = '#4fc3f7'; }
-    else if (accuracy >= 0.60) { rank = 'B'; color = '#81c784'; }
-    else if (accuracy >= 0.40) { rank = 'C'; color = '#ffb74d'; }
-    else { rank = 'D'; color = '#9e9e9e'; }
+    if (accuracy >= 0.90) return { rank: 'S', color: '#ffd54f' };
+    if (accuracy >= 0.78) return { rank: 'A', color: '#4fc3f7' };
+    if (accuracy >= 0.60) return { rank: 'B', color: '#81c784' };
+    if (accuracy >= 0.40) return { rank: 'C', color: '#ffb74d' };
+    return { rank: 'D', color: '#9e9e9e' };
+}
+
+function showResult() {
+    const computed = computeRank();
+    if (!computed) return;
+    const { rank, color } = computed;
+    recordBestRank(currentSongFile, rank);
+    finishResultAnimation();
     const resultModeDiv = document.getElementById('result-mode');
     if (typeof storyActive !== 'undefined' && storyActive && storyWaitingResult) {
         resultModeDiv.textContent = storyPlayDifficulty === 'easy' ? 'かんたん' : 'ノーマル';

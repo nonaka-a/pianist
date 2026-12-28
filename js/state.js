@@ -65,6 +65,36 @@ let judgeCounts = { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 };
 
 let savedScores = JSON.parse(localStorage.getItem('midi_piano_scores')) || [];
 
+// --- 曲ごとのベスト評価（リズムゲーム／ストーリー演奏共通） ---
+// songs.json の file 名をキーに、最高ランク（D<C<B<A<S）を保存する。
+// 外部MIDIファイルや自由えんそうの録音は対象外（currentSongFile が null）。
+let currentSongFile = null;
+const BEST_RANKS_KEY = 'pianist_best_ranks';
+const RANK_ORDER = { D: 0, C: 1, B: 2, A: 3, S: 4 };
+let bestRanks = {};
+try {
+    const parsed = JSON.parse(localStorage.getItem(BEST_RANKS_KEY));
+    if (parsed && typeof parsed === 'object') {
+        Object.keys(parsed).forEach((file) => {
+            if (parsed[file] in RANK_ORDER) bestRanks[file] = parsed[file];
+        });
+    }
+} catch (e) { bestRanks = {}; }
+
+function getBestRank(songFile) {
+    return (songFile && bestRanks[songFile]) || null;
+}
+
+function recordBestRank(songFile, rank) {
+    if (!songFile || !(rank in RANK_ORDER)) return;
+    const prev = bestRanks[songFile];
+    if (prev && RANK_ORDER[prev] >= RANK_ORDER[rank]) return;
+    bestRanks[songFile] = rank;
+    try {
+        localStorage.setItem(BEST_RANKS_KEY, JSON.stringify(bestRanks));
+    } catch (e) { /* 保存できなくても演奏は続行 */ }
+}
+
 let audioBuffers = {}; // noteNumber -> AudioBuffer
 let currentInstrument = localStorage.getItem('pianist_instrument') || 'acoustic_grand_piano';
 const instrumentCache = {}; // 音色名 -> {noteNumber: AudioBuffer}

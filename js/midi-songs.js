@@ -195,13 +195,14 @@ function markAccompaniment(events) {
 }
 
 // MIDIデータを譜面として読み込む（ファイル選択・曲ストック共通）
-function loadMidiData(arrayBuffer, displayName, meterHint) {
+function loadMidiData(arrayBuffer, displayName, meterHint, songFile) {
     const events = parseMidiFile(arrayBuffer, meterHint);
     if (events.length === 0) {
         statusDiv.textContent = '音符が見つかりませんでした。別のMIDIファイルを試してください';
         return false;
     }
     if (isPlaying) forceStopPlayback();
+    currentSongFile = songFile || null;
     recordedEvents = events;
     markAccompaniment(events);
     buildNoteSegmentIndex(events);
@@ -265,11 +266,16 @@ function renderSongList() {
         const item = document.createElement('div');
         item.className = 'song-item';
         const left = document.createElement('div');
+        left.className = 'song-item-main';
         const title = document.createElement('div');
         title.className = 'song-title';
         title.textContent = song.title || song.file;
         left.appendChild(title);
-        const metaText = [song.composer, song.description].filter(Boolean).join(' / ');
+        // 表記は「音数 / 秒数 / BPM / 作曲者名 / ジャンル」で統一（descriptionに音数・秒数・BPM）
+        const metaParts = [song.description];
+        if (song.composer) metaParts.push(song.composer);
+        if (song.genre && song.genre !== song.composer) metaParts.push(song.genre);
+        const metaText = metaParts.filter(Boolean).join(' / ');
         if (metaText) {
             const meta = document.createElement('div');
             meta.className = 'song-meta';
@@ -279,10 +285,17 @@ function renderSongList() {
         item.appendChild(left);
         if (song.difficulty) {
             const diff = document.createElement('span');
-            diff.className = 'song-difficulty';
+            diff.className = 'song-difficulty difficulty-' + String(song.difficulty).toLowerCase();
             diff.textContent = song.difficulty;
             item.appendChild(diff);
         }
+        // ベスト評価の角丸四角（未演奏なら中は空）
+        const best = getBestRank(song.file);
+        const bestBox = document.createElement('span');
+        bestBox.className = 'song-best-rank' + (best ? ' rank-' + best.toLowerCase() : '');
+        bestBox.textContent = best || '';
+        bestBox.title = best ? `ベスト評価 ${best}` : 'まだ演奏していません';
+        item.appendChild(bestBox);
         item.addEventListener('click', () => selectSong(song));
         songListDiv.appendChild(item);
     });
@@ -294,7 +307,7 @@ async function selectSong(song) {
     try {
         const response = await fetch('songs/' + encodeURIComponent(song.file));
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        loadMidiData(await response.arrayBuffer(), song.title || song.file, song);
+        loadMidiData(await response.arrayBuffer(), song.title || song.file, song, song.file);
     } catch (err) {
         console.error(err);
         statusDiv.textContent = '曲ファイルの読み込みに失敗しました';

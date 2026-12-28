@@ -638,7 +638,7 @@ async function storyPlaySong(step) {
         currentMode = 'rhythm';
         document.body.classList.remove('mode-free');
         document.body.classList.add('mode-rhythm', 'story-performance');
-        if (!loadMidiData(buffer, step.songTitle, meterHint)) throw new Error('load failed');
+        if (!loadMidiData(buffer, step.songTitle, meterHint, step.songFile)) throw new Error('load failed');
         storyWaitingResult = true;
         await showEnsoFrontSequence(step.songTitle, step.skipFrontVideo === true);
         storyPlayStarting = false;

@@ -212,6 +212,7 @@ window.addEventListener('blur', releaseAllKeyboardNotes);
 function toggleRecording() {
     if (!isRecording) {
         recordedEvents = [];
+        currentSongFile = null;
         isRecording = true;
         isPlaying = false;
         startTime = performance.now();
@@ -286,6 +287,9 @@ function togglePlayback() {
             && !(typeof storyActive !== 'undefined' && storyActive)) {
             // ループ再生（リズムゲームのみ・ストーリー演奏は除く）:
             // 結果画面を出さず、リードイン含め通常の開始と同じ流れで最初から
+            // 結果画面は出ないが、ベスト評価だけは記録する
+            const loopRank = computeRank();
+            if (loopRank) recordBestRank(currentSongFile, loopRank.rank);
             togglePlayback();
         } else if (currentMode === 'rhythm' && finishedNaturally) {
             showResult();
@@ -396,6 +400,7 @@ function loadScore(score) {
     if (isPlaying) forceStopPlayback();
 
     recordedEvents = score.events;
+    currentSongFile = null;
     adjustDisplayRangeForEvents(recordedEvents);
 
     btnPlay.disabled = false;
