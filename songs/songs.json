@@ -145,5 +145,41 @@
     "description": "メロディのみ / 約64秒",
     "articulation": "normal",
     "timeSignature": "4/4"
+  },
+  {
+    "title": "天国と地獄（カンカン）",
+    "file": "cancan.mid",
+    "composer": "オッフェンバック",
+    "difficulty": "むずかしい",
+    "description": "フル / 約2分10秒",
+    "articulation": "staccato",
+    "timeSignature": "2/4"
+  },
+  {
+    "title": "ウィリアム・テル序曲フィナーレ",
+    "file": "williamtell.mid",
+    "composer": "ロッシーニ",
+    "difficulty": "むずかしい",
+    "description": "フル / 約2分31秒",
+    "articulation": "staccato",
+    "timeSignature": "4/4"
+  },
+  {
+    "title": "ハンガリー舞曲第5番",
+    "file": "hungarian5.mid",
+    "composer": "ブラームス",
+    "difficulty": "むずかしい",
+    "description": "フル / 約1分50秒",
+    "articulation": "normal",
+    "timeSignature": "2/4"
+  },
+  {
+    "title": "魔王の宮殿にて",
+    "file": "mountainking.mid",
+    "composer": "グリーグ",
+    "difficulty": "むずかしい",
+    "description": "フル / 約2分26秒",
+    "articulation": "staccato",
+    "timeSignature": "4/4"
   }
 ]
