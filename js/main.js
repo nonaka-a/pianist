@@ -11,6 +11,11 @@ if (checkPercussion) {
     checkPercussion.checked = percussionEnabled;
 }
 
+if (checkLoop) {
+    checkLoop.checked = loopEnabled;
+}
+updateLoopIndicator();
+
 // 初期鍵盤レイアウト構築とリサイズ監視
 buildNoteLayout(BASE_START_NOTE, BASE_END_NOTE);
 window.addEventListener('resize', resizeCanvas);

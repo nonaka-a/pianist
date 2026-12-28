@@ -106,10 +106,10 @@ function showResult() {
     finishResultAnimation();
     const accuracy = (judgeCounts.PERFECT * 1.0 + judgeCounts.GREAT * 0.7 + judgeCounts.GOOD * 0.4) / total;
     let rank, color;
-    if (accuracy >= 0.95) { rank = 'S'; color = '#ffd54f'; }
-    else if (accuracy >= 0.85) { rank = 'A'; color = '#4fc3f7'; }
-    else if (accuracy >= 0.70) { rank = 'B'; color = '#81c784'; }
-    else if (accuracy >= 0.50) { rank = 'C'; color = '#ffb74d'; }
+    if (accuracy >= 0.90) { rank = 'S'; color = '#ffd54f'; }
+    else if (accuracy >= 0.78) { rank = 'A'; color = '#4fc3f7'; }
+    else if (accuracy >= 0.60) { rank = 'B'; color = '#81c784'; }
+    else if (accuracy >= 0.40) { rank = 'C'; color = '#ffb74d'; }
     else { rank = 'D'; color = '#9e9e9e'; }
     const resultModeDiv = document.getElementById('result-mode');
     if (typeof storyActive !== 'undefined' && storyActive && storyWaitingResult) {

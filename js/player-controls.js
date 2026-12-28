@@ -45,6 +45,20 @@ if (checkPercussion) {
     });
 }
 
+// ループ再生オンのマーク（ステータスの右）。表示条件のうち
+// 自由演奏・ストーリー演奏での非表示はCSS側（mode-free / story-performance）で担保する
+function updateLoopIndicator() {
+    if (loopIndicator) loopIndicator.style.display = loopEnabled ? 'inline' : 'none';
+}
+
+if (checkLoop) {
+    checkLoop.addEventListener('change', (e) => {
+        loopEnabled = e.target.checked;
+        localStorage.setItem('pianist_loop', loopEnabled ? '1' : '0');
+        updateLoopIndicator();
+    });
+}
+
 document.getElementById('select-speed').addEventListener('change', (e) => {
     const newSpeed = parseFloat(e.target.value);
     if (isPlaying) {
@@ -266,10 +280,16 @@ function togglePlayback() {
         currentlyPressedKeys.clear();
         hitEffects.length = 0;
         stopAllInternalTones();
-        if (currentMode === 'rhythm' && gameFinishedNaturally) {
+        const finishedNaturally = gameFinishedNaturally;
+        gameFinishedNaturally = false;
+        if (currentMode === 'rhythm' && finishedNaturally && loopEnabled
+            && !(typeof storyActive !== 'undefined' && storyActive)) {
+            // ループ再生（リズムゲームのみ・ストーリー演奏は除く）:
+            // 結果画面を出さず、リードイン含め通常の開始と同じ流れで最初から
+            togglePlayback();
+        } else if (currentMode === 'rhythm' && finishedNaturally) {
             showResult();
         }
-        gameFinishedNaturally = false;
     }
 }
 

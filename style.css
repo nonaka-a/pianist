@@ -123,6 +123,22 @@ button:disabled {
     letter-spacing: 0.03em;
 }
 
+#loop-indicator {
+    color: #ffd97a;
+    line-height: 1;
+}
+
+#loop-indicator svg {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+/* ループのマークはリズムゲームでのみ（自由演奏・ストーリー演奏では出さない） */
+body.mode-free #loop-indicator,
+body.story-performance #loop-indicator {
+    display: none !important;
+}
+
 #elapsed {
     position: absolute;
     top: 12px;

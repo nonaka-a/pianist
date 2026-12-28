@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <title>PIANIST　ピアノ リズムゲーム</title>
-    <link rel="stylesheet" href="style.css?v=20261227-2251">
+    <link rel="stylesheet" href="style.css?v=20261228-1050">
 </head>
 
 <body class="mode-free">
@@ -66,6 +66,7 @@
                 <option value="0.25">0.25倍</option>
             </select>
         </label>
+        <span id="loop-indicator" title="ループ再生オン" aria-label="ループ再生オン" style="display:none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1.5 21 5.5 17 9.5"></polyline><path d="M3.5 11.5v-2a4 4 0 0 1 4-4H21"></path><polyline points="7 22.5 3 18.5 7 14.5"></polyline><path d="M20.5 12.5v2a4 4 0 0 1-4 4H3"></path></svg></span>
         <button id="btn-settings">設定</button>
         <button id="btn-title" title="タイトル画面に戻る">タイトル</button>
     </div>
@@ -123,6 +124,10 @@
                 <div class="settings-row">
                     <label for="check-percussion">パーカッション（リズムゲーム）</label>
                     <input type="checkbox" id="check-percussion">
+                </div>
+                <div class="settings-row">
+                    <label for="check-loop">ループ再生（リズムゲーム）</label>
+                    <input type="checkbox" id="check-loop">
                 </div>
                 <div class="settings-row">
                     <span>画面表示</span>
@@ -248,12 +253,12 @@
     <div id="blackout" aria-hidden="true"></div>
     <div id="whiteout" aria-hidden="true"></div>
 
-    <script src="js/state.js?v=20261227-1650"></script>
+    <script src="js/state.js?v=20261228-1045"></script>
     <script src="js/audio.js?v=20261227-1650"></script>
     <script src="js/piano-roll.js?v=20261227-1650"></script>
     <script src="js/midi-songs.js?v=20261227-1650"></script>
-    <script src="js/rhythm-game.js?v=20261227-1650"></script>
-    <script src="js/player-controls.js?v=20261227-1650"></script>
+    <script src="js/rhythm-game.js?v=20261228-1040"></script>
+    <script src="js/player-controls.js?v=20261228-1045"></script>
     <script src="js/story/story-config.js?v=20261227-2251"></script>
     <script src="js/story/episodes/ep1.js?v=20261227-1650"></script>
     <script src="js/story/episodes/ep2.js?v=20261227-1650"></script>
@@ -261,7 +266,7 @@
     <script src="js/story/episodes/ep4.js?v=20261227-2251"></script>
     <script src="js/story/story-bgm.js?v=20261227-1650"></script>
     <script src="js/story/story-engine.js?v=20261227-2251"></script>
-    <script src="js/main.js?v=20261227-1650"></script>
+    <script src="js/main.js?v=20261228-1045"></script>
 </body>
 
 </html>

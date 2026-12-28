@@ -52,11 +52,11 @@ const keyboardHeld = new Map();
 
 // --- リズムゲーム判定 ---
 const JUDGE_WINDOWS = [
-    { name: 'PERFECT', ms: 50, score: 1000, color: '#ffe270' },
-    { name: 'GREAT', ms: 100, score: 700, color: '#6ad8ff' },
-    { name: 'GOOD', ms: 160, score: 400, color: '#86e89b' }
+    { name: 'PERFECT', ms: 70, score: 1000, color: '#ffe270' },
+    { name: 'GREAT', ms: 130, score: 700, color: '#6ad8ff' },
+    { name: 'GOOD', ms: 200, score: 400, color: '#86e89b' }
 ];
-const MISS_WINDOW = 160;
+const MISS_WINDOW = 200;
 let gameFinishedNaturally = false;
 let gameScore = 0;
 let gameCombo = 0;
@@ -86,6 +86,8 @@ function isAutoPlayNote(ev) {
 }
 
 let percussionEnabled = localStorage.getItem('pianist_percussion') === '1';
+// ループ再生（リズムゲームのみ）。自然終了したら結果画面を出さず最初から再開
+let loopEnabled = localStorage.getItem('pianist_loop') === '1';
 
 function currentChartTimeMs() {
     return isPaused ? pausedChartTime : (performance.now() - playStartTime) * playbackSpeed;
@@ -141,6 +143,8 @@ const pauseOverlay = document.getElementById('pause-overlay');
 const settingsOverlay = document.getElementById('settings-overlay');
 const selectInstrument = document.getElementById('select-instrument');
 const checkPercussion = document.getElementById('check-percussion');
+const checkLoop = document.getElementById('check-loop');
+const loopIndicator = document.getElementById('loop-indicator');
 const songSelectOverlay = document.getElementById('song-select-overlay');
 const songListDiv = document.getElementById('song-list');
 const storyOverlay = document.getElementById('story-overlay');
