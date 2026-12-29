@@ -1,8 +1,8 @@
 // --- ストーリー 第4話：発車しないれっしゃ ---
-// 背景：店=1_1BG.jpg（bg:5）、駅=4_1BG.jpg（bg:10）。
+// 背景：店=1_1BG.jpg（bg:5）、駅=4_1BG.jpg（bg:10）。章扉絵=5_2BG.jpg（bg:12、だい2しょう共通）。
 // 演奏曲：線路はつづくよ どこまでも（railroad.mid）。
 const STORY_EP4_STEPS = [
-    { bg: 4, type: 'title', chapter: 'だい2しょう：ピアニストしけん', title: 'だい4話：発車しないれっしゃ' },
+    { bg: 12, type: 'title', chapter: 'だい2しょう：ピアニストしけん', title: 'だい4話：発車しないれっしゃ' },
     { bg: 5, speaker: '先生', cast: { 'ピノ': 'worried' }, text: '「さあピノ。今日は、いちにんまえのピアニストになるための「しけん」の日よ。\nわすれものはない？」' },
     { bg: 5, speaker: 'ピノ', emotion: 'worried', cast: { 'ピノ': 'worried' }, text: '「がくふ、持った！お金持った！\nあとは、あとは…あードキドキしてきたぁ。」' },
     { bg: 5, speaker: '先生', cast: { 'ピノ': 'worried' }, text: '「落ち着いて。ピノなら大丈夫！いつもどおり えんそうすればいいわ」' },

@@ -63,13 +63,17 @@ const storyCharDivs = {
     'ケン': document.getElementById('story-ken'),
     'バン': document.getElementById('story-ban'),
     'おじいちゃん': document.getElementById('story-ojichan'),
-    'うんてんしゅ': document.getElementById('story-untenshu')
+    'うんてんしゅ': document.getElementById('story-untenshu'),
+    'メロ': document.getElementById('story-melo')
 };
 const storyEndTextDiv = document.getElementById('story-end-text');
 const storyNameDiv = document.getElementById('story-name');
 const storyTextDiv = document.getElementById('story-text');
 const storyNextDiv = document.getElementById('story-next');
 let storyIndex = 0;
+// 5話のBGM区間（'osyare' = BGM_3osyare、'henteko' = BGM_4henteko）。
+// 台本ステップの bgm マーカーで切り替わる。
+let storyEp5BgmMode = 'osyare';
 let storyPlayFailed = false;
 let storyFadeTimers = [];
 let storyBlackoutTransition = false;
@@ -107,13 +111,15 @@ function setPinoEmotion(emotion) {
 function showStoryCast(step) {
     const cast = step.cast || {};
     const isNarration = step.speaker === 'ナレーション' || step.speaker === 'ト書き';
+    // 名前が分からない間「？」表記のキャラ（5話のメロ）は立ち絵側の名前で明暗判定する
+    const speakerName = step.speaker === '？' ? 'メロ' : step.speaker;
     let hasOther = false;
     Object.keys(storyCharDivs).forEach((name) => {
         const div = storyCharDivs[name];
         if (Object.prototype.hasOwnProperty.call(cast, name)) {
             setCharEmotion(name, cast[name] || 'default');
             div.classList.add('is-visible');
-            div.classList.toggle('is-dim', !isNarration && step.speaker !== name && !(step.speakers && step.speakers.includes(name)));
+            div.classList.toggle('is-dim', !isNarration && speakerName !== name && !(step.speakers && step.speakers.includes(name)));
             if (name !== 'ピノ') hasOther = true;
         } else {
             div.classList.remove('is-visible', 'is-dim');
@@ -126,6 +132,8 @@ function showStoryCast(step) {
         storyPinoDiv.style.backgroundPosition = 'center bottom';
     }
     storyStageDiv.classList.toggle('has-other', hasOther);
+    // centerOther指定のステップだけ、相手キャラを画面中央に表示する（ピノは左のまま）
+    storyStageDiv.classList.toggle('center-other', step.centerOther === true && hasOther);
     // その話の最後のセリフ：ピノ中央・大きめ、右に終幕文字
     storyStageDiv.classList.toggle('is-final', step.finalLine === true);
     storyEndTextDiv.textContent = step.finalLine ? (step.endText || '') : '';
@@ -134,7 +142,7 @@ function showStoryCast(step) {
 
 function hideStoryCast() {
     Object.values(storyCharDivs).forEach((div) => div.classList.remove('is-visible', 'is-dim'));
-    storyStageDiv.classList.remove('has-other', 'is-final');
+    storyStageDiv.classList.remove('has-other', 'is-final', 'center-other');
     storyEndTextDiv.classList.remove('is-visible');
 }
 
@@ -189,6 +197,22 @@ function showStoryStep() {
         stopStoryBgm();
         stopStoryEp1Bgm(true);
         stopStorySuzumuaiBgm(true);
+        stopStoryEp5Bgm(true);
+        stopStoryEp5HentekoBgm(true);
+    } else if (currentStorySteps === STORY_EP5_STEPS) {
+        // 5話BGM：都会風（BGM_3osyare）とメロ登場区間（BGM_4henteko）を
+        // 台本の bgm マーカーでクロスフェード切替。演奏後はosyareで再開する
+        if (step.bgm) storyEp5BgmMode = step.bgm;
+        stopStoryBgm();
+        stopStoryEp1Bgm(false);
+        stopStorySuzumuaiBgm(false);
+        if (storyEp5BgmMode === 'henteko') {
+            stopStoryEp5Bgm(false);
+            startStoryEp5HentekoBgm();
+        } else {
+            stopStoryEp5HentekoBgm(false);
+            startStoryEp5Bgm();
+        }
     } else if (currentStorySteps === STORY_EP2_STEPS && step.bg === 8) {
         // 演奏後（星あり空）は BGM_1 に切り替える
         stopStoryEp1Bgm(false);
@@ -199,7 +223,7 @@ function showStoryStep() {
         stopStoryBgm();
         stopStoryEp1Bgm(false);
         startStorySuzumuaiBgm();
-    } else if ((step.bg >= 5 && step.bg <= 10) && !step.stopBgm) {
+    } else if ((step.bg >= 5 && step.bg <= 13) && !step.stopBgm) {
         stopStorySuzumuaiBgm(false);
         startStoryEp1Bgm();
     }
@@ -567,8 +591,13 @@ async function startStory(episodeId = 1) {
         // 白が明け始めるタイミングでBGMとオープニングを開始する
         // （fadeWhiteOutは白を外してから待つので、先に呼んでから開始処理を走らせる）
         const whiteOutPromise = fadeWhiteOut();
-        // 1話はオープニングBGM、2話以降は章タイトルからなので日常BGM
+        // 1話はオープニングBGM、5話は都会風BGM、それ以外は章タイトルからなので日常BGM
         if (episodeId === 1) startStoryBgm();
+        else if (episodeId === 5) {
+            storyEp5BgmMode = 'osyare';
+            stopStoryEp5HentekoBgm(true);
+            startStoryEp5Bgm();
+        }
         else startStoryEp1Bgm();
         showStoryStep();
         await whiteOutPromise;
@@ -623,6 +652,8 @@ async function storyPlaySong(step) {
     stopStoryBgm();
     stopStoryEp1Bgm(false);
     stopStorySuzumuaiBgm(false);
+    stopStoryEp5Bgm(false);
+    stopStoryEp5HentekoBgm(false);
     storyNextDiv.textContent = 'よみこみ中…';
     try {
         const response = await fetch('songs/' + encodeURIComponent(step.songFile));

@@ -972,14 +972,14 @@ body.mode-rhythm #hud {
 }
 
 #story-cinematic-chapter {
-    font-size: clamp(14px, 1.8vw, 18px);
+    font-size: clamp(21px, 2.7vw, 27px);
     font-weight: 500;
     letter-spacing: 0.28em;
     color: #e6cfa0;
     margin-bottom: 18px;
     padding-bottom: 10px;
     border-bottom: 1px solid rgba(230, 207, 160, 0.45);
-    text-shadow: 0 2px 12px rgba(8, 6, 16, 0.85);
+    text-shadow: 0 2px 4px rgba(8, 6, 16, 0.95), 0 0 14px rgba(8, 6, 16, 0.9), 0 4px 28px rgba(8, 6, 16, 0.85);
 }
 
 #story-cinematic-chapter:empty {
@@ -1001,6 +1001,7 @@ body.mode-rhythm #hud {
     font-size: clamp(26px, 3.6vw, 42px);
     letter-spacing: 0.14em;
     line-height: 1.65;
+    text-shadow: 0 2px 4px rgba(8, 6, 16, 0.95), 0 0 14px rgba(8, 6, 16, 0.9), 0 4px 28px rgba(8, 6, 16, 0.85);
 }
 
 #story-cinematic-hint {
@@ -1091,6 +1092,20 @@ body.mode-rhythm #hud {
 .story-char-other.is-visible.is-dim {
     filter: brightness(0.72) saturate(0.85) drop-shadow(0 14px 28px rgba(8, 5, 18, 0.58));
     transform: translateY(4px) scale(0.985);
+}
+
+/* centerOther指定のステップ：相手キャラを画面中央に表示（ピノは左のまま） */
+#story-stage.center-other #story-right {
+    left: 0;
+    right: 0;
+    justify-content: center;
+}
+
+/* 中央表示のステップだけ1.5倍。足元中心で拡大し、頭頂が切れないよう少し下げる
+   （下げた分はセリフウィンドウの裏に隠れる） */
+#story-stage.center-other .story-char-other.is-visible {
+    transform: translateY(6dvh) scale(1.5);
+    transform-origin: 50% 100%;
 }
 
 @keyframes story-char-in {
@@ -2074,4 +2089,27 @@ button {
 /* 4話カード（2話の下・右列2段目） */
 .episode-card[data-episode="4"] {
     background: linear-gradient(165deg, rgba(36, 64, 84, 0.92) 0%, rgba(30, 52, 74, 0.92) 55%, rgba(24, 40, 62, 0.92) 100%);
+}
+
+/* メロ（6表情） */
+#story-melo { aspect-ratio: 396 / 580; }
+
+/* 11：5話 都会の街並み（止め） */
+.story-bg-11 {
+    background-image: url('images/5_1BG.jpg');
+}
+
+/* 12：5話 試験会場外観（止め）。だい2しょう章扉絵も兼ねる */
+.story-bg-12 {
+    background-image: url('images/5_2BG.jpg');
+}
+
+/* 13：5話 会場内・中庭が見える廊下（止め） */
+.story-bg-13 {
+    background-image: url('images/5_3BG.jpg');
+}
+
+/* 5話カード（3話の下・左列3段目） */
+.episode-card[data-episode="5"] {
+    background: linear-gradient(165deg, rgba(24, 84, 80, 0.92) 0%, rgba(20, 66, 68, 0.92) 55%, rgba(16, 48, 56, 0.92) 100%);
 }

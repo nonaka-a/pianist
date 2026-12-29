@@ -156,8 +156,107 @@ function stopStorySuzumuaiBgm(resetPosition) {
         if (resetPosition) storySuzumuaiBgm.currentTime = 0;
     });
 }
+// 5話BGM（sound/BGM_3osyare.mp3、おしゃれな都会風）。扉絵〜メロ初セリフ直前と
+// 試験会場到着〜最後にループ再生し、演奏中と5話終了後は止める。
+// 結果後に物語へ戻ると再開する。
+let storyEp5Bgm = null;
+let storyEp5BgmFadeTimer = null;
+function ensureStoryEp5Bgm() {
+    if (!storyEp5Bgm) {
+        storyEp5Bgm = new Audio('sound/BGM_3osyare.mp3');
+        storyEp5Bgm.loop = true;
+        storyEp5Bgm.preload = 'auto';
+        storyEp5Bgm.volume = 0;
+    }
+    return storyEp5Bgm;
+}
+function fadeStoryEp5Bgm(targetVolume, durationMs, onDone) {
+    const audio = ensureStoryEp5Bgm();
+    if (storyEp5BgmFadeTimer) {
+        clearInterval(storyEp5BgmFadeTimer);
+        storyEp5BgmFadeTimer = null;
+    }
+    const startVolume = audio.volume;
+    const startTime = performance.now();
+    storyEp5BgmFadeTimer = setInterval(() => {
+        const t = Math.min(1, (performance.now() - startTime) / durationMs);
+        audio.volume = startVolume + (targetVolume - startVolume) * t;
+        if (t >= 1) {
+            clearInterval(storyEp5BgmFadeTimer);
+            storyEp5BgmFadeTimer = null;
+            if (onDone) onDone();
+        }
+    }, 50);
+}
+function startStoryEp5Bgm() {
+    const audio = ensureStoryEp5Bgm();
+    if (!audio.paused) {
+        fadeStoryEp5Bgm(STORY_BGM_VOLUME, 1500);
+        return;
+    }
+    const playPromise = audio.play();
+    if (playPromise) playPromise.catch(() => {});
+    fadeStoryEp5Bgm(STORY_BGM_VOLUME, 1500);
+}
+function stopStoryEp5Bgm(resetPosition) {
+    if (!storyEp5Bgm || storyEp5Bgm.paused) return;
+    fadeStoryEp5Bgm(0, 1500, () => {
+        storyEp5Bgm.pause();
+        if (resetPosition) storyEp5Bgm.currentTime = 0;
+    });
+}
+// 5話・メロ登場区間BGM（sound/BGM_4henteko.mp3）。メロの初セリフから
+// 試験会場到着まで、都会風BGMとクロスフェードで切り替える。
+let storyEp5HentekoBgm = null;
+let storyEp5HentekoBgmFadeTimer = null;
+function ensureStoryEp5HentekoBgm() {
+    if (!storyEp5HentekoBgm) {
+        storyEp5HentekoBgm = new Audio('sound/BGM_4henteko.mp3');
+        storyEp5HentekoBgm.loop = true;
+        storyEp5HentekoBgm.preload = 'auto';
+        storyEp5HentekoBgm.volume = 0;
+    }
+    return storyEp5HentekoBgm;
+}
+function fadeStoryEp5HentekoBgm(targetVolume, durationMs, onDone) {
+    const audio = ensureStoryEp5HentekoBgm();
+    if (storyEp5HentekoBgmFadeTimer) {
+        clearInterval(storyEp5HentekoBgmFadeTimer);
+        storyEp5HentekoBgmFadeTimer = null;
+    }
+    const startVolume = audio.volume;
+    const startTime = performance.now();
+    storyEp5HentekoBgmFadeTimer = setInterval(() => {
+        const t = Math.min(1, (performance.now() - startTime) / durationMs);
+        audio.volume = startVolume + (targetVolume - startVolume) * t;
+        if (t >= 1) {
+            clearInterval(storyEp5HentekoBgmFadeTimer);
+            storyEp5HentekoBgmFadeTimer = null;
+            if (onDone) onDone();
+        }
+    }, 50);
+}
+function startStoryEp5HentekoBgm() {
+    const audio = ensureStoryEp5HentekoBgm();
+    if (!audio.paused) {
+        fadeStoryEp5HentekoBgm(STORY_BGM_VOLUME, 1500);
+        return;
+    }
+    const playPromise = audio.play();
+    if (playPromise) playPromise.catch(() => {});
+    fadeStoryEp5HentekoBgm(STORY_BGM_VOLUME, 1500);
+}
+function stopStoryEp5HentekoBgm(resetPosition) {
+    if (!storyEp5HentekoBgm || storyEp5HentekoBgm.paused) return;
+    fadeStoryEp5HentekoBgm(0, 1500, () => {
+        storyEp5HentekoBgm.pause();
+        if (resetPosition) storyEp5HentekoBgm.currentTime = 0;
+    });
+}
 function stopAllStoryBgm() {
     stopStoryBgm();
     stopStoryEp1Bgm(true);
     stopStorySuzumuaiBgm(true);
+    stopStoryEp5Bgm(true);
+    stopStoryEp5HentekoBgm(true);
 }
