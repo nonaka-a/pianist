@@ -273,5 +273,15 @@
     "description": "346音 / 51秒 / BPM100",
     "articulation": "normal",
     "timeSignature": "6/8"
+  },
+  {
+    "title": "猫ふんじゃった",
+    "file": "nekofun.mid",
+    "composer": "作曲者不詳",
+    "genre": "ドイツ民謡",
+    "difficulty": "HARD",
+    "description": "254音 / 42秒 / BPM120",
+    "articulation": "staccato",
+    "timeSignature": "4/4"
   }
 ]
