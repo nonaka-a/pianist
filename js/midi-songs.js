@@ -256,13 +256,52 @@ async function openSongSelect() {
     }
 }
 
+// 曲選択の絞り込み（難易度フィルター＋キーワード検索。両方に合う曲だけ表示）
+const songDifficultyFilter = { EASY: true, NORMAL: true, HARD: true, EXPERT: true };
+let songSearchKeyword = '';
+
+// ひらがな→カタカナに寄せて、かな表記の違いを吸収する
+function normalizeSongSearchText(text) {
+    return String(text || '')
+        .replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60))
+        .toLowerCase();
+}
+
+function songMatchesFilter(song) {
+    const difficulty = String(song.difficulty || '').toUpperCase();
+    if (difficulty in songDifficultyFilter && !songDifficultyFilter[difficulty]) return false;
+    const keyword = normalizeSongSearchText(songSearchKeyword.trim());
+    if (!keyword) return true;
+    const haystack = normalizeSongSearchText([song.title, song.composer, song.genre].filter(Boolean).join(' '));
+    return haystack.includes(keyword);
+}
+
+document.querySelectorAll('.song-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const difficulty = btn.dataset.difficulty;
+        songDifficultyFilter[difficulty] = !songDifficultyFilter[difficulty];
+        btn.classList.toggle('is-on', songDifficultyFilter[difficulty]);
+        btn.setAttribute('aria-pressed', String(songDifficultyFilter[difficulty]));
+        if (songCatalog) renderSongList();
+    });
+});
+document.getElementById('song-search-input').addEventListener('input', (e) => {
+    songSearchKeyword = e.target.value;
+    if (songCatalog) renderSongList();
+});
+
 function renderSongList() {
     songListDiv.innerHTML = '';
     if (!songCatalog || songCatalog.length === 0) {
         songListDiv.innerHTML = '<div class="empty-message">曲が登録されていません</div>';
         return;
     }
-    songCatalog.forEach(song => {
+    const visibleSongs = songCatalog.filter(songMatchesFilter);
+    if (visibleSongs.length === 0) {
+        songListDiv.innerHTML = '<div class="empty-message">条件に合う曲がありません</div>';
+        return;
+    }
+    visibleSongs.forEach(song => {
         const item = document.createElement('div');
         item.className = 'song-item';
         const left = document.createElement('div');

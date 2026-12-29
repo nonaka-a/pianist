@@ -592,6 +592,67 @@ body.mode-rhythm #hud {
     color: #fff;
 }
 
+/* 曲選択の絞り込み（難易度フィルター＋キーワード検索） */
+#song-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px 0;
+}
+
+#song-difficulty-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.song-filter-btn {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #fff;
+    border: 1px solid rgba(255, 227, 148, 0.62);
+    border-radius: 999px;
+    padding: 4px 12px;
+    min-width: 64px;
+    text-align: center;
+    cursor: pointer;
+    opacity: 0.32;
+    filter: grayscale(0.7);
+    transition: opacity 0.15s, filter 0.15s;
+}
+
+.song-filter-btn.is-on {
+    opacity: 1;
+    filter: none;
+}
+
+.song-filter-btn.difficulty-easy { background-color: #35b98a; border-color: #5fd3a5; }
+.song-filter-btn.difficulty-normal { background-color: #e8960c; border-color: #f7b731; }
+.song-filter-btn.difficulty-hard { background-color: #e7548c; border-color: #ef6aa5; }
+.song-filter-btn.difficulty-expert { background-color: #7a68e0; border-color: #9a8bf5; }
+
+#song-search-input {
+    flex: 1;
+    min-width: 140px;
+    font-size: 14px;
+    color: #fffaf0;
+    background-color: rgba(10, 8, 24, 0.35);
+    border: 1px solid rgba(255, 227, 148, 0.35);
+    border-radius: 999px;
+    padding: 6px 14px;
+    outline: none;
+}
+
+#song-search-input::placeholder {
+    color: #b9b0d8;
+}
+
+#song-search-input:focus {
+    border-color: rgba(255, 227, 148, 0.75);
+}
+
 #song-list {
     padding: 14px;
     overflow-y: auto;

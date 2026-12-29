@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <title>PIANIST　ピアノ リズムゲーム</title>
-    <link rel="stylesheet" href="style.css?v=20261229-0120">
+    <link rel="stylesheet" href="style.css?v=20261229-1928">
 </head>
 
 <body class="mode-free">
@@ -153,6 +153,15 @@
                 <h3>曲を選んでください</h3>
                 <button id="btn-close-song-select">&times;</button>
             </div>
+            <div id="song-filter-bar">
+                <div id="song-difficulty-filters">
+                    <button type="button" class="song-filter-btn difficulty-easy is-on" data-difficulty="EASY" aria-pressed="true">EASY</button>
+                    <button type="button" class="song-filter-btn difficulty-normal is-on" data-difficulty="NORMAL" aria-pressed="true">NORMAL</button>
+                    <button type="button" class="song-filter-btn difficulty-hard is-on" data-difficulty="HARD" aria-pressed="true">HARD</button>
+                    <button type="button" class="song-filter-btn difficulty-expert is-on" data-difficulty="EXPERT" aria-pressed="true">EXPERT</button>
+                </div>
+                <input id="song-search-input" type="search" placeholder="曲名でさがす" autocomplete="off">
+            </div>
             <div id="song-list"></div>
         </div>
     </div>
@@ -253,19 +262,19 @@
     <div id="blackout" aria-hidden="true"></div>
     <div id="whiteout" aria-hidden="true"></div>
 
-    <script src="js/state.js?v=20261229-0120"></script>
+    <script src="js/state.js?v=20261229-1928"></script>
     <script src="js/audio.js?v=20261227-1650"></script>
     <script src="js/piano-roll.js?v=20261227-1650"></script>
-    <script src="js/midi-songs.js?v=20261229-0122"></script>
-    <script src="js/rhythm-game.js?v=20261229-0120"></script>
-    <script src="js/player-controls.js?v=20261229-0120"></script>
+    <script src="js/midi-songs.js?v=20261229-1928"></script>
+    <script src="js/rhythm-game.js?v=20261229-1928"></script>
+    <script src="js/player-controls.js?v=20261229-1928"></script>
     <script src="js/story/story-config.js?v=20261227-2251"></script>
     <script src="js/story/episodes/ep1.js?v=20261227-1650"></script>
     <script src="js/story/episodes/ep2.js?v=20261227-1650"></script>
     <script src="js/story/episodes/ep3.js?v=20261227-2129"></script>
     <script src="js/story/episodes/ep4.js?v=20261227-2251"></script>
     <script src="js/story/story-bgm.js?v=20261227-1650"></script>
-    <script src="js/story/story-engine.js?v=20261229-0120"></script>
+    <script src="js/story/story-engine.js?v=20261229-1928"></script>
     <script src="js/main.js?v=20261228-1045"></script>
 </body>
 
