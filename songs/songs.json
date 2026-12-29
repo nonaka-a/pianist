@@ -201,5 +201,57 @@
     "description": "1453音 / 145秒 / BPM138→154",
     "articulation": "staccato",
     "timeSignature": "4/4"
+  },
+  {
+    "title": "ちょうちょう",
+    "file": "chocho.mid",
+    "composer": "ドイツ民謡",
+    "genre": "ドイツ民謡",
+    "difficulty": "EASY",
+    "description": "34音 / 26秒 / BPM110",
+    "articulation": "normal",
+    "timeSignature": "2/4"
+  },
+  {
+    "title": "ロンドン橋",
+    "file": "londonbridge.mid",
+    "composer": "イギリス民謡",
+    "genre": "イギリス民謡",
+    "difficulty": "EASY",
+    "description": "24音 / 17秒 / BPM110",
+    "articulation": "normal",
+    "timeSignature": "4/4"
+  },
+  {
+    "title": "ゆかいなまきば",
+    "file": "makiba.mid",
+    "composer": "アメリカ民謡",
+    "genre": "アメリカ民謡",
+    "difficulty": "EASY",
+    "description": "36音 / 20秒 / BPM120",
+    "articulation": "normal",
+    "timeSignature": "4/4"
+  },
+  {
+    "title": "どんぐりころころ",
+    "file": "donguri.mid",
+    "composer": "梁田貞",
+    "genre": "童謡",
+    "difficulty": "EASY",
+    "description": "93音 / 33秒 / BPM60",
+    "articulation": "normal",
+    "timeSignature": "4/4",
+    "pickupBeats": 1
+  },
+  {
+    "title": "ぶんぶんぶん",
+    "file": "bunbun.mid",
+    "composer": "ボヘミア民謡",
+    "genre": "ボヘミア民謡",
+    "difficulty": "EASY",
+    "description": "64音 / 29秒 / BPM100",
+    "articulation": "normal",
+    "timeSignature": "4/4",
+    "pickupBeats": 1
   }
 ]
