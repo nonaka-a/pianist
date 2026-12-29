@@ -283,5 +283,16 @@
     "description": "254音 / 42秒 / BPM120",
     "articulation": "staccato",
     "timeSignature": "4/4"
+  },
+  {
+    "title": "みつばちのマーチ",
+    "file": "mitsubachi.mid",
+    "composer": "作曲者不詳",
+    "genre": "外国曲",
+    "difficulty": "EASY",
+    "description": "79音 / 49秒 / BPM120",
+    "articulation": "normal",
+    "timeSignature": "4/4",
+    "pickupBeats": 1
   }
 ]
