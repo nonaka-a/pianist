@@ -249,8 +249,8 @@ function togglePlayback() {
         if (currentMode === 'rhythm') {
             resetGameState();
             resultOverlay.style.display = 'none';
-            // 最初のノーツが落ちてくる猶予（2秒の助走）
-            playStartTime = performance.now() + 2000;
+            // 最初のノーツが落ちてくる猶予（3秒の助走）
+            playStartTime = performance.now() + 3000;
         } else {
             playStartTime = performance.now();
         }

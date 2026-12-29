@@ -253,5 +253,25 @@
     "articulation": "normal",
     "timeSignature": "4/4",
     "pickupBeats": 1
+  },
+  {
+    "title": "アラベスク",
+    "file": "arabesque.mid",
+    "composer": "ブルグミュラー",
+    "genre": "クラシック",
+    "difficulty": "EXPERT",
+    "description": "283音 / 26秒 / BPM152",
+    "articulation": "staccato",
+    "timeSignature": "2/4"
+  },
+  {
+    "title": "牧歌",
+    "file": "pastoral.mid",
+    "composer": "ブルグミュラー",
+    "genre": "クラシック",
+    "difficulty": "HARD",
+    "description": "346音 / 51秒 / BPM100",
+    "articulation": "normal",
+    "timeSignature": "6/8"
   }
 ]
