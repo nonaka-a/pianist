@@ -7,7 +7,7 @@
 const STORY_EP5_STEPS = [
     { bg: 12, type: 'title', chapter: 'だい2しょう：ピアニストしけん', title: 'だい5話：いざ！しけんへ' },
     { bg: 11, speaker: 'ピノ', emotion: 'surprised', cast: { 'ピノ': 'surprised' }, text: '「わあ、とかいだ！人がいっぱい。たてものも大きい！」' },
-    { bg: 11, speaker: 'ピノ', emotion: 'worried', cast: { 'ピノ': 'worried' }, text: '「しけん会場は、こっちかな？あっち…かな？\nあれ……まよっちゃった」' },
+    { bg: 11, speaker: 'ピノ', emotion: 'worried', cast: { 'ピノ': 'worried' }, text: '「ピアニストのしけん会場は、こっちかな？あっち…かな？\nあれ……まよっちゃった」' },
     { bg: 11, bgm: 'henteko', speaker: '？', cast: { 'ピノ': 'worried', 'メロ': 'flustered' }, text: '「あぁ…めがねがない…。めがねどこぉ…めがねぇ」' },
     { bg: 11, speaker: 'ピノ', emotion: 'worried', cast: { 'ピノ': 'worried', 'メロ': 'flustered' }, text: '「あの…すみません。もしかして、めがねをなくしてこまってます…か？」' },
     { bg: 11, speaker: '？', cast: { 'ピノ': 'worried', 'メロ': 'flustered' }, text: '「そうなんです…めがねがないとよく見えなくて…めがねぇ」' },
