@@ -42,7 +42,7 @@ const STORY_EP7_STEPS = [
     { bg: 14, speaker: 'ピノ', emotion: 'surprised', cast: { 'ピノ': 'surprised', 'メロ': 'default', 'タクト': 'smirk' }, text: '「やったぁ！3人ともごうかく！」' },
     { bg: 14, speaker: 'しけんかん', cast: { 'ピノ': 'default', 'メロ': 'default', 'タクト': 'smirk' }, text: '「はれて、いちにんまえのピアニストです。おめでとう」' },
     { bg: 14, speaker: 'ピノ', emotion: 'default', cast: { 'ピノ': 'default', 'メロ': 'default', 'タクト': 'smirk' }, text: '「やったぁ！ありがとうございますー！」' },
-    { bg: 14, speaker: 'メロ', cast: { 'ピノ': 'default', 'メロ': 'default', 'タクト': 'smirk' }, text: '「わたしたち、一人前のピアニストだね！」' },
+    { bg: 14, speaker: 'メロ', cast: { 'ピノ': 'default', 'メロ': 'default', 'タクト': 'smirk' }, text: '「わたしたち、いちにんまえのピアニストだね！」' },
     { bg: 14, speaker: 'タクト', cast: { 'ピノ': 'default', 'メロ': 'default', 'タクト': 'shy' }, text: '「くっ……ピノ、メロ。やるな…おまえら」' },
     { bg: 14, speaker: 'メロ', cast: { 'ピノ': 'default', 'メロ': 'default', 'タクト': 'default' }, text: '「タクトもおめでとう！」' },
     { bg: 14, speaker: 'タクト', cast: { 'ピノ': 'default', 'メロ': 'default', 'タクト': 'shy' }, text: '「おぅ！……あ、あ、ありがとう」' },

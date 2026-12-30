@@ -2153,3 +2153,41 @@ button {
     right: clamp(16px, 5vw, 88px);
     bottom: 0;
 }
+
+/* 話数選択画面: タイトルを上部に固定し、カードだけ縦スクロール（フリック／ホイール） */
+#episode-overlay {
+    justify-content: flex-start;
+    gap: clamp(16px, 3vh, 28px);
+    padding-top: clamp(28px, 6vh, 56px);
+    padding-bottom: clamp(16px, 3vh, 28px);
+}
+#episode-logo {
+    flex: 0 0 auto;
+}
+.episode-cards {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-content: start;
+    box-sizing: border-box;
+    padding: 6px 10px 18px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(216, 178, 106, 0.45) transparent;
+}
+.episode-cards::-webkit-scrollbar {
+    width: 6px;
+}
+.episode-cards::-webkit-scrollbar-track {
+    background: transparent;
+}
+.episode-cards::-webkit-scrollbar-thumb {
+    background: rgba(216, 178, 106, 0.45);
+    border-radius: 3px;
+}
+#episode-message {
+    flex: 0 0 auto;
+}
