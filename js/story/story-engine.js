@@ -64,20 +64,23 @@ const storyCharDivs = {
     'バン': document.getElementById('story-ban'),
     'おじいちゃん': document.getElementById('story-ojichan'),
     'うんてんしゅ': document.getElementById('story-untenshu'),
-    'メロ': document.getElementById('story-melo')
+    'メロ': document.getElementById('story-melo'),
+    'タクト': document.getElementById('story-takuto')
 };
 const storyEndTextDiv = document.getElementById('story-end-text');
 const storyNameDiv = document.getElementById('story-name');
 const storyTextDiv = document.getElementById('story-text');
 const storyNextDiv = document.getElementById('story-next');
 let storyIndex = 0;
-// 5話のBGM区間（'osyare' = BGM_3osyare、'henteko' = BGM_4henteko）。
+// 5〜7話のBGM区間（'osyare' = BGM_3osyare、'henteko' = BGM_4henteko、
+// 'bgm1' = BGM_1。7話の合格発表以降）。
 // 台本ステップの bgm マーカーで切り替わる。
 let storyEp5BgmMode = 'osyare';
 let storyPlayFailed = false;
 let storyFadeTimers = [];
 let storyBlackoutTransition = false;
 let storyBlackoutApplied = false;
+let storyWhiteoutApplied = false;
 
 function clearStoryTimers() {
     while (storyFadeTimers.length > 0) {
@@ -112,7 +115,7 @@ function showStoryCast(step) {
     const cast = step.cast || {};
     const isNarration = step.speaker === 'ナレーション' || step.speaker === 'ト書き';
     // 名前が分からない間「？」表記のキャラ（5話のメロ）は立ち絵側の名前で明暗判定する
-    const speakerName = step.speaker === '？' ? 'メロ' : step.speaker;
+    const speakerName = step.speaker === '？' ? (step.speakerChar || 'メロ') : step.speaker;
     let hasOther = false;
     Object.keys(storyCharDivs).forEach((name) => {
         const div = storyCharDivs[name];
@@ -134,6 +137,12 @@ function showStoryCast(step) {
     storyStageDiv.classList.toggle('has-other', hasOther);
     // centerOther指定のステップだけ、相手キャラを画面中央に表示する（ピノは左のまま）
     storyStageDiv.classList.toggle('center-other', step.centerOther === true && hasOther);
+    // centerChar指定のステップだけ、そのキャラを中央に大きく表示する
+    // （他の相手キャラは右の通常位置のまま。6話タクトの自己紹介）
+    Object.keys(storyCharDivs).forEach((name) => {
+        storyCharDivs[name].classList.toggle('is-center', step.centerChar === name && Object.prototype.hasOwnProperty.call(cast, name));
+    });
+    storyStageDiv.classList.toggle('center-char', !!step.centerChar && Object.prototype.hasOwnProperty.call(cast, step.centerChar));
     // その話の最後のセリフ：ピノ中央・大きめ、右に終幕文字
     storyStageDiv.classList.toggle('is-final', step.finalLine === true);
     storyEndTextDiv.textContent = step.finalLine ? (step.endText || '') : '';
@@ -141,13 +150,77 @@ function showStoryCast(step) {
 }
 
 function hideStoryCast() {
-    Object.values(storyCharDivs).forEach((div) => div.classList.remove('is-visible', 'is-dim'));
-    storyStageDiv.classList.remove('has-other', 'is-final', 'center-other');
+    Object.values(storyCharDivs).forEach((div) => div.classList.remove('is-visible', 'is-dim', 'is-center'));
+    storyStageDiv.classList.remove('has-other', 'is-final', 'center-other', 'center-char');
     storyEndTextDiv.classList.remove('is-visible');
 }
 
+let storySceneTransitionApplied = false;
 function showStoryStep() {
     const step = currentStorySteps[storyIndex];
+    // 場面転換（7話：ホール→お店）。ホワイトアウト→背景ズームをholdMs見せて
+    // →nextBgへディゾルブ→次のステップへ自動で進む。転換中はクリックで進めない。
+    if (step.type === 'sceneTransition' && !storySceneTransitionApplied) {
+        storySceneTransitionApplied = true;
+        storyBlackoutTransition = true;
+        clearStoryTimers();
+        storyOverlay.style.display = 'flex';
+        storyOverlay.classList.add('mode-cinematic');
+        storyCinematicDiv.classList.remove('is-visible', 'is-fading-out');
+        hideStoryCast();
+        storyLightDiv.classList.remove('is-visible');
+        (async () => {
+            await fadeWhiteIn();
+            if (!storyActive) return;
+            // 白い間に背景を即時切替する。ディゾルブ（1.5秒）のままだと
+            // ホワイトアウト明け（0.7秒）に前の背景（ホール）が一瞬見えてしまう
+            storyBgDiv.classList.add('is-instant');
+            setStoryBackground(step.bg || 2);
+            void storyBgDiv.offsetWidth;
+            await fadeWhiteOut();
+            storyBgDiv.classList.remove('is-instant');
+            await waitMs(step.holdMs || 4000);
+            if (!storyActive) return;
+            setStoryBackground(step.nextBg || 5);
+            await waitMs(1600);
+            if (!storyActive) return;
+            storyIndex++;
+            storySceneTransitionApplied = false;
+            storyBlackoutTransition = false;
+            showStoryStep();
+        })();
+        return;
+    }
+    // whiteoutBefore指定（7話ラストのナレーション）は一旦ホワイトアウトしてから表示する。
+    // 白い間に背景を即時切替し、光オーバーレイも即座に消す
+    // （ディゾルブ／フェードが残ると前の場面が一瞬見えてしまうため）。
+    if (step.whiteoutBefore === true && !storyWhiteoutApplied) {
+        storyWhiteoutApplied = true;
+        storyBlackoutTransition = true;
+        clearStoryTimers();
+        (async () => {
+            await fadeWhiteIn();
+            if (!storyActive) {
+                storyWhiteoutApplied = false;
+                storyBlackoutTransition = false;
+                return;
+            }
+            if (step.light !== true) {
+                storyLightDiv.style.transition = 'none';
+                storyLightDiv.classList.remove('is-visible');
+                void storyLightDiv.offsetWidth;
+                storyLightDiv.style.transition = '';
+            }
+            storyBgDiv.classList.add('is-instant');
+            showStoryStep();
+            void storyBgDiv.offsetWidth;
+            await fadeWhiteOut();
+            storyBgDiv.classList.remove('is-instant');
+            storyWhiteoutApplied = false;
+            storyBlackoutTransition = false;
+        })();
+        return;
+    }
     // 場面転換（1話：店→広場／blackoutBefore指定）はキャラ含めて一旦暗転する
     if (((step.bg === 6 && storyCurrentBg === 5) || step.blackoutBefore === true) && !storyBlackoutApplied) {
         storyBlackoutApplied = true;
@@ -159,6 +232,14 @@ function showStoryStep() {
                 storyBlackoutApplied = false;
                 storyBlackoutTransition = false;
                 return;
+            }
+            // 暗転中に光オーバーレイを即座に消す（1.6秒のフェードが
+            // 暗転明けの次の場面に残って見えないように）
+            if (step.light !== true) {
+                storyLightDiv.style.transition = 'none';
+                storyLightDiv.classList.remove('is-visible');
+                void storyLightDiv.offsetWidth;
+                storyLightDiv.style.transition = '';
             }
             // 暗転中に背景を即時切替（ディゾルブを見せない）
             storyBgDiv.classList.add('is-instant');
@@ -199,17 +280,23 @@ function showStoryStep() {
         stopStorySuzumuaiBgm(true);
         stopStoryEp5Bgm(true);
         stopStoryEp5HentekoBgm(true);
-    } else if (currentStorySteps === STORY_EP5_STEPS) {
-        // 5話BGM：都会風（BGM_3osyare）とメロ登場区間（BGM_4henteko）を
-        // 台本の bgm マーカーでクロスフェード切替。演奏後はosyareで再開する
+    } else if (currentStorySteps === STORY_EP5_STEPS || currentStorySteps === STORY_EP6_STEPS || currentStorySteps === STORY_EP7_STEPS) {
+        // 5〜7話BGM：都会風（BGM_3osyare）とメロ登場区間（BGM_4henteko）を
+        // 台本の bgm マーカーでクロスフェード切替。演奏後はその区間のBGMで再開する。
+        // 7話の合格発表以降は bgm:'bgm1' でBGM_1に切り替える
         if (step.bgm) storyEp5BgmMode = step.bgm;
-        stopStoryBgm();
         stopStoryEp1Bgm(false);
         stopStorySuzumuaiBgm(false);
-        if (storyEp5BgmMode === 'henteko') {
+        if (storyEp5BgmMode === 'bgm1') {
+            stopStoryEp5Bgm(false);
+            stopStoryEp5HentekoBgm(false);
+            resumeStoryBgm();
+        } else if (storyEp5BgmMode === 'henteko') {
+            stopStoryBgm();
             stopStoryEp5Bgm(false);
             startStoryEp5HentekoBgm();
         } else {
+            stopStoryBgm();
             stopStoryEp5HentekoBgm(false);
             startStoryEp5Bgm();
         }
@@ -223,7 +310,7 @@ function showStoryStep() {
         stopStoryBgm();
         stopStoryEp1Bgm(false);
         startStorySuzumuaiBgm();
-    } else if ((step.bg >= 5 && step.bg <= 13) && !step.stopBgm) {
+    } else if ((step.bg >= 5 && step.bg <= 14) && !step.stopBgm) {
         stopStorySuzumuaiBgm(false);
         startStoryEp1Bgm();
     }
@@ -591,9 +678,9 @@ async function startStory(episodeId = 1) {
         // 白が明け始めるタイミングでBGMとオープニングを開始する
         // （fadeWhiteOutは白を外してから待つので、先に呼んでから開始処理を走らせる）
         const whiteOutPromise = fadeWhiteOut();
-        // 1話はオープニングBGM、5話は都会風BGM、それ以外は章タイトルからなので日常BGM
+        // 1話はオープニングBGM、5〜7話は都会風BGM、それ以外は章タイトルからなので日常BGM
         if (episodeId === 1) startStoryBgm();
-        else if (episodeId === 5) {
+        else if (episodeId === 5 || episodeId === 6 || episodeId === 7) {
             storyEp5BgmMode = 'osyare';
             stopStoryEp5HentekoBgm(true);
             startStoryEp5Bgm();
@@ -624,6 +711,8 @@ function endStoryToTitle(destination) {
     blackoutDiv.classList.remove('is-active');
     storyBlackoutApplied = false;
     storyBlackoutTransition = false;
+    storyWhiteoutApplied = false;
+    storySceneTransitionApplied = false;
     storyActive = false;
     storyWaitingResult = false;
     document.body.classList.remove('story-performance');

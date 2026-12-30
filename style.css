@@ -2113,3 +2113,43 @@ button {
 .episode-card[data-episode="5"] {
     background: linear-gradient(165deg, rgba(24, 84, 80, 0.92) 0%, rgba(20, 66, 68, 0.92) 55%, rgba(16, 48, 56, 0.92) 100%);
 }
+
+/* タクト（6表情） */
+#story-takuto { aspect-ratio: 325 / 580; }
+
+/* 14：6・7話 ピアニスト協会ホール（止め） */
+.story-bg-14 {
+    background-image: url('images/6_1BG.jpg');
+}
+
+/* 6話カード（深緑）／7話カード（金茶） */
+.episode-card[data-episode="6"] {
+    background: linear-gradient(165deg, rgba(20, 66, 48, 0.92) 0%, rgba(16, 52, 38, 0.92) 55%, rgba(12, 40, 30, 0.92) 100%);
+}
+.episode-card[data-episode="7"] {
+    background: linear-gradient(165deg, rgba(96, 70, 28, 0.92) 0%, rgba(78, 56, 22, 0.92) 55%, rgba(60, 42, 16, 0.92) 100%);
+}
+
+/* カードが4段になっても収まるよう、背の低い画面では少し詰める */
+@media (max-height: 820px) {
+    .episode-cards { gap: 14px; }
+    .episode-card { padding: 16px 14px 14px; }
+    .episode-card-title { margin-top: 6px; }
+}
+
+/* centerChar指定のステップ：そのキャラだけ中央に大きく、他の相手キャラは右の通常位置
+   （6話タクトの自己紹介。center-otherと同じ1.5倍・足元中心） */
+#story-stage.center-char #story-right {
+    left: 0;
+    right: 0;
+    justify-content: center;
+}
+#story-stage.center-char .story-char-other.is-visible.is-center {
+    transform: translateY(6dvh) scale(1.5);
+    transform-origin: 50% 100%;
+}
+#story-stage.center-char .story-char-other.is-visible:not(.is-center) {
+    position: absolute;
+    right: clamp(16px, 5vw, 88px);
+    bottom: 0;
+}

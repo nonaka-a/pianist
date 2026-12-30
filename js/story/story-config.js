@@ -7,7 +7,9 @@ const STORY_EPISODES = [
     { id: 2, label: 'だい2話', title: 'おじいちゃんと星空', available: true },
     { id: 3, label: 'だい3話', title: 'クリスマス会', available: true },
     { id: 4, label: 'だい4話', title: '発車しないれっしゃ', available: true },
-    { id: 5, label: 'だい5話', title: 'いざ！しけんへ', available: true }
+    { id: 5, label: 'だい5話', title: 'いざ！しけんへ', available: true },
+    { id: 6, label: 'だい6話', title: 'メロとタクト', available: true },
+    { id: 7, label: 'だい7話', title: 'いちにんまえのピアニスト', available: true }
 ];
 
 // 各話ファイル（js/story/episodes/epX.js）がここに台本配列を登録する
@@ -87,13 +89,13 @@ const UNTENSHA_SPRITE = {
         sad: { x: 256, y: 0 }
     }
 };
-// メロ（6種：通常／びっくり／オロオロ／泣き／決意／照れ）
+// メロ（7種：通常／びっくり／オロオロ／泣き／決意／照れ／めがねおだんご慌て）
 // json/melo_sprite_sheet.json と同じ並び
 const MELO_SPRITE = {
     src: 'images/melo_sprite_sheet.png',
     frameW: 396,
     frameH: 580,
-    cols: 6,
+    cols: 7,
     rows: 1,
     frames: {
         default: { x: 0, y: 0 },
@@ -101,10 +103,28 @@ const MELO_SPRITE = {
         flustered: { x: 792, y: 0 },
         sad: { x: 1188, y: 0 },
         determined: { x: 1584, y: 0 },
-        shy: { x: 1980, y: 0 }
+        shy: { x: 1980, y: 0 },
+        panic_glasses: { x: 2376, y: 0 }
     }
 };
-const STORY_SPRITES = { 'ピノ': PINO_SPRITE, 'ケン': KEN_SPRITE, 'バン': BAN_SPRITE, 'おじいちゃん': OJICHAN_SPRITE, 'うんてんしゅ': UNTENSHA_SPRITE, 'メロ': MELO_SPRITE };
+// タクト（6種：通常笑い／意地悪笑い／おどろき／焦り困り／怒り／照れ）
+// json/takuto_sprite_sheet.json と同じ並び
+const TAKUTO_SPRITE = {
+    src: 'images/takuto_sprite_sheet.png',
+    frameW: 325,
+    frameH: 580,
+    cols: 6,
+    rows: 1,
+    frames: {
+        default: { x: 0, y: 0 },
+        smirk: { x: 325, y: 0 },
+        surprised: { x: 650, y: 0 },
+        flustered: { x: 975, y: 0 },
+        angry: { x: 1300, y: 0 },
+        shy: { x: 1625, y: 0 }
+    }
+};
+const STORY_SPRITES = { 'ピノ': PINO_SPRITE, 'ケン': KEN_SPRITE, 'バン': BAN_SPRITE, 'おじいちゃん': OJICHAN_SPRITE, 'うんてんしゅ': UNTENSHA_SPRITE, 'メロ': MELO_SPRITE, 'タクト': TAKUTO_SPRITE };
 
 // ストーリー背景を先読みしておく（ディゾルブ時に遅れないように）
 // 動画（MP4）はストーリー開始時に先読みし、非ストーリー時の負荷を抑える
@@ -122,7 +142,7 @@ function preloadStoryVideos() {
 }
 
 const preloadStoryBg = () => {
-    ['images/opening1.jpeg', 'images/opening2.jpeg', 'images/opening3.jpeg', 'images/title_BG.jpeg', 'images/1_1BG.jpg', 'images/1_2BG.jpg', 'images/2_1BG.jpg', 'images/2_2BG.jpg', 'images/3_1BG.jpg', 'images/4_1BG.jpg', 'images/5_1BG.jpg', 'images/5_2BG.jpg', 'images/5_3BG.jpg', 'images/pino_santa.png', 'images/ken_sprite_sheet.png', 'images/ban_sprite_sheet.png', 'images/ojichan_sprite_sheet.png', 'images/untenshu_sprite_sheet.png', 'images/melo_sprite_sheet.png', 'images/BGpng/enso_front.png', 'images/BGpng/enso_end.png', 'images/light_notes.png'].forEach((src) => {
+    ['images/opening1.jpeg', 'images/opening2.jpeg', 'images/opening3.jpeg', 'images/title_BG.jpeg', 'images/1_1BG.jpg', 'images/1_2BG.jpg', 'images/2_1BG.jpg', 'images/2_2BG.jpg', 'images/3_1BG.jpg', 'images/4_1BG.jpg', 'images/5_1BG.jpg', 'images/5_2BG.jpg', 'images/5_3BG.jpg', 'images/6_1BG.jpg', 'images/pino_santa.png', 'images/ken_sprite_sheet.png', 'images/ban_sprite_sheet.png', 'images/ojichan_sprite_sheet.png', 'images/untenshu_sprite_sheet.png', 'images/melo_sprite_sheet.png', 'images/takuto_sprite_sheet.png', 'images/BGpng/enso_front.png', 'images/BGpng/enso_end.png', 'images/light_notes.png'].forEach((src) => {
         const img = new Image();
         img.src = src;
     });
